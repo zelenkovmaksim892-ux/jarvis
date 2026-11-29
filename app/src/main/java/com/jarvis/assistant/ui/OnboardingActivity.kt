@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
+import com.jarvis.assistant.AppLanguage
 import com.google.android.material.button.MaterialButton
 import com.jarvis.assistant.R
 import com.jarvis.assistant.Settings
@@ -36,6 +37,7 @@ class OnboardingActivity : AppCompatActivity() {
     private val attempted = mutableSetOf<Step>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLanguage.ensureDefaultRussian(this)
         super.onCreate(savedInstanceState)
         ui = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(ui.root)
