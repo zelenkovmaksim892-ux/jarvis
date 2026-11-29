@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
+import androidx.core.graphics.scale
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -77,7 +78,7 @@ class JarvisAccessibilityService : AccessibilityService() {
                 shot.hardwareBuffer.close()
                 if (full == null) { error = "could not decode screenshot"; latch.countDown(); return }
                 val scale = (maxWidth.toFloat() / full.width).coerceAtMost(1f)
-                val scaled = Bitmap.createScaledBitmap(full, (full.width * scale).toInt(), (full.height * scale).toInt(), true)
+                val scaled = full.scale((full.width * scale).toInt(), (full.height * scale).toInt(), filter = true)
                 val bytes = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 70, it) }.toByteArray()
                 result = bytes to scale
                 latch.countDown()
