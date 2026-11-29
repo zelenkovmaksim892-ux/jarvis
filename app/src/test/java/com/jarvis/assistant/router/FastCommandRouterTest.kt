@@ -183,6 +183,26 @@ class FastCommandRouterTest {
         assertNull(p("download a movie"))
     }
 
+    @Test fun russianCommands() {
+        assertEquals(FastCommand.OpenApp("youtube"), p("открой youtube"))
+        assertEquals(FastCommand.Press("back"), p("назад"))
+        assertEquals(FastCommand.Press("home"), p("домой"))
+        assertEquals(FastCommand.Press("notifications"), p("открой уведомления"))
+        assertEquals(FastCommand.Press("quick_settings"), p("быстрые настройки"))
+        assertEquals(FastCommand.Scroll("down"), p("прокрути вниз"))
+        assertEquals(FastCommand.Volume(VolumeChange.UP), p("громкость громче"))
+        assertEquals(FastCommand.Flashlight(true), p("включи фонарик"))
+        assertEquals(FastCommand.Media(MediaAction.PLAY), p("включи музыку"))
+        assertEquals(FastCommand.Ask(QueryKind.TIME), p("сколько времени"))
+        assertEquals(FastCommand.Ask(QueryKind.DATE), p("какое сегодня число"))
+        assertEquals(FastCommand.WebSearch("погоду в краснодаре", "google"), p("найди погоду в краснодаре"))
+        assertEquals(FastCommand.OpenCamera, p("открой камеру"))
+        assertEquals(FastCommand.Screenshot, p("сделай скриншот"))
+        assertEquals(FastCommand.LockScreen, p("заблокируй телефон"))
+        assertEquals(FastCommand.SetLanguage("ru"), p("говори на русском"))
+        assertEquals(FastCommand.SetMode(AiMode.OFFLINE), p("режим офлайн"))
+    }
+
     @Test fun conversationIsNotACommand() {
         assertNull(p("what is the capital of france"))
         assertNull(p("tell me a joke"))
