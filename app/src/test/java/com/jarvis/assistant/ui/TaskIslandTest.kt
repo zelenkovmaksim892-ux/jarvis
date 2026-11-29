@@ -67,7 +67,9 @@ class TaskIslandTest {
         idle(119_999)
         assertTrue("result stays visible for two minutes", island.isShowing)
         idle(1)
-        assertTrue("hidden after two minutes", views(service).isEmpty())
+        assertFalse("hidden after two minutes", island.isShowing)
+        idle(250) // allow the exit animation to remove the overlay view
+        assertTrue(views(service).isEmpty())
     }
 
     @Test
