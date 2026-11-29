@@ -54,7 +54,7 @@
     <string name="section_permissions">Разрешения</string>
     <string name="section_about_you">О вас</string>
     <string name="about_you_hint">Что Джарвису следует знать о вас</string>
-    <string name="about_you_example">Например: в WhatsApp моя жена записана как «Амaka»</string>
+    <string name="about_you_example">Например: в WhatsApp моя жена записана как «Амака»</string>
     <string name="app_tips_hint">Подсказки для приложений</string>
     <string name="app_tips_example">По одной на строку. Например: WhatsApp: значок поиска находится справа вверху</string>
     <string name="show_island">Показывать островок задачи сверху во время работы Джарвиса</string>
