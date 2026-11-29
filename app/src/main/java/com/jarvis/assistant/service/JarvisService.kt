@@ -146,9 +146,9 @@ class JarvisService : Service() {
         listOf("vosk-model", "kws.old").forEach { java.io.File(filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
         settings = Settings(this)
         // Migrate existing installations away from the old English/Hindi speech setting.
-        settings.speechLanguage = "ru"
         speaker = Speaker(this)
         voice = VoiceInput(this) { onWakeWord() }
+        voice.speechLanguage = settings.speechLanguage
         voice.customWakePhrase = settings.customWakePhrase
         voice.earlyAccept = { text -> FastCommandRouter.earlyAcceptDelayMs(text) }
         voice.onMicProblem = { problem, _ -> onMicProblem(problem) }
@@ -400,9 +400,13 @@ class JarvisService : Service() {
     private fun wakePrompt(): String = greeting.takeGreeting() ?: getString(R.string.go_ahead)
 
     /** Russian speech recognition uses Google's Russian locale. */
-    private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
+    private val useOfflineAsr get() = voice.canTranscribe
 
-    private fun googleLanguage(): String? = "ru-RU"
+    private fun googleLanguage(): String? = when (settings.speechLanguage) {
+        "ru" -> "ru-RU"
+        "hi" -> "hi-IN"
+        else -> "en-US"
+    }
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
