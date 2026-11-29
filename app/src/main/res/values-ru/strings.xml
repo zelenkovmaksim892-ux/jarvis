@@ -98,9 +98,7 @@
     <string name="mode_auto">Автоматически</string>
     <string name="mode_online">Онлайн</string>
     <string name="mode_offline">Офлайн</string>
-    <string name="lang_ru">Русский · Google</string>
-    <string name="lang_en">Английский · офлайн</string>
-    <string name="lang_hi">Хинди / хинглиш · Google</string>
+    <string name="lang_ru">Русский</string>
     <string name="runtime_unsupported">В этой сборке нет встроенного движка для запуска моделей на телефоне. Вместо него используются модель в Termux или облачные модели.</string>
     <string name="runtime_downloading_percent">Скачивание модели на телефон: %1$d%% (%2$s)</string>
     <string name="runtime_downloading">Скачивание модели на телефон… (%1$s)</string>
@@ -118,9 +116,7 @@
     <string name="mode_auto_hint">На короткие и простые вопросы отвечает модель на телефоне. Для сложных вопросов, актуальных событий и вопросов на хинди используются облачные модели, если есть интернет.</string>
     <string name="mode_online_hint">Сначала используются облачные модели, а при отсутствии интернета — модель на телефоне.</string>
     <string name="mode_offline_hint">Отвечает только модель на телефоне. Данные не покидают устройство.</string>
-    <string name="lang_ru_hint">Распознавание русской речи через Google. Для ответов используется русская системная озвучка Android.</string>
-    <string name="lang_hi_hint">Используется распознавание речи Google (требуется приложение Google; может понадобиться интернет). Ключевое слово продолжает работать офлайн. Ответы озвучиваются на английском.</string>
-    <string name="lang_en_hint">Офлайн-распознавание на телефоне. Только английский язык.</string>
+    <string name="lang_ru_hint">Джарвис распознаёт команды и отвечает по-русски. Названия приложений и технические термины сохраняются в оригинальном написании.</string>
     <string name="models_title">Модели ИИ</string>
     <string name="models_intro">Джарвис использует основную модель (★). Нажмите на модель, чтобы изменить её или назначить основной.</string>
     <string name="no_models">Моделей пока нет</string>
