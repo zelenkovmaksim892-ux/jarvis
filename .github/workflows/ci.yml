@@ -75,16 +75,36 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
 
+      - name: Cache real voice engine fixtures
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            test-native/sherpa-onnx-v1.13.8-linux-x64-jni
+            test-native/models
+          key: jarvis-voice-fixtures-v1.13.8-ru-vosk-2025-08-16
+
       - name: Download real voice engine fixtures
         run: |
           mkdir -p test-native/models
-          curl -L --fail --retry 3 -o test-native/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2
-          tar -xjf test-native/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2 -C test-native
-          curl -L --fail --retry 3 -o test-native/models/kokoro.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2
-          curl -L --fail --retry 3 -o test-native/models/kws.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
-          curl -L --fail --retry 3 -o test-native/models/asr.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2
-          curl -L --fail --retry 3 -o test-native/models/asr-ru.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16.tar.bz2
-          curl -L --fail --retry 3 -o test-native/models/ru-test.wav https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16/resolve/d026150674759018524aad6dd585b8e1b65b2fc5/test_wavs/0.wav
+          if [ ! -s test-native/sherpa-onnx-v1.13.8-linux-x64-jni/lib/libsherpa-onnx-jni.so ]; then
+            curl -fsSL --retry 3 -o test-native/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2
+            tar -xjf test-native/sherpa-onnx-v1.13.8-linux-x64-jni.tar.bz2 -C test-native
+          fi
+          if [ ! -s test-native/models/kokoro.tar.bz2 ]; then
+            curl -fsSL --retry 3 -o test-native/models/kokoro.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2
+          fi
+          if [ ! -s test-native/models/kws.tar.bz2 ]; then
+            curl -fsSL --retry 3 -o test-native/models/kws.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+          fi
+          if [ ! -s test-native/models/asr.tar.bz2 ]; then
+            curl -fsSL --retry 3 -o test-native/models/asr.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2
+          fi
+          if [ ! -s test-native/models/asr-ru.tar.bz2 ]; then
+            curl -fsSL --retry 3 -o test-native/models/asr-ru.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16.tar.bz2
+          fi
+          if [ ! -s test-native/models/ru-test.wav ]; then
+            curl -fsSL --retry 3 -o test-native/models/ru-test.wav https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16/resolve/d026150674759018524aad6dd585b8e1b65b2fc5/test_wavs/0.wav
+          fi
           cd test-native/models
           printf '%s  %s\n' '6ba68a01ff3c5445aaf2d61e9b97b026f1149dcc9049d11af3f44f55176341d8' 'asr-ru.tar.bz2' | sha256sum --check --strict
           printf '%s  %s\n' 'f3ac4f6e5b818ec89bdd884f60637daa32ef0ed19a11981b7e02e3e7799dfd79' 'ru-test.wav' | sha256sum --check --strict
