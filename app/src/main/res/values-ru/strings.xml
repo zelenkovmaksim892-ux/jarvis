@@ -117,7 +117,7 @@
     <string name="mode_online_hint">Сначала используются облачные модели, а при отсутствии интернета — модель на телефоне.</string>
     <string name="mode_offline_hint">Отвечает только модель на телефоне. Данные не покидают устройство.</string>
     <string name="lang_ru_hint">Джарвис распознаёт команды и отвечает по-русски. Названия приложений и технические термины сохраняются в оригинальном написании.</string>
-    <string name="models_title">Модели ИИ</string>
+    <string name="models_title">ИИ-мозг</string>
     <string name="models_intro">Джарвис использует основную модель (★). Нажмите на модель, чтобы изменить её или назначить основной.</string>
     <string name="no_models">Моделей пока нет</string>
     <string name="no_models_hint">Добавьте Claude, OpenAI или модель на своём компьютере через LM Studio или Ollama.</string>
