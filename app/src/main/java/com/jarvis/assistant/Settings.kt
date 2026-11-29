@@ -359,7 +359,7 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "ru" and "hi" use Google's online recognizer; "en" uses the on-device recognizer when installed. */
+    /** Russian is selected by default; legacy language values are reset to Russian when Jarvis starts. */
     var speechLanguage: String
         get() = prefs.getString("speech_lang", "ru") ?: "ru"
         set(v) = prefs.edit().putString("speech_lang", v.takeIf { it in setOf("ru", "hi") } ?: "en").apply()
