@@ -85,9 +85,13 @@ class Settings(context: Context) {
             if (prefs.contains(legacyKey)) readSecret("tts_${voice.id}_key_secure", legacyKey)
         }
         if (prefs.contains("runtime_key")) readSecret("runtime_key_secure", "runtime_key")
-        // The bundled Kokoro model is English-only. Jarvis is Russian-first, so migrate old defaults to system TTS.
-        if (prefs.getString("voice_engine", "system") == "kokoro") {
-            prefs.edit { putString("voice_engine", "system") }
+        // The bundled Kokoro model is English-only. Migrate legacy defaults once, without overriding later user choices.
+        if (!prefs.getBoolean("voice_engine_system_default_migrated", false)) {
+            val legacyEngine = prefs.getString("voice_engine", "system")
+            prefs.edit {
+                if (legacyEngine == "kokoro") putString("voice_engine", "system")
+                putBoolean("voice_engine_system_default_migrated", true)
+            }
         }
         if (!prefs.getBoolean("speech_lang_ru_default_migrated", false)) {
             prefs.edit { putString("speech_lang", "ru").putBoolean("speech_lang_ru_default_migrated", true) }
