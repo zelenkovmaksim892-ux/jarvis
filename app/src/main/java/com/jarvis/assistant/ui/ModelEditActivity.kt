@@ -92,7 +92,7 @@ class ModelEditActivity : AppCompatActivity() {
         val key = ui.apiKey.text.toString().trim()
         val model = ui.model.text.toString().trim()
         if (preset.needsKey && key.isBlank()) { ui.apiKeyLayout.error = getString(R.string.paste_api_key); return null }
-        if (model.isBlank()) { ui.model.error = getString(R.string.enter_model_id); return null }
+        if (!preset.freeOnly && model.isBlank()) { ui.model.error = getString(R.string.enter_model_id); return null }
         return ModelProfile(
             id = existing?.id ?: java.util.UUID.randomUUID().toString(),
             name = ui.name.text.toString().trim().ifBlank { preset.label.substringBefore(" (") },
