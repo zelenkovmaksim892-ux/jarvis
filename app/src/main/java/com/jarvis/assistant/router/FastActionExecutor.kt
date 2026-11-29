@@ -122,11 +122,11 @@ class FastActionExecutor(
         is FastCommand.PlayYouTube -> Result(false, false, "") // Multi-step playback is delegated to PhoneAgent so every tap gets its own approval.
         is FastCommand.TapText -> withPhoneControl { svc ->
             val msg = svc.tapByText(cmd.text)
-            Result(true, msg.startsWith("Tapped"), msg)
+            Result(true, msg.startsWith("Tapped"), if (msg.startsWith("Tapped")) "Нажал на элемент." else "Не удалось нажать на элемент.")
         }
         is FastCommand.TypeText -> withPhoneControl { svc ->
             val msg = try { svc.typeText(null, cmd.text, false) } catch (e: IllegalStateException) { e.message ?: "No text field is focused." }
-            Result(true, msg.startsWith("Typed"), if (msg.startsWith("Typed")) "Текст введён." else msg)
+            Result(true, msg.startsWith("Typed"), if (msg.startsWith("Typed")) "Текст введён." else "Не удалось ввести текст: $msg")
         }
         FastCommand.Screenshot -> withPhoneControl { svc ->
             val msg = svc.pressKey("screenshot")
@@ -361,7 +361,7 @@ class FastActionExecutor(
      */
     private fun playYouTube(rawQuery: String, recordStep: (String) -> Unit): Result {
         val query = YouTubeAction.cleanQuery(rawQuery)
-        val svc = a11y ?: return Result(true, false, "Please turn on phone control in the Jarvis app first.")
+        val svc = a11y ?: return Result(true, false, "Сначала включите управление телефоном в настройках Jarvis.")
         val installed = installedApps().any { it.packageName == YouTubeAction.packageName }
         if (!installed) {
             val url = "https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8")
@@ -443,7 +443,7 @@ class FastActionExecutor(
 
     private fun dialInstead(contact: ContactEntry, number: PhoneNumber): Result {
         val ok = startIntent(Intent(Intent.ACTION_DIAL, uriFor(number)))
-        return Result(true, ok, if (ok) "Открыл номер контакта «${contact.name}» в приложении телефона. Нажмите вызов, чтобы позвонить." else "I couldn't open the dialer.")
+        return Result(true, ok, if (ok) "Открыл номер контакта «${contact.name}» в приложении телефона. Нажмите вызов, чтобы позвонить." else "Не удалось открыть приложение телефона.")
     }
 
     // CALL_PHONE is checked through ContactResolver.hasCallPermission() just below; lint cannot see through that.
