@@ -100,12 +100,20 @@ class HomeFragment : Fragment() {
         ui.lastResult.visibility = if (last != null && phase != Phase.WORKING) View.VISIBLE else View.GONE
         ui.lastResult.text = getString(R.string.last_task, last)
 
-        // Keep the latest spoken question visible while Jarvis works, then show its spoken answer below it.
+        // Show recent voice exchanges as a chat, and the current question immediately while Jarvis is processing it.
         val question = JarvisService.lastTask
-        ui.chatCard.visibility = if (question.isNullOrBlank()) View.GONE else View.VISIBLE
+        val exchanges = JarvisService.chatHistorySnapshot
+        ui.chatCard.visibility = if (exchanges.isEmpty() && question.isNullOrBlank()) View.GONE else View.VISIBLE
         ui.chatTranscript.text = buildString {
-            if (!question.isNullOrBlank()) append("Вы:\n").append(question)
-            if (phase != Phase.WORKING && !last.isNullOrBlank()) append("\n\nДжарвис:\n").append(last)
+            exchanges.forEachIndexed { index, (asked, answered) ->
+                if (index > 0) append("\n\n")
+                append("Вы:\n").append(asked)
+                append("\n\nДжарвис:\n").append(answered)
+            }
+            if (phase == Phase.WORKING && !question.isNullOrBlank() && exchanges.lastOrNull()?.first != question) {
+                if (isNotEmpty()) append("\n\n")
+                append("Вы:\n").append(question)
+            }
         }
         ui.abortButton.visibility = if (phase == Phase.WORKING) View.VISIBLE else View.GONE
 
