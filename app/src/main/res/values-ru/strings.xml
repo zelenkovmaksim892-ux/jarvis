@@ -240,4 +240,26 @@
     <string name="accessibility_service_label">Управление телефоном Jarvis</string>
     <string name="help_openrouter_free">Только бесплатный маршрут OpenRouter: платные модели не выбираются. На бесплатном аккаунте сейчас действует лимит до 50 запросов в сутки и 20 запросов в минуту. Лимиты и доступность моделей могут меняться.</string>
     <string name="help_gemini_free">Бесплатный тариф Google AI Studio. Используйте проект без подключённого платёжного аккаунта: иначе превышение бесплатных лимитов может привести к оплате. Google указывает, что данные бесплатного тарифа могут использоваться для улучшения продуктов. Не отправляйте конфиденциальную информацию.</string>
+    <string name="nav_agents">Агенты</string>
+    <string name="agents_title">ИИ-агенты</string>
+    <string name="agents_intro">Каталог специализированных помощников для поиска, разработки, анализа и автоматизации.</string>
+    <string name="agents_notice">Подключение агентов внедряется поэтапно. Здесь честно показано, что уже имеет прототип, а что ещё в разработке. Это пока не означает, что каждый агент уже подключается и работает.</string>
+    <string name="agent_prototype">Экспериментальный прототип</string>
+    <string name="agent_planned">В разработке</string>
+    <string name="agent_prototype_note">У этого агента есть заготовки или прототип, но полноценное пользовательское подключение ещё не готово.</string>
+    <string name="agent_planned_note">Агент есть в плане разработки. Подключить и запустить его пока нельзя.</string>
+    <string name="agent_research_name">Исследователь</string>
+    <string name="agent_research_detail">Ищет открытые сведения, сравнивает источники, проверяет даты и готовит выводы с подтверждениями. По умолчанию только чтение.</string>
+    <string name="agent_software_name">Программист</string>
+    <string name="agent_software_detail">Будет анализировать репозитории, менять код, запускать тесты и сборки. Изменения в репозитории и выпуск программ только с подтверждением.</string>
+    <string name="agent_data_name">Аналитик данных</string>
+    <string name="agent_data_detail">Работает с CSV, XLSX, SQL, статистикой и графиками. Доступ только к выбранным тобой файлам и наборам данных.</string>
+    <string name="agent_market_name">Аналитик рынков</string>
+    <string name="agent_market_detail">Анализирует открытые рыночные данные, индикаторы и новости. Только отчёты: без торговли и доступа к счетам.</string>
+    <string name="agent_strategy_name">Разработчик стратегий</string>
+    <string name="agent_strategy_detail">Создаёт шаблоны стратегий и проверяет их на исторических данных. Позже можно добавить бумажную торговлю; реальные ордера по умолчанию запрещены.</string>
+    <string name="agent_firmware_name">Инженер прошивок</string>
+    <string name="agent_firmware_detail">Анализирует прошивки Android, системы сборки, device tree и журналы ошибок. Разблокировка загрузчика, прошивка и запись разделов остаются ручными действиями.</string>
+    <string name="agent_freqtrade_name">Рабочий Freqtrade</string>
+    <string name="agent_freqtrade_detail">Отдельный изолированный исполнитель для исторических данных, тестирования стратегий и режима dry-run. Реальная торговля отключена.</string>
 </resources>
