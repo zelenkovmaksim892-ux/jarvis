@@ -188,5 +188,9 @@ class GgufDownloaderTest {
         assertFalse(downloader.isSafeResolvedDestination("127.0.0.1", false))
         assertFalse(downloader.isSafeResolvedDestination("10.0.0.5", false))
         assertFalse(downloader.isSafeResolvedDestination("192.168.1.10", false))
+        assertFalse(downloader.isSafeResolvedDestination("100.64.0.1", false))
+        assertFalse(downloader.isSafeResolvedDestination("192.0.2.1", false))
+        assertFalse(downloader.isSafeResolvedDestination("198.51.100.7", false))
+        assertFalse(downloader.isSafeResolvedDestination("203.0.113.9", false))
     }
 }
