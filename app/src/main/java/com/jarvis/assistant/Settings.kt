@@ -88,6 +88,9 @@ class Settings(context: Context) {
         if (prefs.getString("voice_engine", "system") == "kokoro") {
             prefs.edit().putString("voice_engine", "system").apply()
         }
+        if (!prefs.getBoolean("speech_lang_ru_default_migrated", false)) {
+            prefs.edit().putString("speech_lang", "ru").putBoolean("speech_lang_ru_default_migrated", true).apply()
+        }
     }
 
     var maxSteps: Int
