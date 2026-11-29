@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.jarvis.assistant"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.jarvis.assistant"
@@ -175,7 +175,7 @@ val fetchSherpaOnnx by tasks.registering {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
