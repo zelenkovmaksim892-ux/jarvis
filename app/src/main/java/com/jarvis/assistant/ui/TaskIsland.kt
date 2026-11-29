@@ -1,6 +1,7 @@
 package com.jarvis.assistant.ui
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
@@ -274,6 +275,7 @@ class TaskIsland(private val service: AccessibilityService) {
     }
 
     /** Reject approval taps obscured by another window (tapjacking / overlay attacks). */
+    @SuppressLint("ClickableViewAccessibility") // Touch filtering rejects obscured input; click handling stays in the button listener.
     private fun protectApprovalButton(button: View) {
         button.filterTouchesWhenObscured = true
         button.setOnTouchListener { _, event ->
@@ -353,6 +355,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     // ---- Window ----
 
+    @SuppressLint("ClickableViewAccessibility") // The root listener handles ACTION_OUTSIDE only, not user clicks.
     private fun create(): ViewIslandBinding? {
         // Inflate with the app's theme: the service context has none.
         val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Jarvis)))
@@ -400,7 +403,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     companion object {
         internal fun isObscuredTouch(flags: Int, sdk: Int): Boolean {
-            val partialFlag = if (sdk >= 29) MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED else 0
+            val partialFlag = if (sdk >= 29) 0x00080000 /* FLAG_WINDOW_IS_PARTIALLY_OBSCURED (API 29) */ else 0
             return flags and (MotionEvent.FLAG_WINDOW_IS_OBSCURED or partialFlag) != 0
         }
 
@@ -420,10 +423,8 @@ class TaskIsland(private val service: AccessibilityService) {
                     ).top
                 }
             }
-            if (top <= 0) {
-                val id = res.getIdentifier("status_bar_height", "dimen", "android")
-                top = if (id > 0) res.getDimensionPixelSize(id) else (24 * res.displayMetrics.density).toInt()
-            }
+            // Accessibility overlays have no WindowInsets owner before API 30.
+            if (top <= 0) top = (24 * res.displayMetrics.density).toInt()
             return top + gap
         }
     }
