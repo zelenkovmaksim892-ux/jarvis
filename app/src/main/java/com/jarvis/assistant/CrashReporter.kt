@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.Application
 import android.app.ApplicationExitInfo
 import android.content.Context
+import androidx.core.content.edit
 import android.os.Build
 import java.io.File
 import java.io.PrintWriter
@@ -56,7 +57,7 @@ object CrashReporter {
 
     fun dismiss(context: Context) {
         file(context).delete()
-        prefs(context).edit().putLong("seen", System.currentTimeMillis()).apply()
+        prefs(context).edit { putLong("seen", System.currentTimeMillis()) }
     }
 
     private fun header(context: Context): String {
