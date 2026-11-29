@@ -29,6 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAudioTrack
 import java.io.File
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,8 +76,52 @@ class RealEngineTest {
         ModelDownloader.prune(WakeModel.dir(ctx), WakeModel.KEEP_FILES)
         ModelDownloader.unpack(File(models, "asr.tar.bz2"), SpeechModel.dir(ctx, "en"), ModelDownloader::openTarBz2)
         ModelDownloader.prune(SpeechModel.dir(ctx, "en"), SpeechModel.ENGLISH_KEEP_FILES)
+        ModelDownloader.unpack(File(models, "asr-ru.tar.bz2"), SpeechModel.dir(ctx, "ru"), ModelDownloader::openTarBz2)
         Settings(ctx).speechLanguage = "en"
-        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx, "en"))
+        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx, "en") && SpeechModel.isInstalled(ctx, "ru"))
+    }
+
+    private fun readPcm16Wav(file: File): FloatArray {
+        val bytes = file.readBytes()
+        fun u16(p: Int) = (bytes[p].toInt() and 0xff) or ((bytes[p + 1].toInt() and 0xff) shl 8)
+        fun u32(p: Int) = u16(p) or (u16(p + 2) shl 16)
+        var channels = 0
+        var sampleRate = 0
+        var bitsPerSample = 0
+        var dataStart = -1
+        var dataSize = 0
+        var offset = 12
+        while (offset + 8 <= bytes.size) {
+            val chunk = String(bytes, offset, 4, Charsets.US_ASCII)
+            val size = u32(offset + 4)
+            when (chunk) {
+                "fmt " -> {
+                    channels = u16(offset + 10)
+                    sampleRate = u32(offset + 12)
+                    bitsPerSample = u16(offset + 22)
+                }
+                "data" -> { dataStart = offset + 8; dataSize = size }
+            }
+            offset += 8 + size + (size and 1)
+        }
+        require(channels == 1 && bitsPerSample == 16 && dataStart >= 0 && dataStart + dataSize <= bytes.size) {
+            "Expected mono PCM16 WAV: $file"
+        }
+        val count = dataSize / 2
+        val source = FloatArray(count) { i ->
+            val raw = u16(dataStart + i * 2)
+            ((if (raw >= 32768) raw - 65536 else raw) / 32768f)
+        }
+        if (sampleRate == 16000) return source
+        require(sampleRate > 0) { "Invalid WAV sample rate" }
+        val ratio = sampleRate / 16000.0
+        return FloatArray((source.size / ratio).toInt()) { i ->
+            val x = i * ratio
+            val left = x.toInt().coerceIn(0, source.lastIndex)
+            val right = minOf(left + 1, source.lastIndex)
+            val fraction = (x - left).toFloat()
+            source[left] * (1f - fraction) + source[right] * fraction
+        }
     }
 
     /** Kokoro speech resampled to the microphone's 16 kHz, for feeding the simulated mic. */
@@ -151,6 +196,32 @@ class RealEngineTest {
         waitFor(1000) { false }
         assertEquals("the microphone must stay closed after turning off", before, reads.get())
         assertEquals(0, before)
+    }
+
+    @Test
+    fun russianOfflineRecognizerTranscribesRussianSampleAudio() {
+        installAll()
+        val sample = File(models, "ru-test.wav")
+        assertTrue("Russian sample WAV is available", sample.isFile)
+
+        val voice = VoiceInput(ctx) {}
+        voice.speechLanguage = "ru"
+        var loaded = false
+        var loadError: String? = null
+        voice.load { loadError = it; loaded = true }
+        try {
+            assertTrue("Russian ASR model loads", waitFor(30_000) { loaded })
+            assertEquals(null, loadError)
+            assertTrue("Russian offline recognizer is active", voice.canTranscribe)
+
+            var result: String? = null
+            voice.listenForCommand(10_000) { result = it }
+            playIntoMic(readPcm16Wav(sample), silence(4.0))
+            assertTrue("Russian sample is transcribed", waitFor(20_000) { result != null })
+            assertTrue("transcript contains Cyrillic: $result", result!!.any { it in '\u0400'..'\u04FF' })
+        } finally {
+            voice.release()
+        }
     }
 
     @Test
