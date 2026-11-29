@@ -431,7 +431,7 @@ class JarvisService : Service() {
                 state = State.IDLE
                 island { it.hide() }
                 update(said ?: getString(R.string.okay))
-                if (said != null && said != "Cancelled.") say(said, interruptible = true) { resumeListening() } else resumeListening()
+                if (said != null && said != "Отменено.") say(said, interruptible = true) { resumeListening() } else resumeListening()
             }
             else -> runTask(text)
         }
@@ -460,19 +460,19 @@ class JarvisService : Service() {
             return AgentResult(
                 false,
                 if (settings.modelsInOrder().isEmpty()) getString(R.string.no_ai_model)
-                else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode.",
+                else "Ни одну из настроенных моделей нельзя использовать в режиме «${settings.aiMode.name.lowercase()}».",
             )
         }
 
         var lastError = ""
         for ((index, profile) in models.withIndex()) {
             if (isStale(id)) {
-                return AgentResult(false, "Cancelled.")
+                return AgentResult(false, "Отменено.")
             }
 
             val config = profile.toConfig()
             if (config.preset.needsKey && config.apiKey.isBlank()) {
-                lastError = "${profile.name} has no API key"
+                lastError = "Для модели ${profile.name} не указан API-ключ."
                 continue
             }
 
@@ -481,7 +481,7 @@ class JarvisService : Service() {
                 main.post { if (!isStale(id) && !destroyed) update(text) }
             }
             if (!usable) {
-                lastError = if (Endpoints.isLoopback(profile.baseUrl)) aiRouter.localFailureHint() else "${profile.name} isn't reachable"
+                lastError = if (Endpoints.isLoopback(profile.baseUrl)) aiRouter.localFailureHint() else "Модель ${profile.name} сейчас недоступна."
                 continue
             }
 
@@ -508,7 +508,7 @@ class JarvisService : Service() {
                     }
                 } else null
                 streamerFor = streamer?.let { id to it }
-                history.step(id, "Requested an answer from ${profile.name}.")
+                history.step(id, "Отправлен запрос модели ${profile.name}.")
                 val turn = try {
                     session.send(message, emptyList()) { delta -> streamer?.onDelta(delta) }
                 } finally {
@@ -521,7 +521,7 @@ class JarvisService : Service() {
 
                 val reply = turn.text.trim()
                 if (reply.isNotBlank()) {
-                    history.step(id, "Received the answer.")
+                    history.step(id, "Получен ответ.")
                     aiRouter.report(profile, true)
                     streamer?.finish()
                     return AgentResult(true, reply)
@@ -530,19 +530,19 @@ class JarvisService : Service() {
 
                 lastError = turn.stopNote ?: "${profile.name} returned an empty reply"
             } catch (e: Throwable) {
-                history.step(id, "The model request failed.")
+                history.step(id, "Не удалось выполнить запрос к модели.")
                 if (isStale(id)) {
-                    return AgentResult(false, "Okay, I stopped.")
+                    return AgentResult(false, "Хорошо, остановил.")
                 }
                 dropStreamer()
                 aiRouter.report(profile, false)
                 Log.e(TAG, "chat failed with ${profile.name}", e)
-                lastError = e.message ?: "Connection failed"
+                lastError = e.message ?: "Не удалось подключиться."
             }
         }
 
         return AgentResult(
-            false, "I couldn't reach any of your AI models. $lastError"
+            false, "Не удалось связаться ни с одной ИИ-моделью. $lastError"
         )
     }
 
@@ -581,7 +581,7 @@ class JarvisService : Service() {
     }
 
     /**
-     * Stops the task the user is waiting on. Returns what can honestly be said: "Cancelled.", or that part of it was
+     * Stops the task the user is waiting on. Returns what can honestly be said: "Отменено.", or that part of it was
      * already done and cannot be undone. Instant commands and background answers are not touched.
      */
     private fun cancelForeground(): String? {
@@ -626,7 +626,7 @@ class JarvisService : Service() {
         interruptedWork = false
         heldDelivery = null
         if (then != null) {
-            if (said != null && said != "Cancelled.") pendingNote = said
+            if (said != null && said != "Отменено.") pendingNote = said
             runTask(then)
             return
         }
@@ -641,7 +641,7 @@ class JarvisService : Service() {
         val fg = board.foreground()
         val moved = fg != null && board.moveToBackground(fg.id)
         if (moved) {
-            history.step(fg.id, "Moved to the background.")
+            history.step(fg.id, "Задача перенесена в фоновый режим.")
             cancelAck()
         }
         interruptedWork = false
@@ -651,9 +651,9 @@ class JarvisService : Service() {
             !moved && fg != null && then != null -> handleCancel(then) // a screen task cannot wait in the background: the new command replaces it
             else -> {
                 val msg = when {
-                    fg == null -> "Nothing is running."
-                    moved -> "Okay, I'll keep working on it in the background."
-                    else -> "That task is using the screen, so it can't run in the background. Say cancel to stop it."
+                    fg == null -> "Сейчас ничего не выполняется."
+                    moved -> "Хорошо, продолжу выполнять задачу в фоновом режиме."
+                    else -> "Эта задача использует экран и не может выполняться в фоне. Скажите «отмени», чтобы остановить её."
                 }
                 if (moved || fg == null) { state = State.IDLE; island { it.hide() } }
                 else { state = State.WORKING; island { it.working(fg?.text ?: "") } }
@@ -754,7 +754,7 @@ class JarvisService : Service() {
         if (memoryIntent != null || fast != null) {
             trace.mark("routed")
             worker.execute {
-                val busy = FastActionExecutor.Result(true, false, "I'm still finishing the previous task. Please try again in a moment.")
+                val busy = FastActionExecutor.Result(true, false, "Я ещё завершаю предыдущую задачу. Повторите команду немного позже.")
                 val outcome = try {
                     if (memoryIntent != null) {
                         val approvalHost = hostFor(id)
@@ -780,12 +780,12 @@ class JarvisService : Service() {
                     }
                 } catch (e: Throwable) {
                     Log.e(TAG, "instant action failed", e)
-                    FastActionExecutor.Result(true, false, "Something went wrong.")
+                    FastActionExecutor.Result(true, false, "Что-то пошло не так.")
                 }
                 trace.mark("acted")
                 if (outcome.irreversible) board.markIrreversible(id)
                 if (!outcome.handled) {
-                    history.step(id, "The direct command could not handle this request. Trying phone control.")
+                    history.step(id, "Прямая команда не смогла выполнить запрос. Перехожу к управлению телефоном.")
                     // Not something Jarvis can do directly (an app it cannot find, say): the model gets it, as it always did.
                     if (fast is FastCommand.OpenApp) failedApp = fast.query to SystemClock.elapsedRealtime()
                     main.post { if (!isStale(id) && !destroyed) runModelTask(task, id, TaskType.PHONE) }
@@ -822,7 +822,7 @@ class JarvisService : Service() {
         if (outcome.how !in setOf("exact", "builtin", "learned", "prefix")) return outcome.message
         if (!AppMatcher.similar(failed.first, entry.label)) return outcome.message
         fastActions.learnAlias(failed.first, entry)
-        return "${outcome.message} I'll remember that \"${failed.first}\" means ${entry.label}."
+        return "${outcome.message} Запомню: «${failed.first}» означает «${entry.label}»."
     }
 
     /** The model path: acknowledge, then let the phone agent or the chat model answer on the worker thread. */
@@ -834,7 +834,7 @@ class JarvisService : Service() {
         worker.execute {
             val result = try {
                 if (phoneAction) {
-                    withUi(true, AgentResult(false, "I'm still finishing the previous task. Please try again in a moment.")) {
+                    withUi(true, AgentResult(false, "Я ещё завершаю предыдущую задачу. Повторите команду немного позже.")) {
                         waitForUnlock(id)
                         PhoneAgent(settings, hostFor(id), aiRouter).run(task, earlier)
                     }
@@ -843,7 +843,7 @@ class JarvisService : Service() {
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "task failed", e)
-                AgentResult(false, "Something went wrong: ${e.message}")
+                AgentResult(false, "Произошла ошибка: ${e.message}")
             }
             trace.mark("model")
             main.post { deliver(task, id, result, keepInHistory = true, via = "model") }
@@ -876,7 +876,7 @@ class JarvisService : Service() {
         val tracked = board.get(id)
         board.finish(id, result0.success, result0.summary)
         if (!result0.success && via == "model") history.step(id, result0.summary)
-        history.finish(id, if (result0.success) "Completed" else "Failed")
+        history.finish(id, if (result0.success) "Завершено" else "Не удалось")
         when {
             // Finished while the user moved on: say so when Jarvis is free, without taking over the conversation.
             tracked?.background == true -> { announceBackground(tracked.text, result0); return }
@@ -1149,7 +1149,7 @@ class JarvisService : Service() {
         /** True while the speaker is actively voicing a Jarvis response. */
         @Volatile var speakingNow = false
             private set
-        @Volatile var status = "Off"
+        @Volatile var status = "Выключен"
             private set
         @Volatile var lastTask: String? = null
             private set
@@ -1163,7 +1163,7 @@ class JarvisService : Service() {
             lastTask = null
             lastResult = null
             chatHistorySnapshot = emptyList()
-            status = "Off"
+            status = "Выключен"
             phase = Phase.OFF
             speakingNow = false
         }
