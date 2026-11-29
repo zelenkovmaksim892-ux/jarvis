@@ -31,6 +31,9 @@ class ArcReactorView @JvmOverloads constructor(
 
     var animate = true
 
+    var speechLevel: Float? = null
+        set(value) { field = value; invalidate() }
+
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -105,7 +108,11 @@ class ArcReactorView @JvmOverloads constructor(
         canvas.drawLine(cx - r * 0.035f, cy + r * 0.12f, cx + r * 0.045f, cy + r * 0.12f, stroke)
 
         // Mouth opens and closes while the voice engine is speaking.
-        val open = if (speaking && animate) 0.035f + abs(sin(t * 12.5f)) * 0.105f else 0.018f
+        val measured = speechLevel?.coerceIn(0f, 1f)
+        val open = if (speaking && animate) {
+            if (measured != null && measured > 0.015f) 0.025f + measured * 0.15f
+            else 0.035f + abs(sin(t * 12.5f)) * 0.105f
+        } else 0.018f
         mouth.set(cx - r * 0.16f, cy + r * 0.25f - r * open * 0.5f,
             cx + r * 0.16f, cy + r * 0.25f + r * open * 0.5f)
         fill.color = withAlpha(base, if (speaking) 220 else 150)
