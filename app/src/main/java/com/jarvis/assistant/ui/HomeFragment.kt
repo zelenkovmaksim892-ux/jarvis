@@ -102,7 +102,7 @@ class HomeFragment : Fragment() {
 
         // Keep the latest spoken question visible while Jarvis works, then show its spoken answer below it.
         val question = JarvisService.lastTask
-        ui.chatTranscript.visibility = if (question.isNullOrBlank()) View.GONE else View.VISIBLE
+        ui.chatCard.visibility = if (question.isNullOrBlank()) View.GONE else View.VISIBLE
         ui.chatTranscript.text = buildString {
             if (!question.isNullOrBlank()) append("Вы:\n").append(question)
             if (phase != Phase.WORKING && !last.isNullOrBlank()) append("\n\nДжарвис:\n").append(last)
