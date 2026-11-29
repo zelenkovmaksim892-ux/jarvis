@@ -183,10 +183,10 @@ class Settings(context: Context) {
 
     private fun writeProfiles(list: List<ModelProfile>) {
         val serialized = JSONArray(list.map { it.toJson() }).toString()
-        prefs.edit()
-            .putString("profiles_secure", secretStore.encrypt(serialized))
-            .remove("profiles")
-            .apply()
+        prefs.edit {
+            putString("profiles_secure", secretStore.encrypt(serialized))
+            remove("profiles")
+        }
     }
 
     /** Encrypt credentials from older plaintext preference formats before using them. */
@@ -199,14 +199,15 @@ class Settings(context: Context) {
             val encrypted = prefs.getString("profiles_secure", null)
             val existing = runCatching { JSONArray(secretStore.decrypt(encrypted.orEmpty())) }.getOrNull()
             if (existing != null && existing.length() > 0) {
-                val editor = prefs.edit().remove("profiles")
-                PROVIDERS.forEach { editor.remove("p.${it.id}.key") }
-                editor.apply()
+                prefs.edit {
+                    remove("profiles")
+                    PROVIDERS.forEach { remove("p.${it.id}.key") }
+                }
                 return
             }
             // An empty secure list can be created by a fresh install/test before legacy preferences are restored.
             // Fall through and migrate those legacy profiles instead of silently deleting the only saved credentials.
-            if (existing != null) prefs.edit().remove("profiles_secure").apply()
+            if (existing != null) prefs.edit { remove("profiles_secure") }
             else return // Keep unreadable encrypted data and plaintext recovery copies intact.
         }
 
@@ -231,11 +232,11 @@ class Settings(context: Context) {
                 }
             }
             val encryptedProfiles = JSONArray(migrated.map { it.toJson() }).toString()
-            val editor = prefs.edit()
-                .putString("profiles_secure", secretStore.encrypt(encryptedProfiles))
-                .remove("profiles")
-            PROVIDERS.forEach { editor.remove("p.${it.id}.key") }
-            editor.apply()
+            prefs.edit {
+                putString("profiles_secure", secretStore.encrypt(encryptedProfiles))
+                remove("profiles")
+                PROVIDERS.forEach { remove("p.${it.id}.key") }
+            }
             return
         }
 
@@ -251,11 +252,11 @@ class Settings(context: Context) {
             )
         }
         val legacyPrimary = prefs.getString("provider", null)
-        val editor = prefs.edit()
-            .putString("profiles_secure", secretStore.encrypt(JSONArray(migrated.map { it.toJson() }).toString()))
-            .putString("primary", migrated.firstOrNull { it.providerId == legacyPrimary }?.id ?: migrated.firstOrNull()?.id)
-        PROVIDERS.forEach { editor.remove("p.${it.id}.key") }
-        editor.apply()
+        prefs.edit {
+            putString("profiles_secure", secretStore.encrypt(JSONArray(migrated.map { it.toJson() }).toString()))
+            putString("primary", migrated.firstOrNull { it.providerId == legacyPrimary }?.id ?: migrated.firstOrNull()?.id)
+            PROVIDERS.forEach { remove("p.${it.id}.key") }
+        }
     }
 
     private fun readProfilesPayload(): String {
@@ -268,7 +269,7 @@ class Settings(context: Context) {
             val hasLegacy = prefs.contains("profiles") ||
                 PROVIDERS.any { prefs.contains("p.${it.id}.key") }
             if (!hasLegacy) throw original
-            prefs.edit().remove("profiles_secure").apply()
+            prefs.edit { remove("profiles_secure") }
             migrateLegacyProvider()
             val recovered = prefs.getString("profiles_secure", null)
                 ?: throw IllegalStateException("Legacy provider data could not be recovered", original)
@@ -281,7 +282,7 @@ class Settings(context: Context) {
         if (encrypted != null) {
             try {
                 val value = secretStore.decrypt(encrypted)
-                if (prefs.contains(legacyKey)) prefs.edit().remove(legacyKey).apply()
+                if (prefs.contains(legacyKey)) prefs.edit { remove(legacyKey) }
                 return value
             } catch (original: Exception) {
                 val legacy = prefs.getString(legacyKey, null)
@@ -289,24 +290,24 @@ class Settings(context: Context) {
                     writeSecret(secureKey, legacyKey, legacy)
                     return legacy
                 }
-                if (legacy != null) prefs.edit().remove(legacyKey).apply()
+                if (legacy != null) prefs.edit { remove(legacyKey) }
                 Log.w("JarvisSettings", "A saved credential could not be decrypted; it must be entered again.")
                 return ""
             }
         }
         val legacy = prefs.getString(legacyKey, "").orEmpty()
-        prefs.edit()
-            .putString(secureKey, secretStore.encrypt(legacy))
-            .remove(legacyKey)
-            .apply()
+        prefs.edit {
+            putString(secureKey, secretStore.encrypt(legacy))
+            remove(legacyKey)
+        }
         return legacy
     }
 
     private fun writeSecret(secureKey: String, legacyKey: String, value: String) {
-        prefs.edit()
-            .putString(secureKey, secretStore.encrypt(value.trim()))
-            .remove(legacyKey)
-            .apply()
+        prefs.edit {
+            putString(secureKey, secretStore.encrypt(value.trim()))
+            remove(legacyKey)
+        }
     }
 
     // ---- Voice ----
@@ -342,11 +343,11 @@ class Settings(context: Context) {
 
     fun saveCloudVoice(c: CloudVoiceConfig) {
         writeSecret("tts_${c.id}_key_secure", "tts_${c.id}_key", c.apiKey)
-        prefs.edit()
-            .putString("tts_${c.id}_model", c.model.trim())
-            .putString("tts_${c.id}_voice", c.voice.trim())
-            .putString("tts_${c.id}_url", c.baseUrl.trim().trimEnd('/'))
-            .apply()
+        prefs.edit {
+            putString("tts_${c.id}_model", c.model.trim())
+            putString("tts_${c.id}_voice", c.voice.trim())
+            putString("tts_${c.id}_url", c.baseUrl.trim().trimEnd('/'))
+        }
     }
 
     /** Re-use the key of an OpenAI model the user already added, so they don't have to paste it twice. */
