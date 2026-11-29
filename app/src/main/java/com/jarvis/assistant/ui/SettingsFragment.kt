@@ -34,8 +34,8 @@ class SettingsFragment : Fragment() {
         settings = Settings(requireContext())
         val activity = requireActivity()
 
-        // Voice
-        ui.engineChips.addChoice(getString(R.string.engine_kokoro), "kokoro")
+        // Voice: Russian is mandatory; the bundled Kokoro model is English-only.
+        settings.speechLanguage = "ru"
         ui.engineChips.addChoice(getString(R.string.engine_system), "system")
         CLOUD_VOICES.forEach { ui.engineChips.addChoice(it.name, it.id) }
         ui.engineChips.select(settings.voiceEngine)
@@ -196,14 +196,11 @@ class SettingsFragment : Fragment() {
         if (settings.voiceEngine == "kokoro" && !Kokoro.isInstalled(requireContext())) {
             Toast.makeText(requireContext(), getString(R.string.kokoro_not_downloaded), Toast.LENGTH_SHORT).show()
         }
-        val voice = when {
-            cloud != null -> "${cloud.name}"
-            else -> KOKORO_VOICES.firstOrNull { it.sid == settings.kokoroSpeaker }?.name ?: "Jarvis"
-        }
+        val voice = cloud?.name ?: getString(R.string.engine_system)
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)
         val speaker = preview ?: Speaker(requireContext()).also { preview = it }
-        speaker.speak("Добрый вечер. Это голос $voice. Все системы готовы к работе.") {
+        speaker.speak("Добрый вечер. Проверка голоса завершена. Все системы готовы к работе.") {
             _ui?.let {
                 it.previewButton.isEnabled = true
                 it.previewButton.setText(R.string.preview_voice)
