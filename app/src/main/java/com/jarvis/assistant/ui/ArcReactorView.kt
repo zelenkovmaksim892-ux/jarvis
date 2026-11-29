@@ -27,9 +27,15 @@ class ArcReactorView @JvmOverloads constructor(
     /** Disable for screenshots/tests so a single static frame is drawn. */
     var animate = true
 
+    /** Draw a small animated face while the spoken voice is active. */
+    @Volatile var speaking = false
+        set(value) { field = value; invalidate() }
+
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val arc = RectF()
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(24, 27, 32); style = Paint.Style.FILL }
+    private val mouth = RectF()
     private val startTime = System.currentTimeMillis()
 
     override fun onDraw(canvas: Canvas) {
@@ -71,6 +77,20 @@ class ArcReactorView @JvmOverloads constructor(
         val breathe = if (mode == Mode.IDLE) 1f + 0.03f * sin(t * 1.6f) else 1f
         fill.color = color
         canvas.drawCircle(cx, cy, core * breathe, fill)
+
+        // The reactor becomes a tiny animated face while speaking, with a mouth that opens
+        // and closes in time with the voice. It stays hidden while listening/working silently.
+        if (speaking) {
+            val eyeY = cy - core * 0.16f
+            val eyeR = (core * 0.075f).coerceAtLeast(1.2f)
+            canvas.drawCircle(cx - core * 0.30f, eyeY, eyeR, face)
+            canvas.drawCircle(cx + core * 0.30f, eyeY, eyeR, face)
+            val open = 0.10f + 0.22f * (0.5f + 0.5f * sin(t * 11f))
+            val mw = core * 0.48f
+            val mh = (core * open).coerceAtLeast(1.5f)
+            mouth.set(cx - mw / 2f, cy + core * 0.20f - mh / 2f, cx + mw / 2f, cy + core * 0.20f + mh / 2f)
+            canvas.drawRoundRect(mouth, mh / 2f, mh / 2f, face)
+        }
 
         if (animate && mode != Mode.OFF && isAttachedToWindow) postInvalidateOnAnimation()
     }
