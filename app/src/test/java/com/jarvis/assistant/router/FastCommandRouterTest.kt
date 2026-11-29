@@ -210,6 +210,7 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.OpenSettings("bluetooth", true), p("включи блютуз"))
         assertEquals(FastCommand.OpenSettings("data", true), p("включи мобильные данные"))
         assertEquals(FastCommand.OpenSettings("hotspot"), p("открой настройки точка доступа"))
+        assertEquals(FastCommand.OpenSettings("accessibility"), p("открой настройки специальные возможности"))
         assertEquals(FastCommand.WebSearch("погода в москве", "google"), p("найди погода в москве в Google"))
         assertEquals(FastCommand.WebSearch("котики", "youtube"), p("в YouTube поищи котики"))
         assertEquals(FastCommand.WebSearch("музыку", "google"), p("поищи музыку"))
