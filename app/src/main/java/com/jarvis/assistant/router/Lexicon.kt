@@ -102,7 +102,7 @@ object Lexicon {
 
     /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
     fun normalize(raw: String): String {
-        var t = devKey(raw.lowercase()).replace('ё', 'е').replace("по русски", "in russian")
+        var t = devKey(raw.lowercase()).replace('ё', 'е').replace("по-русски", "in russian").replace("по русски", "in russian")
         t = buildString(t.length) {
             for (c in t) {
                 val d = DEVANAGARI_DIGITS.indexOf(c)
