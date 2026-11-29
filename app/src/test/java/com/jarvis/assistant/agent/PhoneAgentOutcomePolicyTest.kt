@@ -15,6 +15,6 @@ class PhoneAgentOutcomePolicyTest {
     @Test fun emptyProseReplyReturnsExplicitUnconfirmedStatus() {
         val result = unconfirmedAgentResult("")
         assertFalse(result.success)
-        assertTrue(result.summary.contains("did not confirm"))
+        assertTrue(result.summary.contains("не подтвердила"))
     }
 }
