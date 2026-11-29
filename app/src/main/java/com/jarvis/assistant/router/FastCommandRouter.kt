@@ -283,8 +283,8 @@ object FastCommandRouter {
 
     private fun rawCommandText(raw: String): String =
         raw.lowercase().replace('ё', 'е')
-            .replace(Regex("""[^\\p{L}\\p{N}\\s]"""), " ")
-            .replace(Regex("""\\s+"""), " ")
+            .replace(Regex("""[^\p{L}\p{N}\s]"""), " ")
+            .replace(Regex("""\s+"""), " ")
             .trim()
 
     private fun playYouTube(raw: String, t: String): FastCommand? {
