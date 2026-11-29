@@ -194,7 +194,7 @@ class JarvisService : Service() {
             ACTION_WAKE_SETTINGS -> {
                 voice.customWakePhrase = settings.customWakePhrase
                 if (state == State.IDLE && voice.hasWakeWord && settings.wakeWordEnabled) {
-                    update("Say \"${settings.wakePromptPhrase}\"")
+                    update(if (settings.speechLanguage == "ru") "Скажите «${settings.wakePromptDisplay}»" else "Say \"${settings.wakePromptPhrase}\"")
                 }
             }
             ACTION_LISTEN -> if (state == State.IDLE) onWakeWord()
@@ -222,9 +222,9 @@ class JarvisService : Service() {
     private fun onRuntimeStatus(s: EmbeddedRuntime.Status) {
         if (destroyed || state != State.IDLE) return
         when (s.phase) {
-            EmbeddedRuntime.Phase.DOWNLOADING -> update("Downloading the on-device model… ${if (s.percent >= 0) "${s.percent}%" else s.detail}")
+            EmbeddedRuntime.Phase.DOWNLOADING -> update(uiText("Скачиваю модель на устройство… ${if (s.percent >= 0) "${s.percent}%" else s.detail}", "Downloading the on-device model… ${if (s.percent >= 0) "${s.percent}%" else s.detail}"))
             EmbeddedRuntime.Phase.FAILED, EmbeddedRuntime.Phase.NO_MODEL -> if (s.detail.isNotBlank()) update(s.detail)
-            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update("On-device model ready. Say \"${settings.wakePromptPhrase}\"")
+            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update(if (settings.speechLanguage == "ru") "Локальная модель готова. Скажите «${settings.wakePromptDisplay}»" else "On-device model ready. Say \"${settings.wakePromptPhrase}\"")
             else -> Unit
         }
     }
@@ -232,8 +232,8 @@ class JarvisService : Service() {
     private fun onMicProblem(problem: String) {
         if (destroyed || state != State.IDLE) return
         when (problem) {
-            "ok" -> update("Say \"${settings.wakePromptPhrase}\"")
-            "blocked" -> update("Android is blocking the microphone. Open Jarvis once, then try again.")
+            "ok" -> update(if (settings.speechLanguage == "ru") "Скажите «${settings.wakePromptDisplay}»" else "Say \"${settings.wakePromptPhrase}\"")
+            "blocked" -> update(uiText("Android блокирует микрофон. Один раз откройте Jarvis вручную и попробуйте снова.", "Android is blocking the microphone. Open Jarvis once, then try again."))
             else -> update(uiText("Микрофон занят. Переподключаюсь…", "Microphone busy. Reconnecting…"))
         }
     }
@@ -422,7 +422,7 @@ class JarvisService : Service() {
             text.isNullOrBlank() -> {
                 state = State.IDLE
                 update(uiText("Не расслышал", "Didn't catch that"))
-                say("Sorry, I didn't catch that.", interruptible = true) { island { it.hide() }; resumeListening() }
+                say(uiText("Извини, не расслышал.", "Sorry, I didn't catch that."), interruptible = true) { island { it.hide() }; resumeListening() }
             }
             VoiceInput.isStopCommand(text) -> {
                 val said = cancelForeground()
@@ -430,7 +430,7 @@ class JarvisService : Service() {
                 heldDelivery = null
                 state = State.IDLE
                 island { it.hide() }
-                update(said ?: "Okay")
+                update(said ?: uiText("Хорошо", "Okay"))
                 if (said != null && said != "Cancelled.") say(said, interruptible = true) { resumeListening() } else resumeListening()
             }
             else -> runTask(text)
@@ -546,7 +546,7 @@ class JarvisService : Service() {
                 dropStreamer()
                 aiRouter.report(profile, false)
                 Log.e(TAG, "chat failed with ${profile.name}", e)
-                lastError = e.message ?: "Connection failed"
+                lastError = e.message ?: uiText("Не удалось подключиться", "Connection failed")
             }
         }
 
@@ -641,8 +641,8 @@ class JarvisService : Service() {
         }
         state = State.IDLE
         island { it.hide() }
-        update(said ?: "Nothing to cancel")
-        say(said ?: "There's nothing running.", interruptible = true) { resumeListening() }
+        update(said ?: uiText("Нечего отменять", "Nothing to cancel"))
+        say(said ?: uiText("Сейчас ничего не выполняется.", "There's nothing running."), interruptible = true) { resumeListening() }
     }
 
     /** "Put that in the background (and open WhatsApp)". Only a spoken-answer task can; a screen task needs the screen. */
@@ -682,7 +682,7 @@ class JarvisService : Service() {
             fg != null -> {
                 state = State.WORKING
                 island { it.working(fg.text) }
-                update("Working on: ${fg.text}")
+                update(uiText("Работаю над: ${fg.text}", "Working on: ${fg.text}"))
             }
             else -> {
                 state = State.IDLE
@@ -756,7 +756,7 @@ class JarvisService : Service() {
         // This prevents accidental wake-word detections from cancelling a slow Qwen request.
         lastTask = task
         island { it.working(board.foreground()?.text ?: task) }
-        update("Working on: ${board.foreground()?.text ?: task}")
+        update(uiText("Работаю над: ${board.foreground()?.text ?: task}", "Working on: ${board.foreground()?.text ?: task}"))
 
         // Instant paths first: what the user is teaching Jarvis, then simple phone commands. No language model involved,
         // so they work offline and finish in milliseconds.
@@ -968,8 +968,8 @@ class JarvisService : Service() {
             when {
                 error != null -> update(error)
                 !settings.wakeWordEnabled -> { voice.stop(); update(uiText("Готов. Нажмите на микрофон, чтобы поговорить.", "Ready. Tap the mic to talk.")) }
-                !voice.hasWakeWord -> update("Ready. Download the wake word in Settings to use \"${settings.wakePromptPhrase}\".")
-                else -> { voice.start(); update("Say \"${settings.wakePromptPhrase}\"") }
+                !voice.hasWakeWord -> update(if (settings.speechLanguage == "ru") "Готов. Загрузите модель активации в настройках, чтобы использовать «${settings.wakePromptDisplay}»." else "Ready. Download the wake word in Settings to use \"${settings.wakePromptPhrase}\".")
+                else -> { voice.start(); update(if (settings.speechLanguage == "ru") "Скажите «${settings.wakePromptDisplay}»" else "Say \"${settings.wakePromptPhrase}\"") }
             }
         }
     }
