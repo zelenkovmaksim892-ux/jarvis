@@ -61,7 +61,7 @@ object FastCommandRouter {
     private val TOGGLE_OK = setOf("turn", "switch", "start", "on", "off", "enable", "disable", "the", "wifi", "wi", "fi", "bluetooth", "airplane", "flight", "mode", "hotspot", "mobile", "data", "location", "gps", "karo", "kar", "do", "chalu", "band", "shuru", "kholo")
 
     private val RUNTIME_DOWNLOAD = Regex("""^(?:download|install|get|set up|setup) (?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain)$|^(?:download|install) (?:the )?brain$|^set local model$""")
-    private val RUNTIME_STATUS = Regex("""^(?:is )?(?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain) (?:status|running|ready|working)$|^(?:offline|local|on device|ondevice) (?:model|ai|brain) status$|^status (?:the )?(?:offline|local) model$""")
+    private val RUNTIME_STATUS = Regex("""^(?:is )?(?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain) (?:status|running|ready|working)$|^(?:offline|local|on device|ondevice) (?:model|ai|brain) status$|^status (?:the )?(?:offline|local) model$|^check status (?:the )?(?:offline|local) model$""")
 
     private val CAMERA = Regex("""^(?:open |launch |start )?(?:the )?camera(?: app)?(?: kholo| open karo| chalao| chalu karo)?$""")
 
@@ -70,13 +70,13 @@ object FastCommandRouter {
     private val YT_C = Regex("""^youtube (?:par|pe|me|mein) (.+?) (?:chalao|bajao|play karo|laga do|chala do|baja do|lagao|dikhao)$""")
     private val YT_D = Regex("""^(.+?) youtube (?:par|pe|me|mein) (?:chalao|bajao|play karo|laga do|chala do|baja do|lagao)$|^(.+?) (?:chalao|bajao) youtube (?:par|pe|me|mein)$""")
 
-    private val SEARCH_PREFIX_SITE = Regex("""^(youtube|google) (?:par|pe|me|mein|on|in) (?:search )?(.+?)(?: search karo| search kar do| dhundo| dhoondo)?$""")
+    private val SEARCH_PREFIX_SITE = Regex("""^(youtube|google) (?:par|pe|me|mein|on|in) (?:search )?(.+?)(?: search karo| search kar do| dhundo| dhoondo)?$|^(?:in|on) (youtube|google) (?:search )?(.+?)$""")
     private val SEARCH_A = Regex("""^(?:search|google|look up|dhundo|dhoondo|khojo)(?: for)? (.+)$""")
     private val SEARCH_B = Regex("""^(.+?) (?:search karo|search kar do|search kar|dhundo|dhoondo|khojo|google karo|google kar do)$""")
     private val SEARCH_SITE = Regex("""^(.+?) (?:on|in|par|pe|me|mein) (google|youtube)(?: search)?$""")
     private val IN_APP_WORDS = setOf("spotify", "amazon", "flipkart", "zomato", "swiggy", "instagram", "whatsapp", "telegram", "facebook", "twitter", "netflix", "hotstar", "gmail", "maps", "paytm", "phonepe", "uber", "ola")
 
-    private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay)\s+jarvis\W*)?(?:please\s+)?type\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
+    private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay|привет|эй)\s+jarvis\W*)?(?:please\s+)?(?:type|напечатай|введи|напиши|набери)\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
     private val TAP_A = Regex("""^(?:tap|click|press|touch|select|dabao|dabana)(?: on)?(?: the)? (.{1,30}?)(?: button| option| icon| tab)?$""")
     private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo|tap|select|click)$""")
     private val TAP_GENERIC = setOf("it", "this", "that", "screen", "anywhere", "here", "there", "something")
@@ -172,6 +172,8 @@ object FastCommandRouter {
             "louder" -> return FastCommand.Volume(VolumeChange.UP)
             "quieter" -> return FastCommand.Volume(VolumeChange.DOWN)
         }
+        if (words.any { it in VOLUME_WORDS } && words.any { it in setOf("off", "mute", "silent") }) return FastCommand.Volume(VolumeChange.MUTE)
+        if (words.any { it in VOLUME_WORDS } && words.any { it in setOf("on", "start", "unmute") }) return FastCommand.Volume(VolumeChange.UNMUTE)
         if (words.none { it in VOLUME_WORDS }) return null
         val number = Regex("""\b(\d{1,3})\b""").find(t)?.groupValues?.get(1)?.toIntOrNull()
         if (number != null) return FastCommand.Volume(VolumeChange.SET, number.coerceIn(0, 100))
@@ -297,7 +299,9 @@ object FastCommandRouter {
 
     private fun search(t: String): FastCommand? {
         SEARCH_PREFIX_SITE.matchEntire(t)?.let { m ->
-            return searchOf(m.groupValues[2], m.groupValues[1])
+            val site = m.groupValues[1].ifEmpty { m.groupValues[2] }
+            val query = m.groupValues[2].ifEmpty { m.groupValues[3] }
+            return searchOf(query, site)
         }
         val q = (SEARCH_A.matchEntire(t) ?: SEARCH_B.matchEntire(t))?.groupValues?.get(1)?.trim() ?: return null
         SEARCH_SITE.matchEntire(q)?.let { m -> return searchOf(m.groupValues[1], m.groupValues[2]) }
