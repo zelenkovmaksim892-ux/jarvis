@@ -9,7 +9,7 @@ import java.text.Normalizer
 object Lexicon {
     private const val DEVANAGARI_DIGITS = "०१२३४५६७८९"
     private val AM_PM = Regex("""\b([ap])\.\s?m\b\.?""")
-    private val PUNCTUATION = Regex("""[^\p{L}\p{M}\p{N}:+\s]""")
+    private val PUNCTUATION = Regex("""(?U)[^\p{L}\p{M}\p{N}:+\s]""")
     private val LEADING_PHRASES = listOf("can you", "could you", "would you", "will you", "can u")
     private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe", "пожалуйста", "плиз", "привет", "здравствуй")
     private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi", "пожалуйста", "плиз")
@@ -54,7 +54,7 @@ object Lexicon {
         "ट्विटर" to "twitter", "स्नैपचैट" to "snapchat", "घड़ी" to "clock", "घडी" to "clock",
     ).mapKeys { devKey(it.key) }
 
-    /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
+    /** Lower-case normalized text with Unicode letters and numbers preserved and punctuation removed. */
     fun normalize(raw: String): String {
         var t = devKey(raw.lowercase())
         t = buildString(t.length) {
