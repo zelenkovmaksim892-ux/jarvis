@@ -193,7 +193,7 @@
     <string name="item_wake_title">Ключевое слово</string>
     <string name="item_wake_sub">Офлайн-распознавание слова «Джарвис» · 17 МБ</string>
     <string name="item_speech_title">Распознавание речи</string>
-    <string name="item_speech_sub">Распознаёт команды офлайн · 57 МБ</string>
+    <string name="item_speech_sub">Распознаёт русские команды офлайн · 24 МБ</string>
     <string name="item_voice_title">Голос Kokoro</string>
     <string name="item_voice_sub">Естественное звучание прямо на устройстве · 100 МБ</string>
     <string name="toast_a11y">Нажмите «Установленные приложения» (или «Загруженные приложения»), затем «Управление телефоном Jarvis» и включите службу.</string>
