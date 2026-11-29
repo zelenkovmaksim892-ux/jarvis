@@ -99,6 +99,14 @@ class HomeFragment : Fragment() {
         val last = JarvisService.lastResult
         ui.lastResult.visibility = if (last != null && phase != Phase.WORKING) View.VISIBLE else View.GONE
         ui.lastResult.text = getString(R.string.last_task, last)
+
+        // Keep the latest spoken question visible while Jarvis works, then show its spoken answer below it.
+        val question = JarvisService.lastTask
+        ui.chatTranscript.visibility = if (question.isNullOrBlank()) View.GONE else View.VISIBLE
+        ui.chatTranscript.text = buildString {
+            if (!question.isNullOrBlank()) append("Вы:\n").append(question)
+            if (phase != Phase.WORKING && !last.isNullOrBlank()) append("\n\nДжарвис:\n").append(last)
+        }
         ui.abortButton.visibility = if (phase == Phase.WORKING) View.VISIBLE else View.GONE
 
         ui.powerButton.text = getString(if (running) R.string.turn_off else R.string.turn_on)
