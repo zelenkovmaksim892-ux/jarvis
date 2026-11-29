@@ -90,6 +90,7 @@ object Lexicon {
         "русский" to "russian", "русски" to "russian", "и" to "and",
         "маме" to "mom", "мама" to "mom", "папе" to "dad", "папа" to "dad",
         "брату" to "brother", "брат" to "brother", "сестре" to "sister", "сестра" to "sister",
+        "телефон" to "phone", "телефона" to "phone", "устройство" to "device", "устройства" to "device",
         "мне" to "me", "ему" to "him", "ей" to "her", "им" to "them",
         "вернись" to "back", "вернуться" to "back", "заблокируй" to "lock", "заблокировать" to "lock",
         "напечатай" to "type", "введи" to "type", "напиши" to "type", "снимок" to "screenshot",
