@@ -87,7 +87,7 @@ object Lexicon {
         "доступность" to "accessibility", "язык" to "language", "офлайн" to "offline", "онлайн" to "online",
         "автоматический" to "automatic", "автоматически" to "automatic", "переключи" to "switch",
         "переключить" to "switch", "перейди" to "go", "говори" to "speak", "слушай" to "listen",
-        "русский" to "russian", "русски" to "russian", "по" to "in", "в" to "in", "на" to "on", "и" to "and",
+        "русский" to "russian", "русски" to "russian", "и" to "and",
         "маме" to "mom", "мама" to "mom", "папе" to "dad", "папа" to "dad",
         "брату" to "brother", "брат" to "brother", "сестре" to "sister", "сестра" to "sister",
         "мне" to "me", "ему" to "him", "ей" to "her", "им" to "them",
@@ -97,12 +97,12 @@ object Lexicon {
         "скачай" to "download", "скачать" to "download", "загрузи" to "download", "загрузить" to "download",
         "локальную" to "local", "локальной" to "local", "модель" to "model", "модели" to "model",
         "мозг" to "brain", "статус" to "status", "проверь" to "check", "работает" to "running", "готова" to "ready",
-        "авто" to "auto", "сейчас" to "now", "сделай" to "take",
+        "авто" to "auto", "сейчас" to "now",
     ).mapKeys { devKey(it.key) }
 
     /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
     fun normalize(raw: String): String {
-        var t = devKey(raw.lowercase()).replace('ё', 'е')
+        var t = devKey(raw.lowercase()).replace('ё', 'е').replace("по русски", "in russian")
         t = buildString(t.length) {
             for (c in t) {
                 val d = DEVANAGARI_DIGITS.indexOf(c)
