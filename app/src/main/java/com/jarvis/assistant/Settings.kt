@@ -6,6 +6,7 @@ import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.Locale
 import java.security.SecureRandom
 
 /** The kind of wire API a provider speaks. */
@@ -360,7 +361,7 @@ class Settings(context: Context) {
 
     /** "en" = offline English; "hi" = Google Hindi/Hinglish; "ru" = Google Russian. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
+        get() = prefs.getString("speech_lang", if (Locale.getDefault().language == "ru") "ru" else "en") ?: "en"
         set(v) = prefs.edit().putString("speech_lang", if (v == "hi" || v == "ru") v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
