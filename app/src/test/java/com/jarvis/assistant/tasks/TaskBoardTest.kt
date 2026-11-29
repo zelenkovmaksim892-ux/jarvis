@@ -39,18 +39,18 @@ class TaskBoardTest {
         val a = board.start(1, "text mum", TaskType.PHONE)
         board.markIrreversible(1)
         val d = Interrupt.forNewTask(TaskType.PHONE, board.foreground())
-        assertTrue(d.note!!.contains("can't undo"))
+        assertTrue(d.note!!.contains("отменить"))
         val out = board.cancel(1)!!
-        assertTrue(out.message().contains("can't undo"))
+        assertTrue(out.message().contains("отменить"))
         assertEquals(TaskState.CANCELLED, a.state)
-        assertEquals("That was already finished.", board.cancel(1)!!.message())
+        assertEquals("Эта задача уже завершилась.", board.cancel(1)!!.message())
         board.finish(1, true, "late result") // a cancelled task stays cancelled
         assertEquals(TaskState.CANCELLED, a.state)
     }
 
     @Test fun cancellingAnUntouchedTaskIsSimple() {
         board.start(1, "x", TaskType.CHAT)
-        assertEquals("Cancelled.", board.cancel(1)!!.message())
+        assertEquals("Отменено.", board.cancel(1)!!.message())
         assertNull(board.cancel(99))
     }
 
@@ -90,7 +90,7 @@ class TaskBoardTest {
     }
 
     @Test fun describesWhatIsRunning() {
-        assertEquals("Nothing is running right now.", board.describeRunning())
+        assertEquals("Сейчас ничего не выполняется.", board.describeRunning())
         board.start(1, "search for cats", TaskType.PHONE)
         assertTrue(board.describeRunning().contains("search for cats"))
     }
@@ -115,6 +115,13 @@ class TaskBoardTest {
         assertEquals(TaskControl.Status, TaskControl.parse("what's running"))
         assertNull(TaskControl.parse("open youtube"))
         assertEquals(TaskControl.Cancel(null), TaskControl.parse("stop"))
+        assertEquals(TaskControl.Cancel(null), TaskControl.parse("отмени задачу"))
+        assertEquals(TaskControl.Cancel(null), TaskControl.parse("стоп"))
+        assertEquals(TaskControl.Cancel("открой YouTube"), TaskControl.parse("стоп, открой YouTube"))
+        assertEquals(TaskControl.Background(null), TaskControl.parse("перенеси в фоновый режим"))
+        assertEquals(TaskControl.Background("открой WhatsApp"), TaskControl.parse("оставь в фоне и открой WhatsApp"))
+        assertEquals(TaskControl.Status, TaskControl.parse("что ты делаешь"))
+        assertEquals(TaskControl.Status, TaskControl.parse("какие задачи выполняются"))
         assertNull(TaskControl.parse("play some music"))
         assertNull(TaskControl.parse(""))
     }
