@@ -89,6 +89,8 @@ class HomeFragment : Fragment() {
             Phase.LISTENING -> ArcReactorView.Mode.LISTENING
             Phase.WORKING -> ArcReactorView.Mode.WORKING
         }
+        // The large face on the home screen must follow the actual TTS state.
+        ui.reactor.speaking = running && JarvisService.speakingNow
         ui.statusLabel.text = when (phase) {
             Phase.OFF -> getString(R.string.phase_off)
             Phase.IDLE -> getString(R.string.phase_ready)
