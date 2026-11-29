@@ -125,7 +125,7 @@ class SettingsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        Kokoro.warmUp(requireContext()) // so Preview responds quickly
+        if (settings.voiceEngine == "kokoro") Kokoro.warmUp(requireContext()) // warm only the selected engine
         Downloads.listen(onDownload)
         refreshers.forEach { it() }
     }
