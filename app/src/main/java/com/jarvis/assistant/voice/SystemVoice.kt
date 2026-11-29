@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -14,12 +15,14 @@ class SystemVoice(context: Context) : VoiceEngine {
     private val pending = ConcurrentHashMap<String, () -> Unit>()
     private var initDone = false
     private var ready = false
+    @Volatile private var languageTag = Locale.getDefault().toLanguageTag()
     private val queued = mutableListOf<Pair<String, () -> Unit>>()
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         main.post {
             initDone = true
             ready = status == TextToSpeech.SUCCESS
+            if (ready) applyLanguage()
             queued.forEach { (t, cb) -> if (ready) speak(t, cb) else cb() }
             queued.clear()
         }
@@ -33,6 +36,21 @@ class SystemVoice(context: Context) : VoiceEngine {
             override fun onError(utteranceId: String?) = finish(utteranceId)
             override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId)
         })
+    }
+
+    fun setLanguage(tag: String) {
+        main.post {
+            languageTag = tag
+            if (initDone && ready) applyLanguage()
+        }
+    }
+
+    private fun applyLanguage() {
+        val locale = Locale.forLanguageTag(languageTag)
+        val result = tts.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            tts.setLanguage(Locale.getDefault())
+        }
     }
 
     private fun finish(id: String?) {
