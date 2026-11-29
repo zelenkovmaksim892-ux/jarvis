@@ -63,7 +63,9 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     @Volatile private var running = false
     /** Set by [release]; a model load still in progress must not bring the microphone back. */
     @Volatile private var released = false
-    private var thread: Thread? = null
+    @Volatile private var thread: Thread? = null
+    private val lifecycleLock = Any()
+    private var restartPending = false
 
     /** Bumped by every start() and stop(), so a microphone thread that is still winding down can never run beside a new one. */
     @Volatile private var generation = 0
@@ -118,6 +120,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     // Command state, touched by the audio thread and main thread.
     private val lock = Any()
     private var command: CommandSession? = null
+    private val pendingStreamReleases = ArrayDeque<OnlineStream>()
 
     /** Text recognised so far in the current command, or "" when not transcribing. */
     val partialText: String get() = synchronized(lock) { command?.text.orEmpty() }
@@ -235,24 +238,81 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /** Opens the microphone and starts listening (for the wake word, and for commands when asked). */
     fun start() {
-        if (released || running || (spotter == null && recognizer == null)) return
+        synchronized(lifecycleLock) {
+            if (released || running || (spotter == null && recognizer == null)) return
+            val previous = thread
+            if (previous?.isAlive == true) {
+                if (!restartPending) {
+                    restartPending = true
+                    Thread({
+                        runCatching { previous.join() }
+                        synchronized(lifecycleLock) {
+                            restartPending = false
+                            if (!released && !running && (thread == null || thread === previous)) {
+                                thread = null
+                                startLocked()
+                            }
+                        }
+                    }, "jarvis-mic-restart").apply { isDaemon = true; start() }
+                }
+                return
+            }
+            thread = null
+            startLocked()
+        }
+    }
+
+    /** Starts exactly one microphone loop. Caller holds [lifecycleLock]. */
+    private fun startLocked() {
         running = true
         val gen = ++generation
-        thread = Thread({ loop(gen) }, "jarvis-mic").apply { start() }
+        val mic = Thread({
+            try {
+                loop(gen)
+            } finally {
+                synchronized(lifecycleLock) {
+                    if (thread === Thread.currentThread()) {
+                        thread = null
+                        running = false
+                    }
+                }
+                releasePendingStreams()
+            }
+        }, "jarvis-mic").apply { isDaemon = true }
+        thread = mic
+        mic.start()
     }
 
     /** Closes the microphone (e.g. so Google's recognizer can use it). */
     fun stop() {
-        running = false
-        generation++
-        thread?.let { if (it !== Thread.currentThread()) it.join(1500) }
-        thread = null
+        val previous = synchronized(lifecycleLock) {
+            running = false
+            generation++
+            thread
+        }
+        if (previous != null && previous !== Thread.currentThread()) runCatching { previous.join(1500) }
+        synchronized(lifecycleLock) {
+            if (thread === previous && previous?.isAlive != true) thread = null
+        }
     }
 
     fun release() {
         released = true
         stop()
         cancelCommand()
+        val activeMic = thread
+        if (activeMic?.isAlive == true && activeMic !== Thread.currentThread()) {
+            Thread({
+                runCatching { activeMic.join() }
+                releaseModels()
+            }, "jarvis-model-release").apply { isDaemon = true; start() }
+        } else {
+            releaseModels()
+        }
+    }
+
+    private fun releaseModels() {
+        releasePendingStreams()
         spotter?.release(); spotter = null
         recognizer?.release(); recognizer = null
     }
@@ -263,8 +323,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
      */
     fun listenForCommand(silenceTimeoutMs: Long = 7000, onResult: (String?) -> Unit) {
         val asr = recognizer ?: run { onResult(null); return }
-        synchronized(lock) {
-            command?.stream?.release()
+        val previous = synchronized(lock) {
+            val old = command
             command = CommandSession(asr.createStream(""), silenceTimeoutMs, onResult, echoToStrip, capturedPhrase).apply {
                 pending.addAll(afterWake) // replay what was said right after the wake word
             }
@@ -272,12 +332,43 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             capturing = false
             echoToStrip = null
             capturedPhrase = ""
+            old
         }
+        retireStream(previous?.stream)
         start()
     }
 
     fun cancelCommand() {
-        synchronized(lock) { command?.stream?.release(); command = null; capturing = false; afterWake.clear(); echoToStrip = null; capturedPhrase = "" }
+        val previous = synchronized(lock) {
+            val old = command
+            command = null
+            capturing = false
+            afterWake.clear()
+            echoToStrip = null
+            capturedPhrase = ""
+            old
+        }
+        retireStream(previous?.stream)
+    }
+
+    /** A stream in use by the audio thread is released only by that thread after its current frame. */
+    private fun retireStream(stream: OnlineStream?) {
+        if (stream == null) return
+        val releaseNow = synchronized(lock) {
+            val mic = thread
+            if (mic?.isAlive == true && mic !== Thread.currentThread()) {
+                pendingStreamReleases.addLast(stream)
+                false
+            } else true
+        }
+        if (releaseNow) runCatching { stream.release() }
+    }
+
+    private fun releasePendingStreams() {
+        val pending = synchronized(lock) {
+            pendingStreamReleases.toList().also { pendingStreamReleases.clear() }
+        }
+        pending.forEach { runCatching { it.release() } }
     }
 
     private class CommandSession(val stream: OnlineStream, val silenceTimeoutMs: Long, val onResult: (String?) -> Unit, val echo: Set<String>?, val wakePhrase: String) {
@@ -376,6 +467,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             var zeroReads = 0
             var reads = 0
             while (alive(gen)) {
+                releasePendingStreams()
                 val n = record.read(pcm, 0, pcm.size)
                 if (n < 0) {
                     if (n == AudioRecord.ERROR_DEAD_OBJECT || ++errorReads >= MAX_READ_ERRORS) return MicExit.FAILED
@@ -460,7 +552,10 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         } catch (e: Throwable) {
             Log.e(TAG, "microphone loop failed", e)
             val session = synchronized(lock) { command.also { command = null } }
-            session?.let { s -> main.post { s.onResult(null) } }
+            session?.let { s ->
+                retireStream(s.stream)
+                main.post { s.onResult(null) }
+            }
             return MicExit.FAILED
         } finally {
             runCatching { record?.stop() }
@@ -469,6 +564,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             wakeStream?.release()
             echoStream?.release(); echoStream = null; echoFor = null
             stopStream?.release(); stopStream = null
+            releasePendingStreams()
         }
         return MicExit.STOPPED
     }
@@ -557,7 +653,13 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             else -> false
         }
         if (!done) return
-        synchronized(lock) { if (command === session) command = null }
+        val stillActive = synchronized(lock) {
+            if (command === session) {
+                command = null
+                true
+            } else false
+        }
+        if (!stillActive) return // cancellation/replacement queued this stream for safe release
         session.stream.release()
         val result = text.ifEmpty { null }
         main.post { session.onResult(result) }
