@@ -37,7 +37,7 @@ class OnboardingActivity : AppCompatActivity() {
     private val attempted = mutableSetOf<Step>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppLanguage.ensureDefaultRussian(this)
+        AppLanguage.ensureDefaultRussian()
         super.onCreate(savedInstanceState)
         ui = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(ui.root)
