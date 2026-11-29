@@ -3,7 +3,7 @@ package com.jarvis.assistant.router
 import com.jarvis.assistant.ai.AiMode
 
 /**
- * The fast path: recognises simple phone commands in English, Hinglish and Devanagari Hindi so they run in
+ * The fast path: recognises simple phone commands in English, Russian, Hinglish and Devanagari Hindi so they run in
  * milliseconds without a language model. Anything it does not recognise returns null and goes to the model as before.
  */
 object FastCommandRouter {
@@ -20,7 +20,7 @@ object FastCommandRouter {
     private val SCREENSHOT = Regex("""^(?:take |capture |grab )?(?:a )?(?:screenshot|screen shot|screen capture)(?: lo| le| karo| kar do| lena)?$|^(?:сделай )?(?:скриншот|снимок экрана)$""")
     private val LOCK = Regex("""^lock(?: the)?(?: phone| screen| device| mobile)?(?: karo| kar do)?$|^(?:phone|screen) lock(?: karo| kar do)?$|^(?:заблокируй|заблокировать)(?: телефон| экран)?$""")
 
-    private val SCROLL_OK = setOf("scroll", "swipe", "down", "up", "left", "right", "neeche", "niche", "upar", "oopar", "karo", "kar", "do", "the", "page", "screen", "a", "little", "bit", "thoda", "aur", "more", "ko", "прокрути", "пролистай", "листай", "вниз", "вверх", "влево", "вправо", "немного")
+    private val SCROLL_OK = setOf("scroll", "swipe", "down", "up", "left", "right", "neeche", "niche", "upar", "oopar", "karo", "kar", "do", "the", "page", "screen", "a", "little", "bit", "thoda", "aur", "more", "ko", "прокрути", "пролистай", "листай", "вниз", "вверх", "влево", "вправо", "немного", "экран")
 
     private val VOLUME_WORDS = setOf("volume", "awaaz", "sound", "aawaz", "awaz", "громкость", "звук")
     private val UP_WORDS = setOf("up", "increase", "raise", "louder", "higher", "badhao", "badha", "zyada", "jyada", "full", "max", "maximum", "громче", "прибавь", "увеличь", "выше")
