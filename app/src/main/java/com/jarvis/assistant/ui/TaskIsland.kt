@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -83,6 +84,11 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private val dismiss = Runnable { hide() }
     private val autoCollapse = Runnable { collapse() }
+    private var finishedAt = 0L
+    private val keepWindowMs = 120_000L
+
+    private fun remainingWindowMs(): Long =
+        if (finishedAt == 0L) keepWindowMs else (keepWindowMs - (SystemClock.elapsedRealtime() - finishedAt)).coerceAtLeast(0L)
 
     val isShowing get() = ui != null
 
@@ -114,12 +120,17 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** The outcome. The island goes away a few seconds after Jarvis finishes saying it. */
     fun finish(success: Boolean, text: String) {
+        finishedAt = SystemClock.elapsedRealtime()
         mode = if (success) Mode.DONE else Mode.FAILED
         status = text
         partial = null
         micLevel = null
         render()
         scheduleDismiss()
+        if (expanded) {
+            main.removeCallbacks(autoCollapse)
+            main.postDelayed(autoCollapse, keepWindowMs)
+        }
     }
 
     /** Jarvis is saying [text]: the border moves with its voice. */
@@ -164,7 +175,9 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private fun scheduleDismiss() {
         main.removeCallbacks(dismiss)
-        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking && !expanded) main.postDelayed(dismiss, 4000)
+        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking && !expanded) {
+            main.postDelayed(dismiss, remainingWindowMs())
+        }
     }
 
     // ---- Drawing the content ----
@@ -285,7 +298,7 @@ class TaskIsland(private val service: AccessibilityService) {
         runCatching { wm.updateViewLayout(b.root, p) }
         animateTo(1f, 520, SpringInterpolator(0.68f))
         main.removeCallbacks(autoCollapse)
-        main.postDelayed(autoCollapse, 12_000)
+        main.postDelayed(autoCollapse, remainingWindowMs())
     }
 
     fun collapse() {
