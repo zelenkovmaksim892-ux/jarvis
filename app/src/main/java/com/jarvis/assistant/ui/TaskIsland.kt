@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -33,6 +34,9 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private val wm = service.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
+    private val dismissLifetimeMs = 120_000L
+    private val autoCollapseLifetimeMs = 120_000L
+    private var dismissAt = 0L
     private val density = service.resources.displayMetrics.density
     private var ui: ViewIslandBinding? = null
     private var params: WindowManager.LayoutParams? = null
@@ -90,6 +94,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis heard "Hey Jarvis" (or asked a question) and is listening. */
     fun listening(partialText: (() -> String)? = null, level: (() -> Float)? = null) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         mode = Mode.LISTENING
         partial = partialText
         micLevel = level
@@ -99,6 +105,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis is working on [task] (null keeps the current task, e.g. after asking a question). */
     fun working(task: String? = null) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         if (task != null) this.task = task
         mode = Mode.WORKING
         partial = null
@@ -112,7 +120,7 @@ class TaskIsland(private val service: AccessibilityService) {
         render()
     }
 
-    /** The outcome. The island goes away a few seconds after Jarvis finishes saying it. */
+    /** Keep the result visible for two minutes after Jarvis finishes speaking. */
     fun finish(success: Boolean, text: String) {
         mode = if (success) Mode.DONE else Mode.FAILED
         status = text
@@ -154,6 +162,7 @@ class TaskIsland(private val service: AccessibilityService) {
         animator?.cancel()
         main.removeCallbacks(dismiss)
         main.removeCallbacks(autoCollapse)
+        dismissAt = 0L
         task = null
         status = ""
         speaking = false
@@ -164,7 +173,11 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private fun scheduleDismiss() {
         main.removeCallbacks(dismiss)
-        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking && !expanded) main.postDelayed(dismiss, 4000)
+        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking) {
+            if (dismissAt == 0L) dismissAt = SystemClock.uptimeMillis() + dismissLifetimeMs
+            val remaining = (dismissAt - SystemClock.uptimeMillis()).coerceAtLeast(0L)
+            main.postDelayed(dismiss, remaining)
+        }
     }
 
     // ---- Drawing the content ----
@@ -285,7 +298,7 @@ class TaskIsland(private val service: AccessibilityService) {
         runCatching { wm.updateViewLayout(b.root, p) }
         animateTo(1f, 520, SpringInterpolator(0.68f))
         main.removeCallbacks(autoCollapse)
-        main.postDelayed(autoCollapse, 12_000)
+        main.postDelayed(autoCollapse, autoCollapseLifetimeMs)
     }
 
     fun collapse() {
