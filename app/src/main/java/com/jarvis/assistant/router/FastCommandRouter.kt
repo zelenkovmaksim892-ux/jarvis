@@ -96,9 +96,9 @@ object FastCommandRouter {
             ?: volume(t, words) ?: flashlight(words) ?: media(words)
             ?: query(t) ?: timerOrAlarm(t, words) ?: dial(t) ?: callContact(t)
             ?: settingsPage(t, words) ?: camera(t)
-            ?: playYouTube(t)
+            ?: playYouTube(raw, t)
             ?: open(t)
-            ?: search(t)
+            ?: search(raw, t)
             ?: typeText(raw) ?: tap(t)
     }
 
@@ -281,7 +281,19 @@ object FastCommandRouter {
 
     private fun camera(t: String): FastCommand? = if (CAMERA.matches(t)) FastCommand.OpenCamera else null
 
-    private fun playYouTube(t: String): FastCommand? {
+    private fun rawCommandText(raw: String): String =
+        raw.lowercase().replace('ё', 'е')
+            .replace(Regex("""[^\\p{L}\\p{N}\\s]"""), " ")
+            .replace(Regex("""\\s+"""), " ")
+            .trim()
+
+    private fun playYouTube(raw: String, t: String): FastCommand? {
+        val rawText = rawCommandText(raw)
+        val wake = """(?:(?:(?:привет|эй) )?джарвис )?"""
+        val russian = Regex("""^${wake}(?:открой|запусти|включи) (?:youtube|ютуб) (?:и )?(?:включи|воспроизведи|поставь|запусти) (.+)$""").matchEntire(rawText)
+            ?: Regex("""^${wake}(?:включи|воспроизведи|поставь|запусти) (.+?) на (?:youtube|ютубе?)$""").matchEntire(rawText)
+        if (russian != null) return PlayYouTube(russian.groupValues[1].trim())
+
         val m = YT_A.matchEntire(t) ?: YT_B.matchEntire(t) ?: YT_C.matchEntire(t) ?: YT_D.matchEntire(t) ?: return null
         val q = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.trim().orEmpty()
         if (q.isEmpty() || q.split(' ').size > 8) return null
@@ -297,7 +309,18 @@ object FastCommandRouter {
         return FastCommand.OpenApp(target)
     }
 
-    private fun search(t: String): FastCommand? {
+    private fun search(raw: String, t: String): FastCommand? {
+        val rawText = rawCommandText(raw)
+        val wake = """(?:(?:(?:привет|эй) )?джарвис )?"""
+        val russianSite = Regex("""^${wake}(?:найди|поищи|ищи|загугли) (.+?) (?:в|на) (google|youtube)$""").matchEntire(rawText)
+        if (russianSite != null) return searchOf(russianSite.groupValues[1], russianSite.groupValues[2])
+
+        val russianPrefix = Regex("""^${wake}(?:в|на) (google|youtube) (?:найди|поищи|ищи|загугли) (.+)$""").matchEntire(rawText)
+        if (russianPrefix != null) return searchOf(russianPrefix.groupValues[2], russianPrefix.groupValues[1])
+
+        val russianAny = Regex("""^${wake}(?:найди|поищи|ищи|загугли) (.+)$""").matchEntire(rawText)
+        if (russianAny != null) return searchOf(russianAny.groupValues[1], "google")
+
         SEARCH_PREFIX_SITE.matchEntire(t)?.let { m ->
             val site = m.groupValues[1].ifEmpty { m.groupValues[3] }
             val query = m.groupValues[2].ifEmpty { m.groupValues[4] }
