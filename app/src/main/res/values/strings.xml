@@ -65,7 +65,7 @@
     <string name="engine_system">System voice</string>
     <string name="wake_phrase_value">Wake phrase · %1$s</string>
     <string name="custom_wake_title">Custom wake phrase</string>
-    <string name="custom_wake_message">Add an English phrase to use alongside Hey Jarvis. Clear it to use the default.</string>
+    <string name="custom_wake_message">Add a custom English phrase to use alongside Jarvis. Clear it to use the default.</string>
     <string name="wake_phrase_invalid">Use English letters and spaces, up to 40 characters.</string>
     <string name="voice_speed">Speed %1$.2f×</string>
     <string name="add_key_first">Add your %1$s API key first.</string>
