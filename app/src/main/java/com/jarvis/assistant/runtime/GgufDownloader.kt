@@ -22,6 +22,7 @@ class GgufDownloader(
     /** Overrides what the server reports. */
     private val expectedSha256: String? = null,
     private val expectedSize: Long? = null,
+    @Suppress("UsableSpace") // This JVM-only downloader accepts an injectable capacity check for Android callers.
     private val freeSpace: () -> Long = { (dest.absoluteFile.parentFile ?: File(".")).usableSpace },
     private val connectTimeoutMs: Int = 15_000,
     private val readTimeoutMs: Int = 30_000,
