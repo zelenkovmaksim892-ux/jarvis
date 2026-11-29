@@ -39,8 +39,14 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android platform and build-tools for checks
-        run: sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+      - name: Install Android preview platform and build-tools for checks
+        run: |
+          sdkmanager --channel=3 --install "platforms;android-37.0" "build-tools;36.0.0"
+          if [ -e "$ANDROID_HOME/platforms/android-37" ] && [ ! -L "$ANDROID_HOME/platforms/android-37" ]; then
+            rm -rf "$ANDROID_HOME/platforms/android-37"
+          fi
+          ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Cache sherpa-onnx
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
