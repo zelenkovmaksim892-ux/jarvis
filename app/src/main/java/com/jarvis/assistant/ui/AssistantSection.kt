@@ -39,18 +39,9 @@ object AssistantSection {
             modeHint.setText(modeText(mode))
         }
 
-        val langChips = view.findViewById<ChipGroup>(R.id.speechLangChips)
-        val langHint = view.findViewById<TextView>(R.id.speechLangHint)
-        langChips.addChoice(context.getString(R.string.lang_ru), "ru")
-        langChips.addChoice(context.getString(R.string.lang_en), "en")
-        langChips.addChoice(context.getString(R.string.lang_hi), "hi")
-        langChips.select(settings.speechLanguage)
-        langHint.setText(langText(settings.speechLanguage))
-        langChips.setOnCheckedStateChangeListener { _, _ ->
-            val lang = langChips.selectedTag ?: "ru"
-            settings.speechLanguage = lang
-            langHint.setText(langText(lang))
-        }
+        // Jarvis is Russian-first: do not expose English or Hindi as response-language choices.
+        settings.speechLanguage = "ru"
+        view.findViewById<TextView>(R.id.speechLangHint).setText(R.string.lang_ru_hint)
 
         view.findViewById<MaterialSwitch>(R.id.confirmSwitch).apply {
             isChecked = true
@@ -152,9 +143,4 @@ object AssistantSection {
         AiMode.OFFLINE -> R.string.mode_offline_hint
     }
 
-    private fun langText(lang: String) = when (lang) {
-        "ru" -> R.string.lang_ru_hint
-        "hi" -> R.string.lang_hi_hint
-        else -> R.string.lang_en_hint
-    }
 }
