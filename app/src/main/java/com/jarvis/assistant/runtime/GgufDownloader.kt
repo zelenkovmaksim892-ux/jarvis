@@ -167,14 +167,14 @@ class GgufDownloader(
         throw IOException("Too many redirects")
     }
 
-    private fun isAllowedRedirectHost(host: String, initialHost: String): Boolean {
+    internal fun isAllowedRedirectHost(host: String, initialHost: String): Boolean {
         val normalized = host.lowercase().trimEnd('.')
         if (normalized == initialHost) return true
         return normalized == "huggingface.co" || normalized.endsWith(".huggingface.co") ||
             normalized == "hf.co" || normalized.endsWith(".hf.co")
     }
 
-    private fun isSafeResolvedDestination(host: String, localHttp: Boolean): Boolean {
+    internal fun isSafeResolvedDestination(host: String, localHttp: Boolean): Boolean {
         val loopback = host == "localhost" || host == "127.0.0.1" || host == "::1"
         if (localHttp) return loopback
         if (loopback) return false
