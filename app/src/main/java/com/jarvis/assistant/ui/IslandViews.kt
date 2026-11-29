@@ -12,6 +12,8 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
+import androidx.core.graphics.withClip
+import androidx.core.view.isVisible
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
@@ -83,13 +85,10 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
         shape.addRoundRect(rect, radiusNow, radiusNow, Path.Direction.CW)
         canvas.drawPath(shape, fill)
 
-        canvas.save()
-        canvas.clipPath(shape)
-        super.dispatchDraw(canvas)
-        canvas.restore()
+        canvas.withClip(shape) { super.dispatchDraw(this) }
 
         if (provider != null) drawSpeakingBorder(canvas)
-        if (isAttachedToWindow && visibility == VISIBLE) postInvalidateOnAnimation()
+        if (isAttachedToWindow && isVisible) postInvalidateOnAnimation()
     }
 
     /** A bright arc that sweeps around the border, thicker and brighter with louder speech. */
