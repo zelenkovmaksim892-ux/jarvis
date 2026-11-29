@@ -138,6 +138,8 @@ class TaskIsland(private val service: AccessibilityService) {
         speaking = true
         if (mode != Mode.LISTENING) status = text
         render()
+        ui?.islandOrb?.speaking = true
+        ui?.expOrb?.speaking = true
         ui?.island?.speechLevel = level
         ui?.islandBars?.level = level
         ui?.expBars?.level = level
@@ -145,6 +147,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     fun speakingDone() {
         speaking = false
+        ui?.islandOrb?.speaking = false
+        ui?.expOrb?.speaking = false
         ui?.island?.speechLevel = null
         render()
         scheduleDismiss()
@@ -195,6 +199,8 @@ class TaskIsland(private val service: AccessibilityService) {
         val orbMode = if (mode == Mode.LISTENING) ArcReactorView.Mode.LISTENING else ArcReactorView.Mode.WORKING
         b.islandOrb.mode = orbMode
         b.expOrb.mode = if (done) ArcReactorView.Mode.IDLE else orbMode
+        b.islandOrb.speaking = speaking
+        b.expOrb.speaking = speaking
 
         val heard = partial?.invoke().orEmpty()
         b.islandText.text = when {
