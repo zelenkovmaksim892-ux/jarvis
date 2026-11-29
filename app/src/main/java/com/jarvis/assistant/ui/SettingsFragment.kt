@@ -101,7 +101,7 @@ class SettingsFragment : Fragment() {
     private fun editWakePhrase() {
         val field = EditText(requireContext()).apply {
             setSingleLine()
-            hint = "Hey Computer"
+            hint = "Jarvis"
             setText(settings.customWakePhrase)
         }
         val dialog = AlertDialog.Builder(requireContext())
