@@ -477,9 +477,9 @@ class FastActionExecutor(
     private fun setMode(mode: AiMode): Result {
         settings.aiMode = mode
         val msg = when (mode) {
-            AiMode.AUTO -> "Automatic mode. I'll pick the local or cloud model for each request."
-            AiMode.ONLINE -> "Online mode. I'll prefer your cloud models."
-            AiMode.OFFLINE -> "Offline mode. Only the local model will answer."
+            AiMode.AUTO -> "Автоматический режим. Для каждого запроса выберу подходящую локальную или облачную модель."
+            AiMode.ONLINE -> "Онлайн-режим. Буду отдавать предпочтение облачным моделям."
+            AiMode.OFFLINE -> "Офлайн-режим. Отвечать будет только локальная модель."
         }
         return Result(true, true, msg)
     }
