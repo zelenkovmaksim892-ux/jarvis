@@ -1187,6 +1187,7 @@ class JarvisService : Service() {
         }
 
         /** Turns Jarvis off and keeps it off until the user turns it on again. */
+        @android.annotation.SuppressLint("ImplicitSamInstance") // stopService resolves the explicit component, not Intent object identity.
         fun stop(context: Context) {
             Settings(context).switchedOn = false
             // stopService never creates the service, unlike sending it a "shut down" intent.
