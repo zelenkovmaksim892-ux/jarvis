@@ -445,7 +445,16 @@ class JarvisService : Service() {
             Regex("""\b(open|launch|close|exit|switch to|go to|tap|click|press|scroll|swipe|type|enter|send|text|call|dial|hang up|answer|reject|play|pause|skip|next|previous|turn on|turn off|enable|disable|increase|decrease|raise|lower|volume|brightness|screenshot|lock|unlock|navigate|share|copy|paste|set alarm|set a reminder|set reminder|set timer|change wallpaper)\b"""),
             Regex("""(kholo|khol do|band karo|bhejo|bhej do|call karo|phone karo|lagao|laga do|bajao|chalao|chala do|on karo|off karo|badha do|kam karo|ghata do|screenshot lo|photo lo|record karo|mute karo|unmute karo|silent kar do|alarm laga|reminder laga)""")
         )
-        return patterns.any { it.containsMatchIn(t) }
+        val russianActions = listOf(
+            "открой", "откройте", "открыть", "запусти", "запустите", "закрой", "закройте", "закрыть",
+            "выйди", "переключи", "перейди", "нажми", "нажать", "кликни", "прокрути", "пролистай",
+            "введи", "напиши", "отправь", "позвони", "позвонить", "набери", "сбрось", "ответь", "отклони",
+            "включи", "включить", "выключи", "выключить", "разреши", "запрети", "увеличь", "уменьши",
+            "подними", "опусти", "громкость", "яркость", "скриншот", "заблокируй", "разблокируй",
+            "поделись", "скопируй", "вставь", "поставь будильник", "напомни", "таймер", "измени",
+            "найди", "поищи", "покажи"
+        )
+        return patterns.any { it.containsMatchIn(t) } || russianActions.any { it in t }
     }
 
     /** Lightweight conversational path: no accessibility, screen observation or phone tools. */
@@ -933,7 +942,7 @@ class JarvisService : Service() {
             say(line, interruptible = true) { afterReply() }
             return
         }
-        if (settings.followUp && useOfflineAsr) listen(promptIfQuiet = false, followUp = true)
+        if (settings.followUp) listen(promptIfQuiet = false, followUp = true)
         else resumeListening()
     }
 
