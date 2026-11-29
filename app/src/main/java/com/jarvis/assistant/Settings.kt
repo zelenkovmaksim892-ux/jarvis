@@ -29,7 +29,7 @@ val PROVIDERS = listOf(
     ProviderPreset("lmstudio", "LM Studio (local)", ApiKind.OPENAI_COMPATIBLE, "http://127.0.0.1:1234/v1", "local-model", false),
     ProviderPreset("ollama", "Ollama (local)", ApiKind.OPENAI_COMPATIBLE, "http://127.0.0.1:11434/v1", "qwen2.5:14b", false),
     ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "anthropic/claude-opus-5-5", true),
-    ProviderPreset("openrouter-free", "OpenRouter Free", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "openrouter/free", true, freeOnly = true),
+    ProviderPreset("openrouter-free", "OpenRouter Free", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free", true, freeOnly = true),
     ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true),
     ProviderPreset("gemini-free", "Google Gemini Free", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", true, freeOnly = true),
     ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
