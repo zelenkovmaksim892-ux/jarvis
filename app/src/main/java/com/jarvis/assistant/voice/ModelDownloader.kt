@@ -144,6 +144,19 @@ object ModelDownloader {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
+    /** Validates an archive path before its top-level folder is stripped. */
+    internal fun validateArchivePath(name: String): List<String> {
+        val normalizedName = name.replace('\\', '/')
+        if (name.isBlank() || name.contains('\u0000') || name.contains('\\') ||
+            normalizedName.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(normalizedName)
+        ) throw IOException("Unsafe model archive path")
+        val segments = normalizedName.trimEnd('/').split('/')
+        if (segments.isEmpty() || segments.any { it == ".." || it == "." || it.isEmpty() }) {
+            throw IOException("Unsafe model archive path")
+        }
+        return segments
+    }
+
     /** Unpacks [file] into [target], dropping the archive's top-level folder. */
     internal fun unpack(file: File, target: File, open: (InputStream) -> ArchiveInputStream<*>) {
         val parent = target.absoluteFile.parentFile ?: throw IOException("Invalid model target directory")
@@ -165,16 +178,7 @@ object ModelDownloader {
                     if (entryCount > MAX_ARCHIVE_ENTRIES) throw IOException("Model archive contains too many entries")
 
                     val name = entry.name
-                    // Treat both slash styles as separators while validating every component.
-                    // Do not strip the archive root until traversal checks have passed.
-                    val normalizedName = name.replace('\\', '/')
-                    if (name.isBlank() || name.contains('\u0000') || name.contains('\\') ||
-                        normalizedName.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(normalizedName)
-                    ) throw IOException("Unsafe model archive path")
-                    val segments = normalizedName.trimEnd('/').split('/')
-                    if (segments.isEmpty() || segments.any { it == ".." || it == "." || it.isEmpty() }) {
-                        throw IOException("Unsafe model archive path")
-                    }
+                    val segments = validateArchivePath(name)
                     val relative = segments.drop(1).joinToString("/")
                     if (relative.isEmpty()) continue
 
