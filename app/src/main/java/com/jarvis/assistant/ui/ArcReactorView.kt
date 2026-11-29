@@ -34,7 +34,7 @@ class ArcReactorView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val arc = RectF()
-    private val face = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(24, 27, 32); style = Paint.Style.FILL }
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(10, 13, 18); style = Paint.Style.FILL }
     private val mouth = RectF()
     private val startTime = System.currentTimeMillis()
 
@@ -81,14 +81,16 @@ class ArcReactorView @JvmOverloads constructor(
         // The reactor becomes a tiny animated face while speaking, with a mouth that opens
         // and closes in time with the voice. It stays hidden while listening/working silently.
         if (speaking) {
-            val eyeY = cy - core * 0.16f
-            val eyeR = (core * 0.075f).coerceAtLeast(1.2f)
-            canvas.drawCircle(cx - core * 0.30f, eyeY, eyeR, face)
-            canvas.drawCircle(cx + core * 0.30f, eyeY, eyeR, face)
-            val open = 0.10f + 0.22f * (0.5f + 0.5f * sin(t * 11f))
-            val mw = core * 0.48f
-            val mh = (core * open).coerceAtLeast(1.5f)
-            mouth.set(cx - mw / 2f, cy + core * 0.20f - mh / 2f, cx + mw / 2f, cy + core * 0.20f + mh / 2f)
+            // Make the expression readable even in the compact island, not just on the
+            // large home-screen reactor. All dimensions scale with the orb.
+            val eyeY = cy - core * 0.18f
+            val eyeR = (core * 0.12f).coerceAtLeast(1.8f)
+            canvas.drawCircle(cx - core * 0.34f, eyeY, eyeR, face)
+            canvas.drawCircle(cx + core * 0.34f, eyeY, eyeR, face)
+            val open = 0.18f + 0.34f * (0.5f + 0.5f * sin(t * 11f))
+            val mw = core * 0.62f
+            val mh = (core * open).coerceAtLeast(2.2f)
+            mouth.set(cx - mw / 2f, cy + core * 0.24f - mh / 2f, cx + mw / 2f, cy + core * 0.24f + mh / 2f)
             canvas.drawRoundRect(mouth, mh / 2f, mh / 2f, face)
         }
 
