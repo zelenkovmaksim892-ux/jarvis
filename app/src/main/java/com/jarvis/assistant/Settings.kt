@@ -92,6 +92,7 @@ class Settings(context: Context) {
 
     var customWakePhrase: String
         get() = prefs.getString("custom_wake_phrase", "").orEmpty()
+            .let { if (it.equals("Hey Jarvis", ignoreCase = true)) "" else it }
         set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
