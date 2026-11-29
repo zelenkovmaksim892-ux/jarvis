@@ -183,6 +183,36 @@ class FastCommandRouterTest {
         assertNull(p("download a movie"))
     }
 
+    @Test fun russianCommandsWorkWithoutAnAiModel() {
+        assertEquals(FastCommand.OpenApp("whatsapp"), p("Джарвис, открой WhatsApp"))
+        assertEquals(FastCommand.Flashlight(true), p("включи фонарик"))
+        assertEquals(FastCommand.Flashlight(false), p("выключи фонарик"))
+        assertEquals(FastCommand.Media(MediaAction.PLAY), p("включи музыку"))
+        assertEquals(FastCommand.Media(MediaAction.PAUSE), p("поставь музыку на паузу"))
+        assertEquals(FastCommand.Media(MediaAction.NEXT), p("следующий трек"))
+        assertEquals(FastCommand.Volume(VolumeChange.UP), p("сделай громче"))
+        assertEquals(FastCommand.Volume(VolumeChange.MUTE), p("выключи звук"))
+        assertEquals(FastCommand.Press("home"), p("домой"))
+        assertEquals(FastCommand.Press("notifications"), p("открой уведомления"))
+        assertEquals(FastCommand.Screenshot, p("сделай скриншот"))
+        assertEquals(FastCommand.LockScreen, p("заблокируй телефон"))
+        assertEquals(FastCommand.Ask(QueryKind.TIME), p("который час"))
+        assertEquals(FastCommand.Ask(QueryKind.DATE), p("какое сегодня число"))
+        assertEquals(FastCommand.Ask(QueryKind.BATTERY), p("уровень батареи"))
+        assertEquals(FastCommand.SetTimer(300), p("поставь таймер на 5 минут"))
+        assertEquals(FastCommand.SetAlarm(7, 0), p("поставь будильник на 7 утра"))
+        assertEquals(FastCommand.Dial("9876543210"), p("позвони на номер 9876543210"))
+        assertEquals(FastCommand.CallContact("mom"), p("позвони маме"))
+        assertEquals(FastCommand.OpenSettings("wifi"), p("открой настройки вайфай"))
+        assertEquals(FastCommand.OpenSettings("bluetooth", true), p("включи блютуз"))
+        assertEquals(FastCommand.WebSearch("погода в москве", "google"), p("найди погода в москве в Google"))
+        assertEquals(FastCommand.TypeText("Привет"), p("напечатай Привет"))
+        assertEquals(FastCommand.SetLanguage("ru"), p("говори по-русски"))
+        assertEquals(FastCommand.SetMode(AiMode.OFFLINE), p("переключи офлайн режим"))
+        assertEquals(FastCommand.RuntimeControl(RuntimeAction.DOWNLOAD), p("скачай локальную модель"))
+        assertEquals(FastCommand.RuntimeControl(RuntimeAction.STATUS), p("статус локальной модели"))
+    }
+
     @Test fun conversationIsNotACommand() {
         assertNull(p("what is the capital of france"))
         assertNull(p("tell me a joke"))
