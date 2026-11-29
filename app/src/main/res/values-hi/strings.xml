@@ -65,7 +65,7 @@
     <string name="engine_system">सिस्टम की आवाज़</string>
     <string name="wake_phrase_value">जगाने वाला वाक्य · %1$s</string>
     <string name="custom_wake_title">अपना जगाने वाला वाक्य</string>
-    <string name="custom_wake_message">\"Hey Jarvis\" के साथ इस्तेमाल करने के लिए एक अंग्रेज़ी वाक्य जोड़ें। डिफ़ॉल्ट पर लौटने के लिए इसे खाली छोड़ दें।</string>
+    <string name="custom_wake_message">\"Jarvis\" के साथ इस्तेमाल करने के लिए एक अंग्रेज़ी वाक्य जोड़ें। डिफ़ॉल्ट पर लौटने के लिए इसे खाली छोड़ दें।</string>
     <string name="wake_phrase_invalid">सिर्फ़ अंग्रेज़ी अक्षर और स्पेस, ज़्यादा से ज़्यादा 40 अक्षर।</string>
     <string name="voice_speed">गति %1$.2f×</string>
     <string name="add_key_first">पहले अपनी %1$s API कुंजी जोड़ें।</string>
@@ -97,6 +97,7 @@
     <string name="mode_auto">अपने-आप</string>
     <string name="mode_online">ऑनलाइन</string>
     <string name="mode_offline">ऑफ़लाइन</string>
+    <string name="lang_ru">रूसी · Google</string>
     <string name="lang_en">अंग्रेज़ी · ऑफ़लाइन</string>
     <string name="lang_hi">हिंदी / हिंग्लिश · Google</string>
     <string name="runtime_unsupported">इस बिल्ड में ऑन-डिवाइस रनटाइम नहीं है। इसकी जगह Termux वाला मॉडल या आपके क्लाउड मॉडल इस्तेमाल होते हैं।</string>
@@ -117,6 +118,7 @@
     <string name="mode_online_hint">पहले क्लाउड मॉडल, इंटरनेट न हो तो फ़ोन वाला मॉडल।</string>
     <string name="mode_offline_hint">सिर्फ़ फ़ोन वाला मॉडल जवाब देता है। कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
     <string name="lang_hi_hint">Google की आवाज़ पहचान इस्तेमाल होती है (Google ऐप चाहिए; यह इंटरनेट इस्तेमाल कर सकता है)। जगाने वाला शब्द अब भी ऑफ़लाइन काम करता है। जवाब अंग्रेज़ी में बोले जाते हैं।</string>
+    <string name="lang_ru_hint">रूसी आवाज़ पहचान Google के ज़रिए होती है। जवाब Android की रूसी सिस्टम आवाज़ में बोले जाते हैं।</string>
     <string name="lang_en_hint">आपके फ़ोन पर ऑफ़लाइन पहचान। सिर्फ़ अंग्रेज़ी।</string>
     <string name="models_title">मॉडल</string>
     <string name="models_intro">Jarvis आपका मुख्य मॉडल (★) इस्तेमाल करता है। किसी मॉडल को बदलने या मुख्य बनाने के लिए उस पर टैप करें।</string>
@@ -163,10 +165,10 @@
     <string name="skip_for_now">अभी छोड़ें</string>
     <string name="skip_activation">चालू किए बिना ऐप पर जाएं</string>
     <string name="ob_welcome_title">नमस्ते, मैं Jarvis हूं</string>
-    <string name="ob_welcome_body">मैं आपके लिए आपका फ़ोन चला सकता हूं। \"Hey Jarvis\" कहें और बताएं कि आपको क्या चाहिए: संदेश भेजना, कोई ऐप खोलना, कोई सेटिंग बदलना।\n\nचलिए मुझे सेट करते हैं। इसमें लगभग दो मिनट लगते हैं।</string>
+    <string name="ob_welcome_body">मैं आपके लिए आपका फ़ोन चला सकता हूं। \"Jarvis\" कहें और बताएं कि आपको क्या चाहिए: संदेश भेजना, कोई ऐप खोलना, कोई सेटिंग बदलना।\n\nचलिए मुझे सेट करते हैं। इसमें लगभग दो मिनट लगते हैं।</string>
     <string name="get_started">शुरू करें</string>
     <string name="ob_mic_title">मुझे आपको सुनने दें</string>
-    <string name="ob_mic_body">\"Hey Jarvis\" और आपके आदेश सुनने के लिए मुझे माइक्रोफ़ोन चाहिए। जगाने वाले शब्द को सुनना पूरी तरह आपके फ़ोन पर होता है।</string>
+    <string name="ob_mic_body">\"Jarvis\" और आपके आदेश सुनने के लिए मुझे माइक्रोफ़ोन चाहिए। जगाने वाले शब्द को सुनना पूरी तरह आपके फ़ोन पर होता है।</string>
     <string name="allow_microphone">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="ob_control_title">मुझे आपका फ़ोन चलाने दें</string>
     <string name="ob_control_body">आपके लिए टैप, टाइप और स्क्रॉल करने के लिए Android चाहता है कि आप Accessibility (सुलभता) सेटिंग में Jarvis चालू करें:\n\n1. नीचे सेटिंग खोलें पर टैप करें\n2. Installed apps (या Downloaded apps) ढूंढें\n3. Jarvis phone control पर टैप करके उसे चालू करें</string>
@@ -174,16 +176,16 @@
     <string name="ob_control_note">धुंधला दिख रहा है या \"Restricted setting\" लिखा है? Jarvis की ऐप जानकारी खोलें, ऊपर कोने में ⋮ पर टैप करें, \"Allow restricted settings\" चुनें, फिर दोबारा कोशिश करें।</string>
     <string name="open_app_info">Jarvis की ऐप जानकारी खोलें</string>
     <string name="ob_bg_title">आपके लिए जागते रहना</string>
-    <string name="ob_bg_body">Jarvis को बैकग्राउंड में चलने दें, ताकि स्क्रीन बंद होने पर भी मैं \"Hey Jarvis\" सुन सकूं।\n\nSamsung, Xiaomi और कुछ दूसरे फ़ोन पर Jarvis की बैटरी सेटिंग को \"Unrestricted\" पर भी सेट करें।</string>
+    <string name="ob_bg_body">Jarvis को बैकग्राउंड में चलने दें, ताकि स्क्रीन बंद होने पर भी मैं \"Jarvis\" सुन सकूं।\n\nSamsung, Xiaomi और कुछ दूसरे फ़ोन पर Jarvis की बैटरी सेटिंग को \"Unrestricted\" पर भी सेट करें।</string>
     <string name="continue_anyway">फिर भी आगे बढ़ें</string>
     <string name="ob_dl_title">कान और आवाज़</string>
-    <string name="ob_dl_body">तीन डाउनलोड जो पूरी तरह आपके फ़ोन पर चलते हैं: \"Hey Jarvis\" सुनने वाला, आपके आदेशों के लिए आवाज़ पहचान, और Kokoro, एक स्वाभाविक आवाज़। हो सके तो Wi-Fi इस्तेमाल करें। डाउनलोड होते समय आप आगे बढ़ सकते हैं।</string>
+    <string name="ob_dl_body">तीन डाउनलोड जो पूरी तरह आपके फ़ोन पर चलते हैं: \"Jarvis\" सुनने वाला, आपके आदेशों के लिए आवाज़ पहचान, और Kokoro, एक स्वाभाविक आवाज़। हो सके तो Wi-Fi इस्तेमाल करें। डाउनलोड होते समय आप आगे बढ़ सकते हैं।</string>
     <string name="download_all">सब डाउनलोड करें (175 MB)</string>
     <string name="ob_model_title">मेरा दिमाग़ जोड़ें</string>
     <string name="ob_model_body_none">सोचने का काम करने वाला AI चुनें: Claude, OpenAI, या आपके अपने कंप्यूटर पर LM Studio या Ollama वाला मॉडल। आप बाद में और मॉडल जोड़कर किसी एक को मुख्य चुन सकते हैं।</string>
     <string name="ob_model_body">मैं %1$s से सोचूंगा। आप मॉडल पेज पर और मॉडल जोड़ सकते हैं और मुख्य मॉडल बदल सकते हैं।</string>
     <string name="ob_done_title">सभी सिस्टम चालू</string>
-    <string name="ob_done_body">कभी भी \"Hey Jarvis\" कहें, या ऐप में माइक पर टैप करें। बोलकर देखें: \"Hey Jarvis, message my wife on WhatsApp and tell her I love her.\"</string>
+    <string name="ob_done_body">कभी भी \"Jarvis\" कहें, या ऐप में माइक पर टैप करें। बोलकर देखें: \"Jarvis, message my wife on WhatsApp and tell her I love her.\"</string>
     <string name="turn_on_jarvis">Jarvis चालू करें</string>
     <string name="item_mic_title">माइक्रोफ़ोन</string>
     <string name="item_mic_sub">ताकि Jarvis आपको सुन सके</string>
@@ -192,7 +194,7 @@
     <string name="item_bg_title">बैकग्राउंड में चलना</string>
     <string name="item_bg_sub">स्क्रीन बंद होने पर भी Jarvis को सुनते रहने देता है</string>
     <string name="item_wake_title">जगाने वाला शब्द</string>
-    <string name="item_wake_sub">ऑफ़लाइन \"Hey Jarvis\" पहचान · 17 MB</string>
+    <string name="item_wake_sub">ऑफ़लाइन \"Jarvis\" पहचान · 17 MB</string>
     <string name="item_speech_title">आवाज़ पहचान</string>
     <string name="item_speech_sub">आपके आदेश ऑफ़लाइन समझता है · 57 MB</string>
     <string name="item_voice_title">Kokoro आवाज़</string>
@@ -214,7 +216,7 @@
     <string name="history_intro">हर कदम देखने के लिए किसी काम पर टैप करें। हटाने के लिए उसे दबाकर रखें।</string>
     <string name="memories_intro">वे बातें जो आपने Jarvis से याद रखने को कहीं, और ऐप के नाम जो आपने उसे सिखाए। नोट बदलने के लिए उस पर टैप करें, कोई भी पंक्ति हटाने के लिए उसे दबाकर रखें। ये इसी फ़ोन पर रहती हैं।</string>
     <string name="history_empty">अभी कोई काम सहेजा नहीं गया है।</string>
-    <string name="memories_empty">अभी कुछ सहेजा नहीं गया है। कहकर देखें: \"Hey Jarvis, remember that I prefer short answers.\"</string>
+    <string name="memories_empty">अभी कुछ सहेजा नहीं गया है। कहकर देखें: \"Jarvis, remember that I prefer short answers.\"</string>
     <string name="clear_history">कामों का इतिहास मिटाएं</string>
     <string name="delete_everything">सब कुछ हटाएं</string>
     <string name="load_failed">सहेजी गई चीज़ें लोड नहीं हो सकीं।</string>
