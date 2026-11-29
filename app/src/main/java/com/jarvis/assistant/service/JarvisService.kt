@@ -282,6 +282,7 @@ class JarvisService : Service() {
      */
     private fun say(text: String, interruptible: Boolean = false, then: () -> Unit = {}) {
         val id = ++speechId
+        speaking = true
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
         afterSpeech = {
@@ -294,6 +295,7 @@ class JarvisService : Service() {
     }
 
     private fun finishSpeech() {
+        speaking = false
         val then = afterSpeech ?: return
         afterSpeech = null
         island { if (it.isShowing) it.speakingDone() }
@@ -309,6 +311,7 @@ class JarvisService : Service() {
 
     /** Stops talking now and forgets what was going to happen next (the user has taken over). */
     private fun interruptSpeech() {
+        speaking = false
         streamerFor?.second?.cancel()
         speechId++
         afterSpeech = null
@@ -377,8 +380,9 @@ class JarvisService : Service() {
                 // Not muted: if the user starts talking over it, nothing is lost (a stray "yes" is stripped).
                 if (state == State.LISTENING_COMMAND && !voice.speechSinceWake && voice.partialText.isEmpty()) {
                     val prompt = wakePrompt()
+                    speaking = true
                     island { it.speaking(prompt) { speaker.level() } }
-                    speaker.speak(prompt) { island { if (it.isShowing) it.speakingDone() } }
+                    speaker.speak(prompt) { speaking = false; island { if (it.isShowing) it.speakingDone() } }
                 }
             }, 700)
         } else {
@@ -1132,6 +1136,9 @@ class JarvisService : Service() {
             "Never claim you performed a phone action."
 
         enum class Phase { OFF, IDLE, LISTENING, WORKING }
+
+        @Volatile var speaking = false
+            private set
 
         @Volatile var running = false
             private set
