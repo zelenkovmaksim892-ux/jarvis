@@ -89,6 +89,15 @@ object Lexicon {
         "переключить" to "switch", "перейди" to "go", "говори" to "speak", "слушай" to "listen",
         "русский" to "russian", "русски" to "russian", "по" to "in", "в" to "in", "на" to "on", "и" to "and",
         "маме" to "mom", "мама" to "mom", "папе" to "dad", "папа" to "dad",
+        "брату" to "brother", "брат" to "brother", "сестре" to "sister", "сестра" to "sister",
+        "мне" to "me", "ему" to "him", "ей" to "her", "им" to "them",
+        "вернись" to "back", "вернуться" to "back", "заблокируй" to "lock", "заблокировать" to "lock",
+        "напечатай" to "type", "введи" to "type", "напиши" to "type", "снимок" to "screenshot",
+        "музыку" to "music", "паузу" to "pause", "утром" to "morning", "вечером" to "evening", "ночью" to "night", "днем" to "afternoon",
+        "скачай" to "download", "скачать" to "download", "загрузи" to "download", "загрузить" to "download",
+        "локальную" to "local", "локальной" to "local", "модель" to "model", "модели" to "model",
+        "мозг" to "brain", "статус" to "status", "проверь" to "check", "работает" to "running", "готова" to "ready",
+        "авто" to "auto", "сейчас" to "now", "сделай" to "take",
     ).mapKeys { devKey(it.key) }
 
     /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
