@@ -145,6 +145,8 @@ class JarvisService : Service() {
         // Models from earlier versions that are no longer used.
         listOf("vosk-model", "kws.old").forEach { java.io.File(filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
         settings = Settings(this)
+        // Migrate existing installations away from the old English/Hindi speech setting.
+        settings.speechLanguage = "ru"
         speaker = Speaker(this)
         voice = VoiceInput(this) { onWakeWord() }
         voice.customWakePhrase = settings.customWakePhrase
