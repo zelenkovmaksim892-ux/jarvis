@@ -14,15 +14,15 @@ import org.robolectric.annotation.Config
 class MemoryLabelsTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
-    @Test @Config(qualifiers = "hi")
-    fun storedEnglishLabelsAreShownInHindi() {
+    @Test @Config(qualifiers = "ru")
+    fun storedEnglishLabelsAreShownInRussian() {
         val task = MemoryStore.Item(MemoryStore.Kind.TASK, 1, "open maps", "Completed · 23/11/2026 08:00")
-        assertEquals("पूरा हुआ · 23/11/2026 08:00", MemoryLabels.detail(ctx, task))
+        assertEquals("Завершено · 23/11/2026 08:00", MemoryLabels.detail(ctx, task))
         val alias = MemoryStore.Item(MemoryStore.Kind.ALIAS, 2, "\"yt\" opens YouTube", "App name")
-        assertEquals("\"yt\" से YouTube खुलता है", MemoryLabels.title(ctx, alias))
-        assertEquals("ऐप का नाम", MemoryLabels.detail(ctx, alias))
-        assertEquals("रद्द किया गया", MemoryLabels.word(ctx, "Cancelled"))
-        assertEquals("कदम 2 / 3\n\nOpened Maps.", ctx.getString(R.string.step_of, 2, 3, "Opened Maps."))
+        assertEquals("«yt» открывает YouTube", MemoryLabels.title(ctx, alias))
+        assertEquals("Название приложения", MemoryLabels.detail(ctx, alias))
+        assertEquals("Отменено", MemoryLabels.word(ctx, "Cancelled"))
+        assertEquals("Шаг 2 из 3\\n\\nOpened Maps.", ctx.getString(R.string.step_of, 2, 3, "Opened Maps."))
     }
 
     @Test
