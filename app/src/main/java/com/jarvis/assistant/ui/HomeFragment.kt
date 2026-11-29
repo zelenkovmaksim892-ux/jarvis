@@ -85,6 +85,7 @@ class HomeFragment : Fragment() {
         override fun run() {
             val current = _ui ?: return
             current.reactor.speaking = JarvisService.speaking
+            current.reactor.speechLevel = JarvisService.speechLevel
             current.root.postDelayed(this, 40L)
         }
     }
