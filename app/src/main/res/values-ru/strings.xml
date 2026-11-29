@@ -241,4 +241,5 @@
     <string name="steps_load_failed">Не удалось загрузить записанные шаги.</string>
     <string name="no_steps">Для этой задачи шаги не записывались.</string>
     <string name="step_of">Шаг %1$d из %2$d\n\n%3$s</string>
+    <string name="accessibility_service_label">Управление телефоном Jarvis</string>
 </resources>
