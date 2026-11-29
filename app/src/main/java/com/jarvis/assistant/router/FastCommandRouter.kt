@@ -292,7 +292,7 @@ object FastCommandRouter {
         val wake = """(?:(?:(?:привет|эй) )?джарвис )?"""
         val russian = Regex("""^${wake}(?:открой|запусти|включи) (?:youtube|ютуб) (?:и )?(?:включи|воспроизведи|поставь|запусти) (.+)$""").matchEntire(rawText)
             ?: Regex("""^${wake}(?:включи|воспроизведи|поставь|запусти) (.+?) на (?:youtube|ютубе?)$""").matchEntire(rawText)
-        if (russian != null) return PlayYouTube(russian.groupValues[1].trim())
+        if (russian != null) return FastCommand.PlayYouTube(russian.groupValues[1].trim())
 
         val m = YT_A.matchEntire(t) ?: YT_B.matchEntire(t) ?: YT_C.matchEntire(t) ?: YT_D.matchEntire(t) ?: return null
         val q = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.trim().orEmpty()
