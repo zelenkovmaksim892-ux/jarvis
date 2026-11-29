@@ -20,6 +20,6 @@ LANGUAGE REQUIREMENTS:
 
     fun apply(systemPrompt: String): String {
         if (systemPrompt.contains(MARKER)) return systemPrompt
-        return systemPrompt.trimEnd() + "\\n\\n" + RULES
+        return systemPrompt.trimEnd() + "\n\n" + RULES
     }
 }
