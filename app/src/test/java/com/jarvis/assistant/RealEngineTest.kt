@@ -50,7 +50,7 @@ class RealEngineTest {
     fun loadNative() {
         org.robolectric.shadows.ShadowLog.stream = System.out
         val lib = File(native, "sherpa-onnx-v1.13.8-linux-x64-jni/lib")
-        assumeTrue("real engine not set up", File(lib, "libsherpa-onnx-jni.so").exists() && File(models, "kokoro.tar.bz2").exists())
+        assumeTrue("real engine not set up", File(lib, "libsherpa-onnx-jni.so").exists() && File(models, "kokoro.tar.bz2").exists() && File(models, "asr-ru.tar.bz2").exists() && File(models, "ru-test.wav").exists())
         System.load(File(lib, "libonnxruntime.so").absolutePath)
         System.load(File(lib, "libsherpa-onnx-jni.so").absolutePath)
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
