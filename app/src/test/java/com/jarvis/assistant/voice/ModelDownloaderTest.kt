@@ -81,4 +81,13 @@ class ModelDownloaderTest {
         assertFalse(File(tmp.root.parentFile, "evil.txt").exists())
         assertTrue("existing install untouched", target.resolve("keep.txt").exists())
     }
+
+    @Test
+    fun downloadUrlValidationRejectsUntrustedHostsAndNonHttps() {
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://github.com/owner/repo/releases/download/v1/model.tar.bz2") }.isSuccess)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://release-assets.githubusercontent.com/asset") }.isSuccess)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://evil.example/model.tar.bz2") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("http://github.com/model.tar.bz2") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://github.com.evil.example/model.tar.bz2") }.isFailure)
+    }
 }
