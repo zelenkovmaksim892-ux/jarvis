@@ -31,6 +31,37 @@ class ModelDownloaderTest {
     }
 
     @Test
+    fun russianOfflineRecognizerIsTheDefaultAndUsesPinnedZipformerFiles() {
+        val model = SpeechModel.spec("ru")!!
+        assertEquals(SpeechModel.URL, model.url)
+        assertEquals(24_110_855L, model.archiveSize)
+        assertEquals(SpeechModel.ARCHIVE_SHA256, model.archiveSha256)
+        assertEquals("encoder.int8.onnx", model.encoder)
+        assertEquals("decoder.onnx", model.decoder)
+        assertEquals("joiner.int8.onnx", model.joiner)
+        assertEquals("zipformer2", model.modelType)
+        assertTrue(model.keepFiles.containsAll(setOf(model.encoder, model.decoder, model.joiner, "tokens.txt")))
+        assertEquals(model, SpeechModel.RUSSIAN)
+    }
+
+    @Test
+    fun englishOfflineRecognizerRemainsAvailableForRealEngineTests() {
+        val model = SpeechModel.spec("en")!!
+        assertEquals(SpeechModel.ENGLISH_URL, model.url)
+        assertEquals("encoder.onnx", model.encoder)
+        assertEquals("decoder.onnx", model.decoder)
+        assertEquals("joiner.onnx", model.joiner)
+        assertEquals("zipformer2", model.modelType)
+        assertEquals(model, SpeechModel.ENGLISH)
+    }
+
+    @Test
+    fun unsupportedLanguageDoesNotSelectTheWrongOfflineModel() {
+        assertEquals(null, SpeechModel.spec("hi"))
+        assertEquals(null, SpeechModel.spec("pl"))
+    }
+
+    @Test
     fun unpacksKokoroLayoutWithoutTopFolder() {
         val archive = tarBz2(
             "kokoro-int8-en-v0_19/" to null,
