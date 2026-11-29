@@ -403,7 +403,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     companion object {
         internal fun isObscuredTouch(flags: Int, sdk: Int): Boolean {
-            val partialFlag = if (sdk >= 29) 0x00080000 /* FLAG_WINDOW_IS_PARTIALLY_OBSCURED (API 29) */ else 0
+            val partialFlag = if (sdk >= 29) 0x00000002 /* FLAG_WINDOW_IS_PARTIALLY_OBSCURED (API 29) */ else 0
             return flags and (MotionEvent.FLAG_WINDOW_IS_OBSCURED or partialFlag) != 0
         }
 
