@@ -37,6 +37,7 @@ class CrashSafetyTest {
     @Before
     fun setUp() {
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
+        JarvisService.resetForTest()
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
@@ -58,19 +59,20 @@ class CrashSafetyTest {
     fun activateSurvivesWakeWordEngineFailing() {
         fakeInstall(WakeModel.dir(ctx), WakeModel.KEEP_FILES)
         fakeInstall(SpeechModel.dir(ctx), SpeechModel.KEEP_FILES)
-        Settings(ctx).switchedOn = true
+        Settings(ctx).apply { switchedOn = true; wakeWordEnabled = true; speechLanguage = "ru" }
+        assertTrue(Settings(ctx).switchedOn)
         assertTrue(WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx))
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         assertTrue(JarvisService.running)
         assertTrue("reports the problem instead of crashing: ${JarvisService.status}",
-            waitFor { JarvisService.status.contains("couldn't start") })
+            waitFor { JarvisService.status.contains("Не удалось запустить распознавание ключевого слова") })
         controller.destroy()
         assertFalse(JarvisService.running)
     }
 
     @Test
     fun kokoroFailingFallsBackAndStillFinishesSpeaking() {
-        Settings(ctx).speechLanguage = "en"
+        Settings(ctx).apply { speechLanguage = "en"; voiceEngine = "kokoro" }
         fakeInstall(Kokoro.modelDir(ctx), listOf("voices.bin", "model.int8.onnx", "tokens.txt"))
         val speaker = Speaker(ctx)
         assertTrue(speaker.usingKokoro)
