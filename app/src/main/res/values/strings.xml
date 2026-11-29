@@ -117,7 +117,7 @@
     <string name="mode_online_hint">Cloud models first, the on-phone model if the internet is down.</string>
     <string name="mode_offline_hint">Only the on-phone model answers. Nothing leaves your phone.</string>
     <string name="lang_ru_hint">Jarvis recognizes commands and replies in Russian. App names and technical terms keep their original spelling.</string>
-    <string name="models_title">Models</string>
+    <string name="models_title">AI brain</string>
     <string name="models_intro">Jarvis uses your primary model (★). Tap a model to edit it or make it primary.</string>
     <string name="no_models">No models yet</string>
     <string name="no_models_hint">Add Claude, OpenAI, or a model running on your own computer with LM Studio or Ollama.</string>
@@ -238,4 +238,6 @@
     <string name="no_steps">No steps were recorded for this task.</string>
     <string name="step_of">Step %1$d of %2$d\n\n%3$s</string>
     <string name="accessibility_service_label">Jarvis phone control</string>
+    <string name="help_openrouter_free">Free-only route. Uses OpenRouter’s free model router, not paid model IDs. The free account currently has a 50-request daily limit and 20 requests per minute. Limits and model availability can change.</string>
+    <string name="help_gemini_free">Google AI Studio free tier. Use a project with no billing account attached: otherwise usage beyond free limits may be billed. Google says free-tier content may be used to improve its products, so do not send sensitive information.</string>
 </resources>
