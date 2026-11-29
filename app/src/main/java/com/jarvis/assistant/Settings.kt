@@ -1,6 +1,7 @@
 package com.jarvis.assistant
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.util.Log
 import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
@@ -433,6 +434,8 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("model_download_mobile", v).apply()
 
     companion object {
+        // This fixed Termux-owned sandbox path is required by Termux RUN_COMMAND on Android.
+        @SuppressLint("SdCardPath")
         const val DEFAULT_TERMUX_SCRIPT = "/data/data/com.termux/files/home/.jarvis/start-llama.sh"
     }
 }
