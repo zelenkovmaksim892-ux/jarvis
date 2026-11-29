@@ -240,4 +240,26 @@
     <string name="accessibility_service_label">Jarvis phone control</string>
     <string name="help_openrouter_free">Free-only route. Uses OpenRouter’s free model router, not paid model IDs. The free account currently has a 50-request daily limit and 20 requests per minute. Limits and model availability can change.</string>
     <string name="help_gemini_free">Google AI Studio free tier. Use a project with no billing account attached: otherwise usage beyond free limits may be billed. Google says free-tier content may be used to improve its products, so do not send sensitive information.</string>
+    <string name="nav_agents">Agents</string>
+    <string name="agents_title">AI agents</string>
+    <string name="agents_intro">A directory of specialist agents for research, development, analysis and automation.</string>
+    <string name="agents_notice">Agent connection is being built in stages. This screen shows what is planned and what is still experimental; it does not pretend that every agent is already connected.</string>
+    <string name="agent_prototype">Experimental prototype</string>
+    <string name="agent_planned">In development</string>
+    <string name="agent_prototype_note">This agent has prototype code or design, but it is not yet a complete user-connectable service.</string>
+    <string name="agent_planned_note">This agent is in the roadmap. It cannot be connected or run yet.</string>
+    <string name="agent_research_name">Research agent</string>
+    <string name="agent_research_detail">Finds public information, compares sources, checks dates and prepares evidence-based summaries. Read-only by default.</string>
+    <string name="agent_software_name">Software engineer</string>
+    <string name="agent_software_detail">Can be connected to repository analysis, code changes, tests and builds. Writing to a repository and releasing software must require approval.</string>
+    <string name="agent_data_name">Data analyst</string>
+    <string name="agent_data_detail">Works with CSV, XLSX, SQL, statistics and charts. Access is limited to files and datasets you select.</string>
+    <string name="agent_market_name">Market analyst</string>
+    <string name="agent_market_detail">Analyzes public market data, indicators and news. Read-only reports; no trading or account access.</string>
+    <string name="agent_strategy_name">Strategy developer</string>
+    <string name="agent_strategy_detail">Creates strategy templates and runs historical backtests. Paper trading may be added later; live orders stay disabled by default.</string>
+    <string name="agent_firmware_name">Firmware engineer</string>
+    <string name="agent_firmware_detail">Analyzes Android firmware, build systems, device trees and logs. Bootloader unlocking, flashing and partition writes remain manual actions.</string>
+    <string name="agent_freqtrade_name">Freqtrade worker</string>
+    <string name="agent_freqtrade_detail">Separate isolated worker for historical data, backtesting and dry-run. Live trading is not enabled.</string>
 </resources>
