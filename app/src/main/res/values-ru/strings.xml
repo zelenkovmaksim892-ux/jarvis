@@ -65,7 +65,7 @@
     <string name="engine_system">Системный голос</string>
     <string name="wake_phrase_value">Фраза активации · %1$s</string>
     <string name="custom_wake_title">Своя фраза активации</string>
-    <string name="custom_wake_message">Добавьте фразу на английском в дополнение к Hey Jarvis. Очистите поле, чтобы вернуть стандартную фразу.</string>
+    <string name="custom_wake_message">Добавьте дополнительную фразу на английском. Основная фраза активации — «Джарвис». Очистите поле, чтобы вернуть её.</string>
     <string name="wake_phrase_invalid">Используйте английские буквы и пробелы, не более 40 символов.</string>
     <string name="voice_speed">Скорость %1$.2f×</string>
     <string name="add_key_first">Сначала добавьте свой ключ API для %1$s.</string>
@@ -194,7 +194,7 @@
     <string name="item_bg_title">Работа в фоне</string>
     <string name="item_bg_sub">Позволяет Джарвису слушать при выключенном экране</string>
     <string name="item_wake_title">Фраза активации</string>
-    <string name="item_wake_sub">Офлайн-распознавание «Hey Jarvis» · 17 МБ</string>
+    <string name="item_wake_sub">Офлайн-распознавание «Джарвис» · 17 МБ</string>
     <string name="item_speech_title">Распознавание речи</string>
     <string name="item_speech_sub">Понимает команды офлайн · 57 МБ</string>
     <string name="item_voice_title">Голос Kokoro</string>
