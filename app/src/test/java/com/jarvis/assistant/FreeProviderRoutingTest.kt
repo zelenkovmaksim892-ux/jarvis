@@ -13,7 +13,7 @@ class FreeProviderRoutingTest {
             apiKey = "test-key",
             model = "anthropic/claude-opus-5-5",
         )
-        assertEquals("openrouter/free", profile.toConfig().model)
+        assertEquals("nvidia/nemotron-3.5-super-vl:free", profile.toConfig().model)
     }
 
     @Test
