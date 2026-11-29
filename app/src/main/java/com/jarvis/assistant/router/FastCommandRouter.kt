@@ -33,7 +33,7 @@ object FastCommandRouter {
     private val MUSIC_WORDS = setOf("music", "song", "songs", "gaana", "gana", "gaane", "audio", "track", "tune")
     private val MEDIA_FILLER = setOf("the", "some", "my", "karo", "kar", "do", "de", "ek", "ko", "set", "on", "for")
     private val PLAY_WORDS = setOf("play", "resume", "start", "bajao", "baja", "chalao", "chala", "laga", "lagao", "shuru")
-    private val PAUSE_WORDS = setOf("pause", "stop", "roko", "ruko", "band", "rok")
+    private val PAUSE_WORDS = setOf("pause", "stop", "roko", "ruko", "band", "rok", "off")
     private val NEXT_WORDS = setOf("next", "skip", "agla", "agle", "aage")
     private val PREV_WORDS = setOf("previous", "prev", "pichla", "pichle", "pichhla", "last")
 
@@ -43,7 +43,7 @@ object FastCommandRouter {
 
     private val DURATION = Regex("""(\d+)\s*(seconds?|secs?|minutes?|mins?|minat|hours?|hrs?|ghanta|ghante|ghantey)""")
     private val CLOCK = Regex("""\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bje)?(?=\s|$)""")
-    private val DIAL_A = Regex("""^(?:call|dial|phone)\s+(?:(?:on|to|number)\s+)?(\+?[\d\s]{6,18})(?: karo| kar do)?$""")
+    private val DIAL_A = Regex("""^(?:call|dial|phone)\s+(?:(?:on|to)\s+)?(?:number\s+)?(\+?[\d\s]{6,18})(?: karo| kar do)?$""")
     private val DIAL_B = Regex("""^(\+?[\d\s]{6,18}) ko (?:call|phone|dial)(?: karo| kar do)?$|^(\+?[\d\s]{6,18}) (?:call|phone|dial)$""")
 
     private val CALL_A = Regex("""^(?:make a call to|place a call to|give a call to|call|phone|ring|dial) (.+)$""")
@@ -60,7 +60,7 @@ object FastCommandRouter {
     private val TOGGLE_PAGES = setOf("wifi", "bluetooth", "airplane", "hotspot", "data", "location")
     private val TOGGLE_OK = setOf("turn", "switch", "start", "on", "off", "enable", "disable", "the", "wifi", "wi", "fi", "bluetooth", "airplane", "flight", "mode", "hotspot", "mobile", "data", "location", "gps", "karo", "kar", "do", "chalu", "band", "shuru", "kholo")
 
-    private val RUNTIME_DOWNLOAD = Regex("""^(?:download|install|get|set up|setup) (?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain)$|^(?:download|install) (?:the )?brain$""")
+    private val RUNTIME_DOWNLOAD = Regex("""^(?:download|install|get|set up|setup) (?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain)$|^(?:download|install) (?:the )?brain$|^set local model$""")
     private val RUNTIME_STATUS = Regex("""^(?:is )?(?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain) (?:status|running|ready|working)$|^(?:offline|local|on device|ondevice) (?:model|ai|brain) status$|^status (?:the )?(?:offline|local) model$""")
 
     private val CAMERA = Regex("""^(?:open |launch |start )?(?:the )?camera(?: app)?(?: kholo| open karo| chalao| chalu karo)?$""")
@@ -78,7 +78,7 @@ object FastCommandRouter {
 
     private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay)\s+jarvis\W*)?(?:please\s+)?type\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
     private val TAP_A = Regex("""^(?:tap|click|press|touch|select|dabao|dabana)(?: on)?(?: the)? (.{1,30}?)(?: button| option| icon| tab)?$""")
-    private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo)$""")
+    private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo|tap|select|click)$""")
     private val TAP_GENERIC = setOf("it", "this", "that", "screen", "anywhere", "here", "there", "something")
 
     private val OPEN_A = Regex("""^(?:open|launch|start|run|go to|switch to|kholo)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
@@ -253,7 +253,7 @@ object FastCommandRouter {
 
     private fun dial(t: String): FastCommand? {
         val m = DIAL_A.matchEntire(t) ?: DIAL_B.matchEntire(t) ?: return null
-        val number = m.groupValues[1].filter { it.isDigit() || it == '+' }
+        val number = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.filter { it.isDigit() || it == '+' }.orEmpty()
         return if (number.count { it.isDigit() } >= 6) FastCommand.Dial(number) else null
     }
 
