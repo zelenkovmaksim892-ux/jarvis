@@ -3,7 +3,7 @@ package com.jarvis.assistant.router
 import com.jarvis.assistant.ai.AiMode
 
 /**
- * The fast path: recognises simple phone commands in English, Hinglish and Devanagari Hindi so they run in
+ * The fast path: recognises simple phone commands in Russian, English, Hinglish and Devanagari Hindi so they run in
  * milliseconds without a language model. Anything it does not recognise returns null and goes to the model as before.
  */
 object FastCommandRouter {
@@ -55,7 +55,7 @@ object FastCommandRouter {
         "brightness" to "display", "sound" to "sound", "location" to "location", "gps" to "location", "airplane" to "airplane",
         "flight" to "airplane", "hotspot" to "hotspot", "mobile data" to "data", "data" to "data", "apps" to "apps",
         "storage" to "storage", "accessibility" to "accessibility", "developer" to "developer", "notification" to "notification",
-        "date" to "date", "language" to "language",
+        "date" to "date", "language" to "language", "screen" to "display", "точка доступа" to "hotspot", "специальные возможности" to "accessibility",
     )
     private val TOGGLE_PAGES = setOf("wifi", "bluetooth", "airplane", "hotspot", "data", "location")
     private val TOGGLE_OK = setOf("turn", "switch", "start", "on", "off", "enable", "disable", "the", "wifi", "wi", "fi", "bluetooth", "airplane", "flight", "mode", "hotspot", "mobile", "data", "location", "gps", "karo", "kar", "do", "chalu", "band", "shuru", "kholo")
@@ -244,7 +244,7 @@ object FastCommandRouter {
         val explicit = m.groupValues[3]
         val afternoon = words.any { it in setOf("shaam", "evening", "dopahar", "afternoon", "sham") }
         val night = words.any { it in setOf("raat", "night") }
-        val pm = explicit == "pm" || (explicit != "am" && (afternoon || night))
+        val pm = explicit == "pm" || (explicit != "am" && afternoon)
         if (hour <= 12) {
             if (pm && hour < 12) hour += 12
             if (!pm && hour == 12 && (explicit == "am" || night || words.any { it in setOf("subah", "morning") })) hour = 0
