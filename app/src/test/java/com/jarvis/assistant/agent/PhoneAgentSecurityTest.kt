@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneAgentSecurityTest {
+    @Test fun phoneAgentAlwaysRequestsRussianUserFacingText() {
+        for (onPhone in listOf(true, false)) {
+            val prompt = PhoneAgent.staticPrompt(confirmSensitive = true, onPhone = onPhone)
+            assertTrue(prompt, prompt.contains("по-русски"))
+            assertTrue(prompt, prompt.contains("итоговый голосовой ответ"))
+        }
+    }
+
     @Test fun coordinateTapsAlwaysNeedSecondConfirmation() {
         assertTrue(requiresSecondConfirmation("tap_point", JSONObject(), "Tap at screen coordinates"))
     }
