@@ -82,6 +82,7 @@ class ModelEditActivity : AppCompatActivity() {
         ui.apiKeyLayout.visibility = if (p.needsKey || p.id == "custom") View.VISIBLE else View.GONE
         ui.apiKeyLayout.hint = getString(if (p.needsKey) R.string.api_key else R.string.api_key_optional)
         ui.effortSection.visibility = if (p.kind == ApiKind.ANTHROPIC) View.VISIBLE else View.GONE
+        ui.model.isEnabled = !p.freeOnly
         ui.providerHint.text = HINTS[p.id]?.let(::getString).orEmpty()
     }
 
@@ -98,7 +99,7 @@ class ModelEditActivity : AppCompatActivity() {
             providerId = preset.id,
             baseUrl = ui.baseUrl.text.toString().trim().ifBlank { preset.defaultBaseUrl },
             apiKey = key,
-            model = model,
+            model = if (preset.freeOnly) preset.defaultModel else model,
             effort = ui.effortChips.selectedTag ?: "medium",
         )
     }
@@ -157,7 +158,9 @@ class ModelEditActivity : AppCompatActivity() {
             "lmstudio" to R.string.help_lmstudio,
             "ollama" to R.string.help_ollama,
             "openrouter" to R.string.help_openrouter,
+            "openrouter-free" to R.string.help_openrouter_free,
             "gemini" to R.string.help_gemini,
+            "gemini-free" to R.string.help_gemini_free,
             "groq" to R.string.help_groq,
             "custom" to R.string.help_custom,
         )
