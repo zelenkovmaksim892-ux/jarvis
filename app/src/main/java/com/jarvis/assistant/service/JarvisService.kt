@@ -146,6 +146,7 @@ class JarvisService : Service() {
         listOf("vosk-model", "kws.old").forEach { java.io.File(filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
         settings = Settings(this)
         speaker = Speaker(this)
+        activeSpeaker = speaker
         voice = VoiceInput(this) { onWakeWord() }
         voice.customWakePhrase = settings.customWakePhrase
         voice.earlyAccept = { text -> FastCommandRouter.earlyAcceptDelayMs(text) }
@@ -240,6 +241,8 @@ class JarvisService : Service() {
     override fun onDestroy() {
         runCatching { if (settings.embeddedRuntimeEnabled) runtime.stop("service destroyed") }
         destroyed = true
+        speaking = false
+        if (activeSpeaker === speaker) activeSpeaker = null
         running = false
         phase = Phase.OFF
         status = "Offline"
@@ -304,6 +307,7 @@ class JarvisService : Service() {
 
     /** Stops talking now, carrying on as if the speech had finished. */
     private fun stopSpeaking() {
+        speaking = false
         speechId++
         speaker.stop()
         if (afterSpeech != null) finishSpeech() else island { if (it.isShowing) it.speakingDone() }
@@ -1139,6 +1143,8 @@ class JarvisService : Service() {
 
         @Volatile var speaking = false
             private set
+        @Volatile private var activeSpeaker: Speaker? = null
+        val speechLevel: Float? get() = activeSpeaker?.level()
 
         @Volatile var running = false
             private set
