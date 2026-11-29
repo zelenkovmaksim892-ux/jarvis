@@ -66,6 +66,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     @Volatile private var thread: Thread? = null
     private val lifecycleLock = Any()
     private var restartPending = false
+    private var restartGeneration = -1
 
     /** Bumped by every start() and stop(), so a microphone thread that is still winding down can never run beside a new one. */
     @Volatile private var generation = 0
@@ -242,13 +243,17 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             if (released || running || (spotter == null && recognizer == null)) return
             val previous = thread
             if (previous?.isAlive == true) {
+                // A later stop invalidates a queued restart; a later start can request it again.
+                restartGeneration = generation
                 if (!restartPending) {
                     restartPending = true
                     Thread({
                         runCatching { previous.join() }
                         synchronized(lifecycleLock) {
                             restartPending = false
-                            if (!released && !running && (thread == null || thread === previous)) {
+                            if (!released && !running && generation == restartGeneration &&
+                                (thread == null || thread === previous)
+                            ) {
                                 thread = null
                                 startLocked()
                             }
