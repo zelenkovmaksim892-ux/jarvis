@@ -906,7 +906,7 @@ class JarvisService : Service() {
         val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" "))
         lastResult = result.summary
         if (keepInHistory) remember(task, result.summary)
-        if (streamed && streamer != null) {
+        if (streamed) {
             // Each sentence is shown as it is spoken; the final text appears when the last one is done.
             streamer.whenDone {
                 island { it.finish(result.success, result.summary) }
