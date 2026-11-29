@@ -13,7 +13,7 @@ object FastCommandRouter {
     private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho)(?: to me)?(?: in| me| mein)? )?(hindi|hinglish|english|russian)(?: mode)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
 
     private val BACK = Regex("""^(?:go |press |navigate |take me )?back(?: button| karo| kar do| jao| chalo| ja)?$|^(?:peeche|piche|wapas|vapas)(?: jao| ja| chalo| karo| kar do)?$""")
-    private val HOME = Regex("""^(?:(?:go |press |take me |navigate |show )?(?:to |on |in )?(?:the )?home(?: screen| button| page)?(?: par| pe)?(?: jao| ja| chalo| karo| kar do| dikhao)?|on home screen)$""")
+    private val HOME = Regex("""^(?:(?:go |press |take me |navigate |show )?(?:to |on |in |на )?(?:the )?home(?: screen| button| page)?(?: par| pe)?(?: jao| ja| chalo| karo| kar do| dikhao)?|on home screen|на главный экран)$""")
     private val RECENTS = Regex("""^(?:open |show |go to )?(?:the )?(?:recent apps?|recents?|app switcher)(?: kholo| dikhao| karo)?$""")
     private val NOTIFICATIONS = Regex("""^(?:open |show |pull down |check )?(?:the )?(?:my )?notifications?(?: panel| shade| bar| drawer)?(?: kholo| dikhao| dikha do| karo)?$""")
     private val QUICK_SETTINGS = Regex("""^(?:open |show |pull down )?(?:the )?quick settings?(?: panel)?(?: kholo| dikhao)?$""")
@@ -31,7 +31,7 @@ object FastCommandRouter {
     private val OFF_WORDS = setOf("off", "disable", "band", "bujhao", "bujha", "stop", "shut", "deactivate")
 
     private val MUSIC_WORDS = setOf("music", "song", "songs", "gaana", "gana", "gaane", "audio", "track", "tune")
-    private val MEDIA_FILLER = setOf("the", "some", "my", "karo", "kar", "do", "de", "ek", "ko", "set", "on", "for")
+    private val MEDIA_FILLER = setOf("the", "some", "my", "karo", "kar", "do", "de", "ek", "ko", "set", "on", "for", "на")
     private val PLAY_WORDS = setOf("play", "resume", "start", "bajao", "baja", "chalao", "chala", "laga", "lagao", "shuru")
     private val PAUSE_WORDS = setOf("pause", "stop", "roko", "ruko", "band", "rok", "off")
     private val NEXT_WORDS = setOf("next", "skip", "agla", "agle", "aage")
@@ -43,7 +43,7 @@ object FastCommandRouter {
 
     private val DURATION = Regex("""(\d+)\s*(seconds?|secs?|minutes?|mins?|minat|hours?|hrs?|ghanta|ghante|ghantey)""")
     private val CLOCK = Regex("""\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bje)?(?=\s|$)""")
-    private val DIAL_A = Regex("""^(?:call|dial|phone)\s+(?:(?:on|to)\s+)?(?:number\s+)?(\+?[\d\s]{6,18})(?: karo| kar do)?$""")
+    private val DIAL_A = Regex("""^(?:call|dial|phone)\s+(?:(?:on|to|на)\s+)?(?:number\s+)?(\+?[\d\s]{6,18})(?: karo| kar do)?$""")
     private val DIAL_B = Regex("""^(\+?[\d\s]{6,18}) ko (?:call|phone|dial)(?: karo| kar do)?$|^(\+?[\d\s]{6,18}) (?:call|phone|dial)$""")
 
     private val CALL_A = Regex("""^(?:make a call to|place a call to|give a call to|call|phone|ring|dial) (.+)$""")
@@ -66,14 +66,14 @@ object FastCommandRouter {
     private val CAMERA = Regex("""^(?:open |launch |start )?(?:the )?camera(?: app)?(?: kholo| open karo| chalao| chalu karo)?$""")
 
     private val YT_A = Regex("""^(?:open |launch |start )?youtube(?: app)? (?:and |then |aur )?(?:play|watch|start|chalao|bajao) (.+)$""")
-    private val YT_B = Regex("""^(?:play|watch|start) (.+?) (?:on|in|from) youtube$""")
+    private val YT_B = Regex("""^(?:play|watch|start) (.+?) (?:on|in|from|на) youtube$""")
     private val YT_C = Regex("""^youtube (?:par|pe|me|mein) (.+?) (?:chalao|bajao|play karo|laga do|chala do|baja do|lagao|dikhao)$""")
     private val YT_D = Regex("""^(.+?) youtube (?:par|pe|me|mein) (?:chalao|bajao|play karo|laga do|chala do|baja do|lagao)$|^(.+?) (?:chalao|bajao) youtube (?:par|pe|me|mein)$""")
 
-    private val SEARCH_PREFIX_SITE = Regex("""^(youtube|google) (?:par|pe|me|mein|on|in) (?:search )?(.+?)(?: search karo| search kar do| dhundo| dhoondo)?$|^(?:in|on) (youtube|google) (?:search )?(.+?)$""")
+    private val SEARCH_PREFIX_SITE = Regex("""^(youtube|google) (?:par|pe|me|mein|on|in|в|на) (?:search )?(.+?)(?: search karo| search kar do| dhundo| dhoondo)?$|^(?:in|on|в|на) (youtube|google) (?:search )?(.+?)$""")
     private val SEARCH_A = Regex("""^(?:search|google|look up|dhundo|dhoondo|khojo)(?: for)? (.+)$""")
     private val SEARCH_B = Regex("""^(.+?) (?:search karo|search kar do|search kar|dhundo|dhoondo|khojo|google karo|google kar do)$""")
-    private val SEARCH_SITE = Regex("""^(.+?) (?:on|in|par|pe|me|mein) (google|youtube)(?: search)?$""")
+    private val SEARCH_SITE = Regex("""^(.+?) (?:on|in|в|на|par|pe|me|mein) (google|youtube)(?: search)?$""")
     private val IN_APP_WORDS = setOf("spotify", "amazon", "flipkart", "zomato", "swiggy", "instagram", "whatsapp", "telegram", "facebook", "twitter", "netflix", "hotstar", "gmail", "maps", "paytm", "phonepe", "uber", "ola")
 
     private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay|привет|эй)\s+jarvis\W*)?(?:please\s+)?(?:type|напечатай|введи|напиши|набери)\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
