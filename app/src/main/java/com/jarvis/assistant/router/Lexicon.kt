@@ -3,7 +3,7 @@ package com.jarvis.assistant.router
 import java.text.Normalizer
 
 /**
- * Turns what the speech recognizer heard (English, Hinglish in Roman letters, or Devanagari) into one plain,
+ * Turns what the speech recognizer heard (English, Russian, Hinglish in Roman letters, or Devanagari) into one plain,
  * lower-case Roman form the command parser can match. Pure logic, no Android classes.
  */
 object Lexicon {
@@ -11,8 +11,8 @@ object Lexicon {
     private val AM_PM = Regex("""\b([ap])\.\s?m\b\.?""")
     private val PUNCTUATION = Regex("""[^\p{L}\p{M}\p{N}:+\s]""")
     private val LEADING_PHRASES = listOf("can you", "could you", "would you", "will you", "can u")
-    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe")
-    private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi")
+    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe", "пожалуйста", "плиз")
+    private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi", "пожалуйста", "плиз")
 
     /** Devanagari spellings are matched without nukta, so keys and input go through [devKey]. */
     private fun devKey(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", "")
