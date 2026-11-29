@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -44,9 +45,26 @@ class SystemVoice(context: Context) : VoiceEngine {
         main.post {
             if (!initDone) { queued += text to onDone; return@post }
             if (!ready) { onDone(); return@post }
+
+            // Select a Russian voice for Cyrillic replies; keep the phone locale for other text.
+            val locale = if (text.any { it in '\u0400'..'\u04FF' }) {
+                Locale.forLanguageTag("ru-RU")
+            } else {
+                Locale.getDefault()
+            }
+            val availability = tts.isLanguageAvailable(locale)
+            if (availability >= TextToSpeech.LANG_AVAILABLE) {
+                tts.language = locale
+            } else if (locale.language == "ru") {
+                // Do not silently pronounce Russian text with an unrelated English voice.
+                onDone()
+                return@post
+            }
+
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+            val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+            if (result == TextToSpeech.ERROR) finish(id)
         }
     }
 
