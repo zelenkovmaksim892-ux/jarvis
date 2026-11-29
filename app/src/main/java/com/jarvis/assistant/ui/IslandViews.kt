@@ -164,7 +164,7 @@ class LevelBars @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             bar.set(x, (h - bh) / 2, x + bw, (h + bh) / 2)
             canvas.drawRoundRect(bar, bw / 2, bw / 2, paint)
         }
-        if (isAttachedToWindow && visibility == VISIBLE) postInvalidateOnAnimation()
+        if (isAttachedToWindow && isVisible) postInvalidateOnAnimation()
     }
 }
 
