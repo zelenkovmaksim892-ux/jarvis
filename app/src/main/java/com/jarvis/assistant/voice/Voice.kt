@@ -36,7 +36,12 @@ class Speaker(context: Context) {
 
     /** The last problem with the chosen voice, for Settings. */
     val lastError: String?
-        get() = if (cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id }) cloud.lastError else Kokoro.lastError
+        get() = when {
+            cloudConfig() != null -> cloud.lastError
+            settings.voiceEngine in CLOUD_VOICES.map { it.id } && settings.speechLanguage != "ru" -> cloud.lastError
+            settings.speechLanguage == "ru" || settings.voiceEngine == "system" -> system.lastError
+            else -> Kokoro.lastError
+        }
 
     fun speak(text: String, onDone: () -> Unit = {}) {
         val config = cloudConfig()
