@@ -180,7 +180,7 @@ class JarvisService : Service() {
                 stopSpeaking()
                 state = State.IDLE
                 island { it.hide() }
-                update("Cancelled")
+                update(uiText("Отменено", "Cancelled"))
                 if (settings.switchedOn) {
                     resumeListening()
                 }
@@ -234,7 +234,7 @@ class JarvisService : Service() {
         when (problem) {
             "ok" -> update("Say \"${settings.wakePromptPhrase}\"")
             "blocked" -> update("Android is blocking the microphone. Open Jarvis once, then try again.")
-            else -> update("Microphone busy. Reconnecting…")
+            else -> update(uiText("Микрофон занят. Переподключаюсь…", "Microphone busy. Reconnecting…"))
         }
     }
 
@@ -358,7 +358,7 @@ class JarvisService : Service() {
             state = State.IDLE
             voice.cancelCommand()
             island { it.hide() }
-            update(said ?: "Okay")
+            update(said ?: uiText("Хорошо", "Okay"))
             resumeListening()
         } else {
             // Talking over Jarvis: stop the speech and listen. A running task is only replaced if a command follows.
@@ -373,7 +373,7 @@ class JarvisService : Service() {
      */
     private fun listen(promptIfQuiet: Boolean, followUp: Boolean = false, interrupted: Boolean = false) {
         state = State.LISTENING_COMMAND
-        update("Listening…")
+        update(uiText("Слушаю…", "Listening…"))
         speaker.warmUp() // load the voice now, so the reply has no delay
         island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
         if (useOfflineAsr) {
@@ -421,7 +421,7 @@ class JarvisService : Service() {
             }
             text.isNullOrBlank() -> {
                 state = State.IDLE
-                update("Didn't catch that")
+                update(uiText("Не расслышал", "Didn't catch that"))
                 say("Sorry, I didn't catch that.", interruptible = true) { island { it.hide() }; resumeListening() }
             }
             VoiceInput.isStopCommand(text) -> {
@@ -496,7 +496,7 @@ class JarvisService : Service() {
 
             try {
                 main.post {
-                    if (!isStale(id) && !destroyed) update("Thinking with ${profile.name}…")
+                    if (!isStale(id) && !destroyed) update(uiText("Думаю с помощью ${profile.name}…", "Thinking with ${profile.name}…"))
                 }
 
                 // Notes the user asked Jarvis to keep go in the message, not the system prompt, so the system prompt stays cacheable.
@@ -537,7 +537,7 @@ class JarvisService : Service() {
                 }
                 dropStreamer()
 
-                lastError = turn.stopNote ?: "${profile.name} returned an empty reply"
+                lastError = turn.stopNote ?: uiText("Модель ${profile.name} вернула пустой ответ", "${profile.name} returned an empty reply")
             } catch (e: Throwable) {
                 history.step(id, "The model request failed.")
                 if (isStale(id)) {
@@ -967,7 +967,7 @@ class JarvisService : Service() {
             voice.wakeEnabled = settings.wakeWordEnabled
             when {
                 error != null -> update(error)
-                !settings.wakeWordEnabled -> { voice.stop(); update("Ready. Tap the mic to talk.") }
+                !settings.wakeWordEnabled -> { voice.stop(); update(uiText("Готов. Нажмите на микрофон, чтобы поговорить.", "Ready. Tap the mic to talk.")) }
                 !voice.hasWakeWord -> update("Ready. Download the wake word in Settings to use \"${settings.wakePromptPhrase}\".")
                 else -> { voice.start(); update("Say \"${settings.wakePromptPhrase}\"") }
             }
@@ -1052,7 +1052,7 @@ class JarvisService : Service() {
                     latch.countDown()
                     return@post
                 }
-                update("Asking: $question")
+                update(uiText("Уточняю: $question", "Asking: $question"))
                 say(question) {
                     island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
                     val got: (String?) -> Unit = { text ->
@@ -1086,9 +1086,12 @@ class JarvisService : Service() {
         }
     }
 
+    private fun uiText(ru: String, en: String): String =
+        if (settings.speechLanguage == "ru") ru else en
+
     private fun update(text: String) {
         status = text
-        if (state == State.WORKING && !text.startsWith("Working on:")) island { it.status(text) }
+        if (state == State.WORKING && !text.startsWith("Working on:") && !text.startsWith("Работаю над:")) island { it.status(text) }
         phase = when (state) {
             State.IDLE -> Phase.IDLE
             State.LISTENING_COMMAND -> Phase.LISTENING
