@@ -165,7 +165,7 @@ class FastActionExecutor(
             if (m.ambiguous.isNotEmpty()) {
                 return Result(true, false, "Какое именно: ${m.ambiguous.joinToString(" или ") { it.label }}? Назовите полное название.")
             }
-            m.notInstalled?.let { return Result(true, false, "${it.replaceFirstChar { c -> c.uppercase() }} isn't installed on this phone.") }
+            m.notInstalled?.let { return Result(true, false, "${it.replaceFirstChar { c -> c.uppercase() }} не установлено на этом телефоне.") }
             return Result(false, false, "")
         }
         // Never launch an approximate sound-alike match without an explicit visible approval path.
@@ -420,14 +420,14 @@ class FastActionExecutor(
             match.matches.isEmpty() -> return Result(true, false, "В контактах не найден человек по имени $name.")
             match.ambiguous -> {
                 val options = match.matches.joinToString(" or ") { it.name }
-                if (asker == null) return Result(true, false, "$name matches $options. Please say the full name.")
+                if (asker == null) return Result(true, false, "$name совпадает с несколькими контактами: $options. Назовите полное имя.")
                 val answer = asker("Which one: $options?")
                 ContactMatcher.pick(answer.orEmpty(), match.matches)
                     ?: return Result(true, false, "Не понял, кому именно звонить, поэтому никому не звонил.")
             }
             else -> match.matches.single()
         }
-        val number = ContactMatcher.bestNumber(contact) ?: return Result(true, false, "${contact.name} has no phone number saved.")
+        val number = ContactMatcher.bestNumber(contact) ?: return Result(true, false, "У контакта «${contact.name}» не сохранён номер телефона.")
 
         // Fast commands have no visible per-contact second-confirmation screen yet.
         // Therefore they may only open the dialer; the user places the call manually in Android.
@@ -556,7 +556,7 @@ class FastActionExecutor(
         val entry = target.app
         if (entry == null) {
             return if (target.ambiguous.isNotEmpty()) {
-                Result(true, false, "${t.target} matches ${target.ambiguous.joinToString(" and ") { it.label }}. Please say the full app name.")
+                Result(true, false, "«${t.target}» может обозначать несколько приложений: ${target.ambiguous.joinToString(" и ") { it.label }}. Назовите точное название приложения.")
             } else {
                 Result(true, false, "Не нашёл приложение «${t.target}», поэтому ничего не сохранил.")
             }
