@@ -108,6 +108,8 @@ class TaskBoardTest {
         assertEquals(TaskControl.Cancel(null), TaskControl.parse("Stop that task."))
         assertEquals(TaskControl.Cancel("open YouTube"), TaskControl.parse("Stop that, open YouTube."))
         assertEquals(TaskControl.Cancel("open chrome"), TaskControl.parse("cancel that and open chrome"))
+        assertEquals(TaskControl.Cancel("открой настройки"), TaskControl.parse("стоп, открой настройки"))
+        assertEquals(TaskControl.Cancel("открой YouTube"), TaskControl.parse("отмени эту задачу и открой YouTube"))
         assertEquals(TaskControl.Background(null), TaskControl.parse("put that in the background"))
         assertEquals(TaskControl.Background("open WhatsApp"), TaskControl.parse("Put that in the background and open WhatsApp"))
         assertEquals(TaskControl.Background("open whatsapp"), TaskControl.parse("isko background mein daal do aur open whatsapp"))
