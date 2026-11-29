@@ -64,6 +64,8 @@ class HomeFragment : Fragment() {
         super.onResume()
         if (_ui == null) return
         ui.reactor.animate = true
+        ui.root.removeCallbacks(animationTicker)
+        ui.root.post(animationTicker)
         JarvisService.statusListener = { if (_ui != null) refresh() }
         refresh()
     }
@@ -71,11 +73,20 @@ class HomeFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         JarvisService.statusListener = null
+        _ui?.root?.removeCallbacks(animationTicker)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _ui = null
+    }
+
+    private val animationTicker = object : Runnable {
+        override fun run() {
+            val current = _ui ?: return
+            current.reactor.speaking = JarvisService.speaking
+            current.root.postDelayed(this, 40L)
+        }
     }
 
     private fun refresh() {
