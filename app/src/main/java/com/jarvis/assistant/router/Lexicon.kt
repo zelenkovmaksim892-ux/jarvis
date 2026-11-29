@@ -4,7 +4,7 @@ import java.text.Normalizer
 
 /**
  * Turns what the speech recognizer heard (English, Russian, Hinglish in Roman letters, or Devanagari) into one plain,
- * lower-case Roman form the command parser can match. Pure logic, no Android classes.
+ * lower-case normalized text the command parser can match. Pure logic, no Android classes.
  */
 object Lexicon {
     private const val DEVANAGARI_DIGITS = "०१२३४५६७८९"
@@ -15,7 +15,11 @@ object Lexicon {
     private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi", "пожалуйста", "плиз")
 
     /** Devanagari spellings are matched without nukta, so keys and input go through [devKey]. */
-    private fun devKey(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", "")
+    private fun devKey(s: String): String =
+        Normalizer.normalize(
+            Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", ""),
+            Normalizer.Form.NFC
+        )
 
     private val WORDS: Map<String, String> = mapOf(
         // verbs and helpers
