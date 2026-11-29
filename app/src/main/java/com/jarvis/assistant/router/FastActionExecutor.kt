@@ -511,10 +511,10 @@ class FastActionExecutor(
 
     private fun setLanguage(lang: String): Result {
         settings.speechLanguage = lang
-        return if (lang == "hi") {
-            Result(true, true, "Хорошо. Буду распознавать хинди и хинглиш, а отвечать по-английски.")
-        } else {
-            Result(true, true, "Хорошо. Переключаюсь на английский и офлайн-распознавание.")
+        return when (lang) {
+            "ru" -> Result(true, true, "Хорошо. Буду распознавать команды и отвечать по-русски.")
+            "hi" -> Result(true, true, "Хорошо. Буду распознавать хинди и хинглиш, а отвечать по-английски.")
+            else -> Result(true, true, "Хорошо. Переключаюсь на английский и офлайн-распознавание.")
         }
     }
 
