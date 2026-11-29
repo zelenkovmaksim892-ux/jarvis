@@ -39,14 +39,19 @@ object ModelDownloader {
         prune(WakeModel.dir(context), WakeModel.KEEP_FILES)
     }
 
-    /** Offline speech recognition for commands (57 MB download). */
-    fun downloadSpeech(context: Context, progress: (Int) -> Unit) {
+    /** Downloads the offline command recognizer for the selected language (Russian by default). */
+    fun downloadSpeech(context: Context, progress: (Int) -> Unit) =
+        downloadSpeech(context, "ru", progress)
+
+    fun downloadSpeech(context: Context, language: String, progress: (Int) -> Unit) {
+        val spec = SpeechModel.spec(language) ?: throw IOException("Unsupported offline speech language")
+        val dir = SpeechModel.dir(context, language)
         download(
-            context, SpeechModel.URL, SpeechModel.dir(context), progress, ::openTarBz2,
-            expectedSize = SpeechModel.ARCHIVE_SIZE,
-            expectedSha256 = SpeechModel.ARCHIVE_SHA256,
+            context, spec.url, dir, progress, ::openTarBz2,
+            expectedSize = spec.archiveSize,
+            expectedSha256 = spec.archiveSha256,
         )
-        prune(SpeechModel.dir(context), SpeechModel.KEEP_FILES)
+        prune(dir, spec.keepFiles)
     }
 
     /** Deletes everything in [dir] except [keep] (sample audio, unused model variants). */
