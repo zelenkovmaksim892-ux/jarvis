@@ -73,9 +73,10 @@ class RealEngineTest {
         ModelDownloader.unpack(File(models, "kokoro.tar.bz2"), Kokoro.modelDir(ctx), ModelDownloader::openTarBz2)
         ModelDownloader.unpack(File(models, "kws.tar.bz2"), WakeModel.dir(ctx), ModelDownloader::openTarBz2)
         ModelDownloader.prune(WakeModel.dir(ctx), WakeModel.KEEP_FILES)
-        ModelDownloader.unpack(File(models, "asr.tar.bz2"), SpeechModel.dir(ctx), ModelDownloader::openTarBz2)
-        ModelDownloader.prune(SpeechModel.dir(ctx), SpeechModel.KEEP_FILES)
-        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx))
+        ModelDownloader.unpack(File(models, "asr.tar.bz2"), SpeechModel.dir(ctx, "en"), ModelDownloader::openTarBz2)
+        ModelDownloader.prune(SpeechModel.dir(ctx, "en"), SpeechModel.ENGLISH_KEEP_FILES)
+        Settings(ctx).speechLanguage = "en"
+        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx, "en"))
     }
 
     /** Kokoro speech resampled to the microphone's 16 kHz, for feeding the simulated mic. */
