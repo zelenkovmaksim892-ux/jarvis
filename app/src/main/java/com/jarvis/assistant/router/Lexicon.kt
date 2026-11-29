@@ -50,7 +50,7 @@ object Lexicon {
         "स्टोर" to "store", "नेटफ्लिक्स" to "netflix", "अमेज़न" to "amazon", "अमेजन" to "amazon", "पेटीएम" to "paytm", "फोनपे" to "phonepe",
         "ютуб" to "youtube", "ютьюб" to "youtube", "ватсап" to "whatsapp", "вотсап" to "whatsapp", "ватсапп" to "whatsapp",
         "телеграм" to "telegram", "инстаграм" to "instagram", "инста" to "instagram", "фейсбук" to "facebook",
-        "гугл" to "google", "хром" to "chrome",
+        "гугл" to "google", "хром" to "chrome", "джарвис" to "jarvis",
         "ट्विटर" to "twitter", "स्नैपचैट" to "snapchat", "घड़ी" to "clock", "घडी" to "clock",
     ).mapKeys { devKey(it.key) }
 
