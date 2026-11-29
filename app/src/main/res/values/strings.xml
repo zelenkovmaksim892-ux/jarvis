@@ -178,7 +178,7 @@
     <string name="ob_bg_body">Allow Jarvis to run in the background so I can still hear \"Jarvis\" when your screen is off.\n\nOn Samsung, Xiaomi and some other phones, also set Jarvis\'s battery setting to \"Unrestricted\".</string>
     <string name="continue_anyway">Continue anyway</string>
     <string name="ob_dl_title">Ears and a voice</string>
-    <string name="ob_dl_body">Two optional downloads that run entirely on your phone: the \"Jarvis\" wake-word listener and Russian offline speech recognition for your commands. Voice output uses Android's Russian system voice by default. Use Wi-Fi if you can. You can carry on while they download.</string>
+    <string name="ob_dl_body">Two optional downloads that run entirely on your phone: the \"Jarvis\" wake-word listener and Russian offline speech recognition for your commands. Voice output uses Android\'s Russian system voice by default. Use Wi-Fi if you can. You can carry on while they download.</string>
     <string name="download_all">Download all (175 MB)</string>
     <string name="ob_model_title">Connect my brain</string>
     <string name="ob_model_body_none">Choose the AI that does the thinking: Claude, OpenAI, or a model on your own computer with LM Studio or Ollama. You can add more later and pick a primary one.</string>
