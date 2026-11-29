@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master, jarvis-development]
+    branches: [main, master, jarvis-development, 'fix/**']
   pull_request:
     types: [ready_for_review]
   workflow_dispatch:
@@ -16,7 +16,7 @@ env:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
