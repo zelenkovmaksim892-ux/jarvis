@@ -10,7 +10,7 @@ import androidx.core.os.LocaleListCompat
  * Android's per-app language settings. Existing explicit language choices are preserved.
  */
 object AppLanguage {
-    fun ensureDefaultRussian(context: android.content.Context) {
+    fun ensureDefaultRussian() {
         if (AppCompatDelegate.getApplicationLocales().isEmpty) {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ru"))
         }
