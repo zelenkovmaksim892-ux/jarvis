@@ -9,7 +9,7 @@ import com.jarvis.assistant.ai.AiMode
 object FastCommandRouter {
     private const val MAX_WORDS = 12
 
-    private val MODE = Regex("""^(?:(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
+    private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
     private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho|говори|слушай|отвечай)(?: to me)?(?: in| me| mein| на)? )?(hindi|hinglish|english|russian|русский|русском|английский|английском|хинди)(?: mode| режим)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
 
     private val BACK = Regex("""^(?:go |press |navigate |take me )?back(?: button| karo| kar do| jao| chalo| ja)?$|^(?:peeche|piche|wapas|vapas)(?: jao| ja| chalo| karo| kar do)?$|^(?:назад|вернись назад|вернуться назад)$""")
