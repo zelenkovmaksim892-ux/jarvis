@@ -28,4 +28,18 @@ class EndpointsTest {
         assertFalse(Endpoints.isCredentialTransportSafe("http://api.example.com/v1", true))
         assertTrue(Endpoints.isCredentialTransportSafe("http://127.0.0.1:8080/v1", true))
     }
+
+    @Test fun deceptiveNumericHostnamesAreNeverTreatedAsLocal() {
+        assertFalse(Endpoints.isLoopback("https://127.attacker.example"))
+        assertFalse(Endpoints.isLoopback("https://127.0.0.1.attacker.example"))
+        assertFalse(Endpoints.isLocal("https://10.0.0.5.attacker.example"))
+        assertFalse(Endpoints.isLocal("https://192.168.1.20.attacker.example"))
+        assertFalse(Endpoints.isLoopback("https://127.999.0.1"))
+    }
+
+    @Test fun onlyCompletePrivateIpLiteralsAreTreatedAsLocal() {
+        assertTrue(Endpoints.isLoopback("http://127.0.0.1:8080"))
+        assertTrue(Endpoints.isLocal("http://10.0.0.5:8080"))
+        assertTrue(Endpoints.isLocal("http://192.168.1.20:8080"))
+    }
 }

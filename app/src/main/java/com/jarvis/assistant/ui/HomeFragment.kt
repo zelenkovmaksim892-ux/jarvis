@@ -89,6 +89,8 @@ class HomeFragment : Fragment() {
             Phase.LISTENING -> ArcReactorView.Mode.LISTENING
             Phase.WORKING -> ArcReactorView.Mode.WORKING
         }
+        // The large face on the home screen must follow the actual TTS state.
+        ui.reactor.speaking = running && JarvisService.speakingNow
         ui.statusLabel.text = when (phase) {
             Phase.OFF -> getString(R.string.phase_off)
             Phase.IDLE -> getString(R.string.phase_ready)
@@ -99,6 +101,22 @@ class HomeFragment : Fragment() {
         val last = JarvisService.lastResult
         ui.lastResult.visibility = if (last != null && phase != Phase.WORKING) View.VISIBLE else View.GONE
         ui.lastResult.text = getString(R.string.last_task, last)
+
+        // Show recent voice exchanges as a chat, and the current question immediately while Jarvis is processing it.
+        val question = JarvisService.lastTask
+        val exchanges = JarvisService.chatHistorySnapshot
+        ui.chatCard.visibility = if (exchanges.isEmpty() && question.isNullOrBlank()) View.GONE else View.VISIBLE
+        ui.chatTranscript.text = buildString {
+            exchanges.forEachIndexed { index, (asked, answered) ->
+                if (index > 0) append("\n\n")
+                append("Вы:\n").append(asked)
+                append("\n\nДжарвис:\n").append(answered)
+            }
+            if (phase == Phase.WORKING && !question.isNullOrBlank() && exchanges.lastOrNull()?.first != question) {
+                if (isNotEmpty()) append("\n\n")
+                append("Вы:\n").append(question)
+            }
+        }
         ui.abortButton.visibility = if (phase == Phase.WORKING) View.VISIBLE else View.GONE
 
         ui.powerButton.text = getString(if (running) R.string.turn_off else R.string.turn_on)

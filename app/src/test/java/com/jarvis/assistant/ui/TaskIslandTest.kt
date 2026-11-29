@@ -65,7 +65,9 @@ class TaskIslandTest {
         island.finish(true, "Sent your wife 'I love you' on WhatsApp")
         snapshot(pill, "island_done.png")
         idle(5000)
-        assertTrue("hidden after showing the result", views(service).isEmpty())
+        assertFalse("result remains visible during the two-minute display window", views(service).isEmpty())
+        idle(115_000)
+        assertTrue("hidden after the two-minute display window", views(service).isEmpty())
     }
 
     @Test

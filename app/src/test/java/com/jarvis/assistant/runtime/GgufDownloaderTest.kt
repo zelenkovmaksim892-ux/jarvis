@@ -176,4 +176,21 @@ class GgufDownloaderTest {
         val r = GgufDownloader("http://example.com/model.gguf", File(tmp(), "m.gguf"), retryPauseMs = 10).download()
         assertTrue(r.toString(), r is GgufDownloader.Result.Failed)
     }
+
+    @Test fun rejectsUntrustedRedirectHostsAndPrivateDestinations() {
+        val downloader = GgufDownloader("https://huggingface.co/model.gguf", File(tmp(), "m.gguf"))
+        assertTrue(downloader.isAllowedRedirectHost("huggingface.co", "huggingface.co"))
+        assertTrue(downloader.isAllowedRedirectHost("cdn-lfs.huggingface.co", "huggingface.co"))
+        assertTrue(downloader.isAllowedRedirectHost("cas-bridge.xethub.hf.co", "huggingface.co"))
+        assertFalse(downloader.isAllowedRedirectHost("evil.example", "huggingface.co"))
+        assertFalse(downloader.isAllowedRedirectHost("localhost", "huggingface.co"))
+        assertTrue(downloader.isSafeResolvedDestination("127.0.0.1", true))
+        assertFalse(downloader.isSafeResolvedDestination("127.0.0.1", false))
+        assertFalse(downloader.isSafeResolvedDestination("10.0.0.5", false))
+        assertFalse(downloader.isSafeResolvedDestination("192.168.1.10", false))
+        assertFalse(downloader.isSafeResolvedDestination("100.64.0.1", false))
+        assertFalse(downloader.isSafeResolvedDestination("192.0.2.1", false))
+        assertFalse(downloader.isSafeResolvedDestination("198.51.100.7", false))
+        assertFalse(downloader.isSafeResolvedDestination("203.0.113.9", false))
+    }
 }

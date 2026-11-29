@@ -145,6 +145,8 @@ class JarvisService : Service() {
         // Models from earlier versions that are no longer used.
         listOf("vosk-model", "kws.old").forEach { java.io.File(filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
         settings = Settings(this)
+        // Migrate existing installations away from the old English/Hindi speech setting.
+        settings.speechLanguage = "ru"
         speaker = Speaker(this)
         voice = VoiceInput(this) { onWakeWord() }
         voice.customWakePhrase = settings.customWakePhrase
@@ -282,6 +284,8 @@ class JarvisService : Service() {
      */
     private fun say(text: String, interruptible: Boolean = false, then: () -> Unit = {}) {
         val id = ++speechId
+        speakingNow = true
+        statusListener?.invoke(status)
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
         afterSpeech = {
@@ -295,6 +299,8 @@ class JarvisService : Service() {
 
     private fun finishSpeech() {
         val then = afterSpeech ?: return
+        speakingNow = false
+        statusListener?.invoke(status)
         afterSpeech = null
         island { if (it.isShowing) it.speakingDone() }
         then()
@@ -309,6 +315,8 @@ class JarvisService : Service() {
 
     /** Stops talking now and forgets what was going to happen next (the user has taken over). */
     private fun interruptSpeech() {
+        speakingNow = false
+        statusListener?.invoke(status)
         streamerFor?.second?.cancel()
         speechId++
         afterSpeech = null
@@ -391,10 +399,10 @@ class JarvisService : Service() {
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
     private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
 
-    /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
+    /** Russian speech recognition uses Google's Russian locale. */
     private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
 
-    private fun googleLanguage(): String? = if (settings.speechLanguage == "hi") "hi-IN" else null
+    private fun googleLanguage(): String? = "ru-RU"
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
@@ -932,6 +940,7 @@ class JarvisService : Service() {
     private fun remember(task: String, reply: String) {
         conversation.addLast(task to reply)
         while (conversation.size > 3) conversation.removeFirst()
+        chatHistorySnapshot = (chatHistorySnapshot + (task to reply)).takeLast(10)
         lastExchangeAt = System.currentTimeMillis()
     }
 
@@ -1127,7 +1136,7 @@ class JarvisService : Service() {
         private const val TRIM_RUNNING_CRITICAL = 15 // ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 
         private const val CHAT_PROMPT = "You are Jarvis, a helpful Android phone assistant. " +
-            "Reply naturally and concisely in the user's language, including Hindi or Hinglish. " +
+            "Reply naturally and concisely in Russian. Keep app, product, brand and model names in their original spelling. " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
@@ -1137,14 +1146,27 @@ class JarvisService : Service() {
             private set
         @Volatile var phase = Phase.OFF
             private set
+        /** True while the speaker is actively voicing a Jarvis response. */
+        @Volatile var speakingNow = false
+            private set
         @Volatile var status = "Off"
             private set
         @Volatile var lastTask: String? = null
             private set
         @Volatile var lastResult: String? = null
             private set
+        /** Latest visible chat exchanges, mirrored to the Home screen on the main thread. */
+        @Volatile var chatHistorySnapshot: List<Pair<String, String>> = emptyList()
+            private set
         @androidx.annotation.VisibleForTesting
-        fun resetForTest() { lastTask = null; lastResult = null; status = "Off"; phase = Phase.OFF }
+        fun resetForTest() {
+            lastTask = null
+            lastResult = null
+            chatHistorySnapshot = emptyList()
+            status = "Off"
+            phase = Phase.OFF
+            speakingNow = false
+        }
 
         /** Set by the visible activity to mirror status changes. Called on the main thread. */
         var statusListener: ((String) -> Unit)? = null

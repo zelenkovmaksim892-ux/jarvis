@@ -19,6 +19,8 @@ data class ProviderPreset(
     val defaultBaseUrl: String,
     val defaultModel: String,
     val needsKey: Boolean,
+    /** Lock the model to a provider-guaranteed free route; users cannot switch to paid model IDs. */
+    val freeOnly: Boolean = false,
 )
 
 val PROVIDERS = listOf(
@@ -27,7 +29,9 @@ val PROVIDERS = listOf(
     ProviderPreset("lmstudio", "LM Studio (local)", ApiKind.OPENAI_COMPATIBLE, "http://127.0.0.1:1234/v1", "local-model", false),
     ProviderPreset("ollama", "Ollama (local)", ApiKind.OPENAI_COMPATIBLE, "http://127.0.0.1:11434/v1", "qwen2.5:14b", false),
     ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "anthropic/claude-opus-5-5", true),
+    ProviderPreset("openrouter-free", "OpenRouter Free", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free", true, freeOnly = true),
     ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true),
+    ProviderPreset("gemini-free", "Google Gemini Free", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", true, freeOnly = true),
     ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
     ProviderPreset("custom", "Custom (OpenAI-compatible)", ApiKind.OPENAI_COMPATIBLE, "http://localhost:8080/v1", "", false),
 )
@@ -43,7 +47,7 @@ data class ModelProfile(
     val effort: String = "medium",
 ) {
     val preset get() = PROVIDERS.firstOrNull { it.id == providerId } ?: PROVIDERS.last()
-    fun toConfig() = ProviderConfig(preset, baseUrl, apiKey, model, if (preset.kind == ApiKind.ANTHROPIC) effort else "")
+    fun toConfig() = ProviderConfig(preset, baseUrl, apiKey, if (preset.freeOnly) preset.defaultModel else model, if (preset.kind == ApiKind.ANTHROPIC) effort else "")
 
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("provider", providerId).put("base", baseUrl)
@@ -92,6 +96,7 @@ class Settings(context: Context) {
 
     var customWakePhrase: String
         get() = prefs.getString("custom_wake_phrase", "").orEmpty()
+            .let { if (it.equals("Hey Jarvis", ignoreCase = true)) "" else it }
         set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
@@ -358,10 +363,10 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
+    /** Russian is selected by default; legacy language values are reset to Russian when Jarvis starts. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
+        get() = prefs.getString("speech_lang", "ru") ?: "ru"
+        set(v) = prefs.edit().putString("speech_lang", v.takeIf { it in setOf("ru", "hi") } ?: "en").apply()
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean

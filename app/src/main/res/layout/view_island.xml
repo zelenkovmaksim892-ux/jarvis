@@ -3,6 +3,7 @@
      (@id/compact) and the expanded card (@id/expanded). -->
 <com.jarvis.assistant.ui.IslandFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/island"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -21,8 +22,8 @@
 
         <com.jarvis.assistant.ui.ArcReactorView
             android:id="@+id/islandOrb"
-            android:layout_width="20dp"
-            android:layout_height="20dp" />
+            android:layout_width="30dp"
+            android:layout_height="30dp" />
 
         <ImageView
             android:id="@+id/islandResult"
@@ -70,8 +71,8 @@
 
             <com.jarvis.assistant.ui.ArcReactorView
                 android:id="@+id/expOrb"
-                android:layout_width="26dp"
-                android:layout_height="26dp" />
+                android:layout_width="38dp"
+                android:layout_height="38dp" />
 
             <TextView
                 android:layout_width="0dp"
@@ -144,7 +145,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_touch"
-                    android:tint="#FFFFFF"
+                    app:tint="#FFFFFF"
                     tools:ignore="ContentDescription" />
 
                 <TextView

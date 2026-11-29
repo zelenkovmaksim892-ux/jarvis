@@ -31,6 +31,8 @@ interface AgentHost {
 }
 
 data class AgentResult(val success: Boolean, val summary: String)
+internal fun unconfirmedAgentResult(text: String): AgentResult =
+    AgentResult(false, text.ifBlank { "The model did not confirm that the requested phone task was completed." })
 
 /** Extra confirmation for actions whose coordinates or submission semantics cannot be inferred safely. */
 internal fun requiresSecondConfirmation(action: String, args: JSONObject, details: String): Boolean {
@@ -39,7 +41,7 @@ internal fun requiresSecondConfirmation(action: String, args: JSONObject, detail
     if (action != "tap") return false
     val normalized = details.lowercase(Locale.ROOT)
     return Regex(
-        """\b(send|call|dial|pay|payment|transfer|delete|purchase|buy|publish|submit|confirm)\b|отправ|позвон|оплат|перев|удал|покуп|публикац|подтверд|спис|вывест"""
+        """\b(send|call|dial|post|tweet|publish|share|reply|pay|payment|transfer|place order|buy now|delete|purchase|buy|submit|confirm)\b|отправ|позвон|оплат|перев|удал|покуп|публикац|опубликов|подтверд|спис|вывест|подел|ответ"""
     ).containsMatchIn(normalized)
 }
 
@@ -161,7 +163,7 @@ class PhoneAgent(
 
             if (turn.toolCalls.isEmpty()) {
                 // Models occasionally answer in prose instead of calling finish.
-                if (nudges++ >= 1) return Outcome.Done(AgentResult(true, turn.text.ifBlank { "Done." }))
+                if (nudges++ >= 1) return Outcome.Done(unconfirmedAgentResult(turn.text))
                 userText = "Continue the task using the tools. When the task is complete, call finish."
                 outputs = emptyList()
                 continue
@@ -227,7 +229,7 @@ class PhoneAgent(
                                 "tap" -> {
                     val label = a11y.labelOf(a.getInt("element_id"))
                     a11y.tap(a.getInt("element_id")).also { result ->
-                        if (!result.contains("failed", true) && Regex("(?iu)\\b(send|call|dial|pay|payment|transfer|delete|purchase|buy|publish|submit|confirm)\\b|отправ|позвон|оплат|перев|удал|покуп|публикац|подтверж|спис|вывест").containsMatchIn(label)) {
+                        if (!result.contains("failed", true) && Regex("(?iu)\\b(send|call|dial|post|tweet|publish|share|reply|pay|payment|transfer|place order|buy now|delete|purchase|buy|submit|confirm)\\b|отправ|позвон|оплат|перев|удал|покуп|публикац|опубликов|подтверж|спис|вывест|подел|ответ").containsMatchIn(label)) {
                             host.onIrreversible()
                         }
                     }

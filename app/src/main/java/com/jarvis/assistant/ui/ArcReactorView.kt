@@ -27,9 +27,15 @@ class ArcReactorView @JvmOverloads constructor(
     /** Disable for screenshots/tests so a single static frame is drawn. */
     var animate = true
 
+    /** Draw a small animated face while the spoken voice is active. */
+    @Volatile var speaking = false
+        set(value) { field = value; invalidate() }
+
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val arc = RectF()
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(10, 13, 18); style = Paint.Style.FILL }
+    private val mouth = RectF()
     private val startTime = System.currentTimeMillis()
 
     override fun onDraw(canvas: Canvas) {
@@ -71,6 +77,22 @@ class ArcReactorView @JvmOverloads constructor(
         val breathe = if (mode == Mode.IDLE) 1f + 0.03f * sin(t * 1.6f) else 1f
         fill.color = color
         canvas.drawCircle(cx, cy, core * breathe, fill)
+
+        // The reactor becomes a tiny animated face while speaking, with a mouth that opens
+        // and closes in time with the voice. It stays hidden while listening/working silently.
+        if (speaking) {
+            // Make the expression readable even in the compact island, not just on the
+            // large home-screen reactor. All dimensions scale with the orb.
+            val eyeY = cy - core * 0.18f
+            val eyeR = (core * 0.12f).coerceAtLeast(1.8f)
+            canvas.drawCircle(cx - core * 0.34f, eyeY, eyeR, face)
+            canvas.drawCircle(cx + core * 0.34f, eyeY, eyeR, face)
+            val open = 0.18f + 0.34f * (0.5f + 0.5f * sin(t * 11f))
+            val mw = core * 0.62f
+            val mh = (core * open).coerceAtLeast(2.2f)
+            mouth.set(cx - mw / 2f, cy + core * 0.24f - mh / 2f, cx + mw / 2f, cy + core * 0.24f + mh / 2f)
+            canvas.drawRoundRect(mouth, mh / 2f, mh / 2f, face)
+        }
 
         if (animate && mode != Mode.OFF && isAttachedToWindow) postInvalidateOnAnimation()
     }
