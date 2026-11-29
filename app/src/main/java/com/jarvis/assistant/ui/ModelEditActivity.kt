@@ -19,7 +19,7 @@ class ModelEditActivity : AppCompatActivity() {
     private lateinit var ui: ActivityModelEditBinding
     private lateinit var settings: Settings
     private var existing: ModelProfile? = null
-    private var preset: ProviderPreset = PROVIDERS.first()
+    private var preset: ProviderPreset = PROVIDERS.firstOrNull { it.id == "openrouter-free" } ?: PROVIDERS.first()
     private val efforts = listOf("low", "medium", "high", "xhigh", "max")
 
     override fun onCreate(savedInstanceState: Bundle?) {
