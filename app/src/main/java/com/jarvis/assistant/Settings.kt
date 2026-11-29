@@ -3,6 +3,7 @@ package com.jarvis.assistant
 import android.content.Context
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.core.content.edit
 import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
 import org.json.JSONObject
@@ -86,67 +87,67 @@ class Settings(context: Context) {
         if (prefs.contains("runtime_key")) readSecret("runtime_key_secure", "runtime_key")
         // The bundled Kokoro model is English-only. Jarvis is Russian-first, so migrate old defaults to system TTS.
         if (prefs.getString("voice_engine", "system") == "kokoro") {
-            prefs.edit().putString("voice_engine", "system").apply()
+            prefs.edit { putString("voice_engine", "system") }
         }
         if (!prefs.getBoolean("speech_lang_ru_default_migrated", false)) {
-            prefs.edit().putString("speech_lang", "ru").putBoolean("speech_lang_ru_default_migrated", true).apply()
+            prefs.edit { putString("speech_lang", "ru").putBoolean("speech_lang_ru_default_migrated", true) }
         }
     }
 
     var maxSteps: Int
         get() = prefs.getInt("max_steps", 40)
-        set(v) = prefs.edit().putInt("max_steps", v).apply()
+        set(v) = prefs.edit { putInt("max_steps", v) }
 
     /** Whether the model may request screenshots (needs a vision-capable model and Android 11+). */
     var allowScreenshots: Boolean
         get() = prefs.getBoolean("screenshots", true)
-        set(v) = prefs.edit().putBoolean("screenshots", v).apply()
+        set(v) = prefs.edit { putBoolean("screenshots", v) }
 
     var customWakePhrase: String
         get() = prefs.getString("custom_wake_phrase", "").orEmpty()
             .let { if (it.equals("Hey Jarvis", ignoreCase = true)) "" else it }
-        set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
+        set(v) = prefs.edit { putString("custom_wake_phrase", v) }
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
 
     var wakeWordEnabled: Boolean
         get() = prefs.getBoolean("wake_enabled", true)
-        set(v) = prefs.edit().putBoolean("wake_enabled", v).apply()
+        set(v) = prefs.edit { putBoolean("wake_enabled", v) }
 
     /** Whether the user has Jarvis switched on. Only the user changes this, so "Turn off" sticks. */
     var switchedOn: Boolean
         get() = prefs.getBoolean("switched_on", false)
-        set(v) = prefs.edit().putBoolean("switched_on", v).apply()
+        set(v) = prefs.edit { putBoolean("switched_on", v) }
 
     var startOnBoot: Boolean
         get() = prefs.getBoolean("boot", false)
-        set(v) = prefs.edit().putBoolean("boot", v).apply()
+        set(v) = prefs.edit { putBoolean("boot", v) }
 
     /** Free-form facts the agent should know, e.g. "My wife is saved as 'Amaka' in WhatsApp". */
     var personalNotes: String
         get() = prefs.getString("notes", "")!!
-        set(v) = prefs.edit().putString("notes", v).apply()
+        set(v) = prefs.edit { putString("notes", v) }
 
     /** The user's own app tips, one per line as "App name: tip". See [com.jarvis.assistant.agent.AppTips]. */
     var appTips: String
         get() = prefs.getString("app_tips", "")!!
-        set(v) = prefs.edit().putString("app_tips", v).apply()
+        set(v) = prefs.edit { putString("app_tips", v) }
 
     /** Show the task island at the top of the screen while Jarvis works. */
     var showIsland: Boolean
         get() = prefs.getBoolean("island", true)
-        set(v) = prefs.edit().putBoolean("island", v).apply()
+        set(v) = prefs.edit { putBoolean("island", v) }
 
     var onboarded: Boolean
         get() = prefs.getBoolean("onboarded", false)
-        set(v) = prefs.edit().putBoolean("onboarded", v).apply()
+        set(v) = prefs.edit { putBoolean("onboarded", v) }
 
     // ---- Models ----
 
     /** Try the next saved model if the primary one fails mid-task. */
     var fallbackEnabled: Boolean
         get() = prefs.getBoolean("fallback", true)
-        set(v) = prefs.edit().putBoolean("fallback", v).apply()
+        set(v) = prefs.edit { putBoolean("fallback", v) }
 
     fun profiles(): List<ModelProfile> {
         migrateLegacyProvider()
@@ -156,7 +157,7 @@ class Settings(context: Context) {
 
     var primaryId: String?
         get() = prefs.getString("primary", null)?.takeIf { id -> profiles().any { it.id == id } } ?: profiles().firstOrNull()?.id
-        set(v) = prefs.edit().putString("primary", v).apply()
+        set(v) = prefs.edit { putString("primary", v) }
 
     fun primary(): ModelProfile? = profiles().let { all -> all.firstOrNull { it.id == primaryId } ?: all.firstOrNull() }
 
@@ -316,15 +317,15 @@ class Settings(context: Context) {
      */
     var voiceEngine: String
         get() = prefs.getString("voice_engine", "system")!!
-        set(v) = prefs.edit().putString("voice_engine", v).apply()
+        set(v) = prefs.edit { putString("voice_engine", v) }
 
     var kokoroSpeaker: Int
         get() = prefs.getInt("kokoro_sid", KOKORO_VOICES.first().sid)
-        set(v) = prefs.edit().putInt("kokoro_sid", v).apply()
+        set(v) = prefs.edit { putInt("kokoro_sid", v) }
 
     var voiceSpeed: Float
         get() = prefs.getFloat("voice_speed", 1.0f)
-        set(v) = prefs.edit().putFloat("voice_speed", v).apply()
+        set(v) = prefs.edit { putFloat("voice_speed", v) }
 
     // ---- Cloud voices ----
 
@@ -357,68 +358,68 @@ class Settings(context: Context) {
     /** Let the user talk over Jarvis to interrupt it (the microphone stays on while it speaks). */
     var interruptByTalking: Boolean
         get() = prefs.getBoolean("barge_in", true)
-        set(v) = prefs.edit().putBoolean("barge_in", v).apply()
+        set(v) = prefs.edit { putBoolean("barge_in", v) }
 
     /** After answering, keep listening for a few seconds so a follow-up needs no wake word. */
     var followUp: Boolean
         get() = prefs.getBoolean("follow_up", true)
-        set(v) = prefs.edit().putBoolean("follow_up", v).apply()
+        set(v) = prefs.edit { putBoolean("follow_up", v) }
 
     // ---- Assistant behaviour ----
 
     /** AUTO, ONLINE or OFFLINE. Controls which model answers; simple phone actions never use a model. */
     var aiMode: AiMode
         get() = AiMode.parse(prefs.getString("ai_mode", null))
-        set(v) = prefs.edit().putString("ai_mode", v.name).apply()
+        set(v) = prefs.edit { putString("ai_mode", v.name) }
 
     /** Russian is selected by default; legacy language values are reset to Russian when Jarvis starts. */
     var speechLanguage: String
         get() = prefs.getString("speech_lang", "ru") ?: "ru"
-        set(v) = prefs.edit().putString("speech_lang", v.takeIf { it in setOf("ru", "hi") } ?: "en").apply()
+        set(v) = prefs.edit { putString("speech_lang", v.takeIf { it in setOf("ru", "hi") } ?: "en") }
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean
         get() = prefs.getBoolean("confirm_sensitive", true)
-        set(v) = prefs.edit().putBoolean("confirm_sensitive", v).apply()
+        set(v) = prefs.edit { putBoolean("confirm_sensitive", v) }
 
     /** Let cloud models see memories you asked Jarvis to keep. Off by default: memories stay on the phone. */
     var shareMemoryWithCloud: Boolean
         get() = prefs.getBoolean("share_memory_cloud", false)
-        set(v) = prefs.edit().putBoolean("share_memory_cloud", v).apply()
+        set(v) = prefs.edit { putBoolean("share_memory_cloud", v) }
 
     // ---- Local model server (llama-server in Termux) ----
 
     /** Start the local server through Termux when it is needed and not running. */
     var localServerAutoStart: Boolean
         get() = prefs.getBoolean("local_autostart", true)
-        set(v) = prefs.edit().putBoolean("local_autostart", v).apply()
+        set(v) = prefs.edit { putBoolean("local_autostart", v) }
 
     /** Script installed by termux/install-termux.sh. Must be an absolute path inside Termux. */
     var termuxScriptPath: String
         get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT) ?: DEFAULT_TERMUX_SCRIPT
-        set(v) = prefs.edit().putString("termux_script", v.ifBlank { DEFAULT_TERMUX_SCRIPT }).apply()
+        set(v) = prefs.edit { putString("termux_script", v.ifBlank { DEFAULT_TERMUX_SCRIPT }) }
 
     /** Local date (yyyy-MM-dd) of the last daily greeting. Kept across restarts so Jarvis greets once per day. */
     var lastGreetingDate: String?
         get() = prefs.getString("last_greeting_date", null)
-        set(v) = prefs.edit().putString("last_greeting_date", v).apply()
+        set(v) = prefs.edit { putString("last_greeting_date", v) }
 
     /** Speak a chat answer sentence by sentence as it is written, instead of waiting for the whole answer. */
     var streamReplies: Boolean
         get() = prefs.getBoolean("stream_replies", true)
-        set(v) = prefs.edit().putBoolean("stream_replies", v).apply()
+        set(v) = prefs.edit { putBoolean("stream_replies", v) }
 
     /** Save the latest 100 eligible tasks and their replay steps on this device. */
     var rememberTasks: Boolean
         get() = prefs.getBoolean("remember_tasks", true)
-        set(v) = prefs.edit().putBoolean("remember_tasks", v).apply()
+        set(v) = prefs.edit { putBoolean("remember_tasks", v) }
 
     // ---- On-device model runtime (llama-server shipped inside the app) ----
 
     /** Use the model server that ships inside the app. Turn off to rely on Termux or cloud models only. */
     var embeddedRuntimeEnabled: Boolean
         get() = prefs.getBoolean("embedded_runtime", true)
-        set(v) = prefs.edit().putBoolean("embedded_runtime", v).apply()
+        set(v) = prefs.edit { putBoolean("embedded_runtime", v) }
 
     /** Random key the app uses to talk to its own model server; no other app knows it. */
     var runtimeApiKey: String
@@ -433,12 +434,12 @@ class Settings(context: Context) {
     /** Minutes without a request before the model is unloaded to free about 1 GB of memory. 0 = keep it loaded. */
     var runtimeKeepWarmMinutes: Int
         get() = prefs.getInt("runtime_keep_warm_min", 20)
-        set(v) = prefs.edit().putInt("runtime_keep_warm_min", v.coerceAtLeast(0)).apply()
+        set(v) = prefs.edit { putInt("runtime_keep_warm_min", v.coerceAtLeast(0)) }
 
     /** Allow the 1 GB model download on mobile data. Off by default: it waits for Wi-Fi. */
     var downloadModelOnMobile: Boolean
         get() = prefs.getBoolean("model_download_mobile", false)
-        set(v) = prefs.edit().putBoolean("model_download_mobile", v).apply()
+        set(v) = prefs.edit { putBoolean("model_download_mobile", v) }
 
     companion object {
         // This fixed Termux-owned sandbox path is required by Termux RUN_COMMAND on Android.
