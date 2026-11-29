@@ -37,7 +37,7 @@ object FastCommandRouter {
     private val NEXT_WORDS = setOf("next", "skip", "agla", "agle", "aage")
     private val PREV_WORDS = setOf("previous", "prev", "pichla", "pichle", "pichhla", "last")
 
-    private val TIME = Regex("""^(?:what(?: s|s| is)? the time(?: now| right now)?|what time is it(?: now| right now)?|tell me the time|current time|time kya hai|time kya hua hai|time kitna hua hai|kitne baje hain?|time batao|time bata do|который час|сколько времени|скажи время|текущее время|который hour|сколько time|скажи time|текущее time|time)$""")
+    private val TIME = Regex("""^(?:what(?: s|s| is)? the time(?: now| right now)?|what time is it(?: now| right now)?|tell me the time|current time|time kya hai|time kya hua hai|time kitna hua hai|kitne baje hain?|time batao|time bata do|what hour|tell time|который час|сколько времени|скажи время|текущее время|который hour|сколько time|скажи time|текущее time|time)$""")
     private val DATE = Regex("""^(?:what(?: s|s| is)? (?:the )?(?:date|day)(?: today| is it)?|what day is it(?: today)?|today s date|todays date|aaj (?:ki )?date(?: kya hai)?|aaj kya date hai|aaj kaun sa din hai|aaj konsa din hai|date kya hai|which day is it|какая дата|какое сегодня число|какой сегодня день|сегодняшняя дата)$""")
     private val BATTERY = Regex("""^(?:what(?: s|s| is)? (?:the )?battery(?: level| percentage| percent)?|how much battery(?: is left| do i have| left)?|battery (?:level|percentage|percent|status)|battery kitni (?:hai|hain|bachi hai)|battery kitna hai|battery kitne percent hai|сколько заряда|уровень батареи|сколько процентов батареи|заряд батареи|сколько battery|уровень battery|сколько percent battery|battery battery|battery)$""")
 
