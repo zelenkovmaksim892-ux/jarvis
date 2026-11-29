@@ -9,6 +9,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
@@ -115,7 +116,7 @@ class FastActionExecutor(
         is FastCommand.SetAlarm -> setAlarm(cmd)
         is FastCommand.SetTimer -> setTimer(cmd)
         is FastCommand.Dial -> {
-            val ok = startIntent(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(cmd.number))))
+            val ok = startIntent(Intent(Intent.ACTION_DIAL, ("tel:" + Uri.encode(cmd.number)).toUri()))
             Result(true, ok, if (ok) "Номер открыт в приложении телефона. Нажмите кнопку вызова." else "Не удалось открыть приложение телефона.")
         }
         is FastCommand.CallContact -> callContact(cmd.name, asker)
@@ -292,7 +293,7 @@ class FastActionExecutor(
         val q = URLEncoder.encode(cmd.query, "UTF-8")
         val youtube = cmd.site == "youtube"
         val url = if (youtube) "https://www.youtube.com/results?search_query=$q" else "https://www.google.com/search?q=$q"
-        val ok = startIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        val ok = startIntent(Intent(Intent.ACTION_VIEW, url.toUri()))
         val where = if (youtube) "YouTube" else "Google"
         return Result(true, ok, if (ok) "Ищу ${cmd.query}: $where." else "Не удалось начать поиск.")
     }
@@ -439,7 +440,7 @@ class FastActionExecutor(
         return placeCall(contact, number)
     }
 
-    private fun uriFor(n: PhoneNumber) = Uri.parse("tel:" + Uri.encode(n.number.filter { it.isDigit() || it == '+' }))
+    private fun uriFor(n: PhoneNumber) = ("tel:" + Uri.encode(n.number.filter { it.isDigit() || it == '+' })).toUri()
 
     private fun dialInstead(contact: ContactEntry, number: PhoneNumber): Result {
         val ok = startIntent(Intent(Intent.ACTION_DIAL, uriFor(number)))
