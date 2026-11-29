@@ -64,7 +64,7 @@ class SettingsFragment : Fragment() {
 
         // Wake word
         refreshers += Setup.bindRows(activity, ui.wakeRow, listOf(Setup.Item.WAKE_WORD, Setup.Item.SPEECH))
-        ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptPhrase)
+        ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptDisplay)
         ui.customWake.setOnClickListener { editWakePhrase() }
         ui.wakeSwitch.isChecked = settings.wakeWordEnabled
         ui.bootSwitch.isChecked = settings.startOnBoot
