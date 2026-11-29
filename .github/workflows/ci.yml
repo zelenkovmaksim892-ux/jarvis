@@ -40,7 +40,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android platform and build-tools for checks
-        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
 
       - name: Cache sherpa-onnx
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
