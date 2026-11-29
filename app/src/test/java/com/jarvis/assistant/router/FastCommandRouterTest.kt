@@ -185,11 +185,13 @@ class FastCommandRouterTest {
 
     @Test fun russianCommands() {
         assertEquals(FastCommand.OpenApp("youtube"), p("открой youtube"))
+        assertEquals(FastCommand.OpenApp("youtube"), p("пожалуйста открой youtube"))
         assertEquals(FastCommand.Press("back"), p("назад"))
         assertEquals(FastCommand.Press("home"), p("домой"))
         assertEquals(FastCommand.Press("notifications"), p("открой уведомления"))
         assertEquals(FastCommand.Press("quick_settings"), p("быстрые настройки"))
         assertEquals(FastCommand.Scroll("down"), p("прокрути вниз"))
+        assertEquals(FastCommand.Scroll("down"), p("прокрути экран вниз"))
         assertEquals(FastCommand.Volume(VolumeChange.UP), p("громкость громче"))
         assertEquals(FastCommand.Flashlight(true), p("включи фонарик"))
         assertEquals(FastCommand.Media(MediaAction.PLAY), p("включи музыку"))
