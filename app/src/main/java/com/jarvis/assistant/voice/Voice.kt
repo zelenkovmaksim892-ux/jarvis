@@ -24,7 +24,7 @@ class Speaker(context: Context) {
     private var usedCloud = false
     @Volatile private var measurable = false
 
-    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady
+    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady && settings.speechLanguage != "ru"
     private val kokoroReady get() = Kokoro.isInstalled(app) && !Kokoro.failed
 
     private fun isRussianText(text: String): Boolean = text.any { it in '\u0400'..'\u04FF' }
