@@ -175,15 +175,42 @@ class GgufDownloader(
     }
 
     internal fun isSafeResolvedDestination(host: String, localHttp: Boolean): Boolean {
-        val loopback = host == "localhost" || host == "127.0.0.1" || host == "::1"
+        val normalized = host.lowercase().trim('[', ']').trimEnd('.')
+        val loopback = normalized == "localhost" || normalized == "127.0.0.1" || normalized == "::1"
         if (localHttp) return loopback
         if (loopback) return false
-        val addresses = runCatching { InetAddress.getAllByName(host) }
+        val addresses = runCatching { InetAddress.getAllByName(normalized) }
             .getOrElse { throw IOException("Download host could not be resolved") }
-        return addresses.isNotEmpty() && addresses.all { address ->
-            !address.isAnyLocalAddress && !address.isLoopbackAddress && !address.isLinkLocalAddress &&
-                !address.isSiteLocalAddress && !address.isMulticastAddress &&
-                !(address is java.net.Inet6Address && ((address.address[0].toInt() and 0xfe) == 0xfc))
+        return addresses.isNotEmpty() && addresses.all { isPublicInternetAddress(it) }
+    }
+
+    private fun isPublicInternetAddress(address: InetAddress): Boolean {
+        if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress ||
+            address.isSiteLocalAddress || address.isMulticastAddress) return false
+        val bytes = address.address.map { it.toInt() and 0xff }
+        if (address is java.net.Inet6Address) {
+            if (bytes.take(10).all { it == 0 } && bytes[10] == 0xff && bytes[11] == 0xff) {
+                return isPublicInternetAddress(InetAddress.getByAddress(bytes.drop(12).map { it.toByte() }.toByteArray()))
+            }
+            if ((bytes[0] and 0xe0) != 0x20) return false
+            if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x0d && bytes[3] == 0xb8) return false
+            if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x00) return false
+            return true
+        }
+        if (bytes.size != 4) return false
+        val x = bytes[0]; val y = bytes[1]; val z = bytes[2]
+        return when {
+            x == 0 || x == 10 || x == 127 || x >= 224 -> false
+            x == 100 && y in 64..127 -> false
+            x == 169 && y == 254 -> false
+            x == 172 && y in 16..31 -> false
+            x == 192 && y == 168 -> false
+            x == 192 && y == 0 && z in setOf(0, 2) -> false
+            x == 192 && y == 88 && z == 99 -> false
+            x == 198 && y in 18..19 -> false
+            x == 198 && y == 51 && z == 100 -> false
+            x == 203 && y == 0 && z == 113 -> false
+            else -> true
         }
     }
 
