@@ -196,7 +196,6 @@ class SettingsFragment : Fragment() {
         if (settings.voiceEngine == "kokoro" && !Kokoro.isInstalled(requireContext())) {
             Toast.makeText(requireContext(), getString(R.string.kokoro_not_downloaded), Toast.LENGTH_SHORT).show()
         }
-        val voice = cloud?.name ?: getString(R.string.engine_system)
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)
         val speaker = preview ?: Speaker(requireContext()).also { preview = it }
