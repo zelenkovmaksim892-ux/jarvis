@@ -49,15 +49,12 @@ class ModelDownloaderTest {
 
 
     @Test
-    fun rejectsAbsoluteAndWindowsStylePaths() {
-        val absolute = tarBz2("/top/escape.txt" to "x")
-        val target = File(tmp.root, "models").apply { mkdirs(); resolve("keep.txt").writeText("keep") }
-        assertTrue(runCatching { ModelDownloader.unpack(absolute, target, ModelDownloader::openTarBz2) }.isFailure)
-        assertEquals("keep", target.resolve("keep.txt").readText())
-
-        val windows = tarBz2("top\\\\..\\\\escape.txt" to "x")
-        assertTrue(runCatching { ModelDownloader.unpack(windows, target, ModelDownloader::openTarBz2) }.isFailure)
-        assertEquals("keep", target.resolve("keep.txt").readText())
+    fun rejectsAbsoluteWindowsAndTraversalPathsBeforeExtraction() {
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("/top/escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("C:/top/escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top\\..\\escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top/../../escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top/./escape.txt") }.isFailure)
     }
 
 
