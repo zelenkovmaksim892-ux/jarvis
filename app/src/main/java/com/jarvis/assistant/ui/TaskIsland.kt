@@ -96,6 +96,7 @@ class TaskIsland(private val service: AccessibilityService) {
         micLevel = level
         if (task == null) status = "" // during a task, keep showing the question being answered
         render()
+        expand()
     }
 
     /** Jarvis is working on [task] (null keeps the current task, e.g. after asking a question). */

@@ -53,20 +53,18 @@ object ModelDownloader {
 
     /** Offline Russian speech recognition model (about 24 MB). */
     fun downloadRussianSpeech(context: Context, progress: (Int) -> Unit) {
-        download(
-            context, RussianSpeechModel.URL, RussianSpeechModel.dir(context), progress, ::openTarBz2,
-            expectedSize = RussianSpeechModel.ARCHIVE_SIZE,
-            expectedSha256 = RussianSpeechModel.ARCHIVE_SHA256,
+        installBundledOrDownload(
+            context, "models/ru-asr.tar.bz2", RussianSpeechModel.URL, RussianSpeechModel.dir(context),
+            progress, RussianSpeechModel.ARCHIVE_SIZE, RussianSpeechModel.ARCHIVE_SHA256,
         )
         prune(RussianSpeechModel.dir(context), RussianSpeechModel.KEEP_FILES)
     }
 
     /** Offline Russian Piper voice (about 67 MB). */
     fun downloadRussianVoice(context: Context, progress: (Int) -> Unit) =
-        download(
-            context, RussianVoice.MODEL_URL, RussianVoice.modelDir(context), progress, ::openTarBz2,
-            expectedSize = RussianVoice.ARCHIVE_SIZE,
-            expectedSha256 = RussianVoice.ARCHIVE_SHA256,
+        installBundledOrDownload(
+            context, "models/ru-tts.tar.bz2", RussianVoice.MODEL_URL, RussianVoice.modelDir(context),
+            progress, RussianVoice.ARCHIVE_SIZE, RussianVoice.ARCHIVE_SHA256,
         )
 
     /** The ~100 MB Kokoro voice. */
@@ -77,6 +75,46 @@ object ModelDownloader {
             expectedSha256 = Kokoro.ARCHIVE_SHA256,
         )
 
+    /**
+     * Prefer the checksum-pinned archive embedded in this APK. Older APKs without bundled assets
+     * retain the verified HTTPS download path.
+     */
+    private fun installBundledOrDownload(
+        context: Context,
+        assetPath: String,
+        url: String,
+        target: File,
+        progress: (Int) -> Unit,
+        expectedSize: Long,
+        expectedSha256: String,
+    ) {
+        val asset = runCatching { context.assets.open(assetPath) }.getOrNull()
+        if (asset == null) {
+            download(context, url, target, progress, ::openTarBz2, expectedSize, expectedSha256)
+            return
+        }
+        val tmp = File(context.cacheDir, target.name + ".bundled")
+        try {
+            asset.use { input ->
+                tmp.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var copied = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        copied += count
+                        if (copied > expectedSize) throw IOException("Bundled model archive exceeds its pinned size")
+                        output.write(buffer, 0, count)
+                    }
+                }
+            }
+            verifyArchive(tmp, expectedSize, expectedSha256)
+            unpack(tmp, target, ::openTarBz2)
+            progress(100)
+        } finally {
+            tmp.delete()
+        }
+    }
     private fun download(
         context: Context,
         url: String,

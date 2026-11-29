@@ -327,15 +327,27 @@ class JarvisService : Service() {
         when (state) {
             State.LISTENING_COMMAND -> return
             State.WORKING -> {
-                // "Hey Jarvis" during a task: listen for the next command, but let the task go on. It is replaced only
-                // when a new command is actually heard, so a stray detection no longer kills a slow request.
+                // A wake during work opens the face, reports the current task, then listens.
+                // The task continues unless the user gives a new command or explicitly cancels it.
                 interruptedWork = board.foreground() != null
                 interruptSpeech()
-                listen(promptIfQuiet = true)
+                if (board.running().isNotEmpty()) {
+                    say(board.describeRunning(settings.speechLanguage), interruptible = true) {
+                        listen(promptIfQuiet = true)
+                    }
+                } else {
+                    listen(promptIfQuiet = true)
+                }
             }
             State.IDLE -> {
                 interruptSpeech()
-                listen(promptIfQuiet = true)
+                if (board.running().isNotEmpty()) {
+                    say(board.describeRunning(settings.speechLanguage), interruptible = true) {
+                        listen(promptIfQuiet = true)
+                    }
+                } else {
+                    listen(promptIfQuiet = true)
+                }
             }
         }
     }
@@ -706,7 +718,7 @@ class JarvisService : Service() {
                 val running = board.foreground() != null
                 state = if (running) State.WORKING else State.IDLE
                 interruptedWork = false
-                say(board.describeRunning(), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
+                say(board.describeRunning(settings.speechLanguage), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
                 return
             }
             null -> Unit
@@ -869,7 +881,7 @@ class JarvisService : Service() {
         cancelAck()
         val r = Runnable {
             pendingAck = null
-            if (!destroyed && !isStale(id) && state == State.WORKING) say(acks.next(settings.speechLanguage))
+            if (!destroyed && !isStale(id) && state == State.WORKING) say(acks.next(settings.speechLanguage)) { island { it.collapse() } }
         }
         pendingAck = r
         main.postDelayed(r, ACK_DELAY_MS)
