@@ -84,6 +84,10 @@ class Settings(context: Context) {
             if (prefs.contains(legacyKey)) readSecret("tts_${voice.id}_key_secure", legacyKey)
         }
         if (prefs.contains("runtime_key")) readSecret("runtime_key_secure", "runtime_key")
+        // The bundled Kokoro model is English-only. Russian speech must use Android's Russian TTS or a configured cloud voice.
+        if (speechLanguage == "ru" && prefs.getString("voice_engine", "system") == "kokoro") {
+            prefs.edit().putString("voice_engine", "system").apply()
+        }
     }
 
     var maxSteps: Int
@@ -308,7 +312,7 @@ class Settings(context: Context) {
      * cloud voice in [CLOUD_VOICES] ("openai", "elevenlabs", "fish", "custom").
      */
     var voiceEngine: String
-        get() = prefs.getString("voice_engine", "kokoro")!!
+        get() = prefs.getString("voice_engine", "system")!!
         set(v) = prefs.edit().putString("voice_engine", v).apply()
 
     var kokoroSpeaker: Int
