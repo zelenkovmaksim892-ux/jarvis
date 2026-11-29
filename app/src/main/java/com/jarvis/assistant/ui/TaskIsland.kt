@@ -132,6 +132,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis is saying [text]: the border moves with its voice. */
     fun speaking(text: String, level: () -> Float?) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         speaking = true
         if (mode != Mode.LISTENING) status = text
         render()
