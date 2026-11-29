@@ -41,7 +41,7 @@ class SettingsFragment : Fragment() {
         ui.engineChips.select(settings.voiceEngine)
         ui.engineChips.setOnCheckedStateChangeListener { _, _ ->
             saveCloudFields()
-            settings.voiceEngine = ui.engineChips.selectedTag ?: "kokoro"
+            settings.voiceEngine = ui.engineChips.selectedTag ?: "system"
             showVoiceSection()
         }
         refreshers += Setup.bindRows(activity, ui.kokoroRow, listOf(Setup.Item.VOICE))
