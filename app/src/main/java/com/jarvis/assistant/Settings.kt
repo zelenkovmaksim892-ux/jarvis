@@ -84,8 +84,8 @@ class Settings(context: Context) {
             if (prefs.contains(legacyKey)) readSecret("tts_${voice.id}_key_secure", legacyKey)
         }
         if (prefs.contains("runtime_key")) readSecret("runtime_key_secure", "runtime_key")
-        // The bundled Kokoro model is English-only. Russian speech must use Android's Russian TTS or a configured cloud voice.
-        if (speechLanguage == "ru" && prefs.getString("voice_engine", "system") == "kokoro") {
+        // The bundled Kokoro model is English-only. Jarvis is Russian-first, so migrate old defaults to system TTS.
+        if (prefs.getString("voice_engine", "system") == "kokoro") {
             prefs.edit().putString("voice_engine", "system").apply()
         }
     }
