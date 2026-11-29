@@ -3,6 +3,7 @@ package com.jarvis.assistant.ui
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.jarvis.assistant.AppLanguage
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.jarvis.assistant.R
@@ -15,6 +16,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ui: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLanguage.ensureDefaultRussian()
         super.onCreate(savedInstanceState)
         val settings = Settings(this)
         if (!settings.onboarded) {
@@ -31,6 +33,7 @@ class MainActivity : AppCompatActivity() {
             show(
                 when (item.itemId) {
                     R.id.nav_models -> ModelsFragment()
+                    R.id.nav_agents -> AgentsFragment()
                     R.id.nav_settings -> SettingsFragment()
                     else -> HomeFragment()
                 }

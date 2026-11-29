@@ -75,7 +75,7 @@ object Llm {
         require(Endpoints.isTransportSafe(config.baseUrl)) {
             "Remote AI endpoints must use HTTPS. Plain HTTP is permitted only for a server on this device."
         }
-        val effectiveSystem = if (applyIntegrityPolicy) AnswerIntegrityPolicy.apply(system) else system
+        val effectiveSystem = if (applyIntegrityPolicy) AnswerIntegrityPolicy.apply(ResponseLanguagePolicy.apply(system)) else system
         return when (config.preset.kind) {
             ApiKind.ANTHROPIC -> AnthropicSession(config, effectiveSystem, tools)
             ApiKind.OPENAI_COMPATIBLE -> OpenAiCompatibleSession(config, effectiveSystem, tools)

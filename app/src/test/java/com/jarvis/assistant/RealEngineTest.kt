@@ -28,7 +28,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAudioTrack
 import java.io.File
-import java.nio.ByteBuffer
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,7 +48,7 @@ class RealEngineTest {
     fun loadNative() {
         org.robolectric.shadows.ShadowLog.stream = System.out
         val lib = File(native, "sherpa-onnx-v1.13.8-linux-x64-jni/lib")
-        assumeTrue("real engine not set up", File(lib, "libsherpa-onnx-jni.so").exists() && File(models, "kokoro.tar.bz2").exists())
+        assumeTrue("real engine not set up", File(lib, "libsherpa-onnx-jni.so").exists() && File(models, "kokoro.tar.bz2").exists() && File(models, "asr-ru.tar.bz2").exists() && File(models, "ru-test.wav").exists())
         System.load(File(lib, "libonnxruntime.so").absolutePath)
         System.load(File(lib, "libsherpa-onnx-jni.so").absolutePath)
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
@@ -62,7 +61,7 @@ class RealEngineTest {
         val end = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < end) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            if (JarvisService.status == "Listening…") seenListening = true
+            if (JarvisService.status == ctx.getString(R.string.phase_listening)) seenListening = true
             if (cond()) return true
             Thread.sleep(20)
         }
@@ -73,9 +72,54 @@ class RealEngineTest {
         ModelDownloader.unpack(File(models, "kokoro.tar.bz2"), Kokoro.modelDir(ctx), ModelDownloader::openTarBz2)
         ModelDownloader.unpack(File(models, "kws.tar.bz2"), WakeModel.dir(ctx), ModelDownloader::openTarBz2)
         ModelDownloader.prune(WakeModel.dir(ctx), WakeModel.KEEP_FILES)
-        ModelDownloader.unpack(File(models, "asr.tar.bz2"), SpeechModel.dir(ctx), ModelDownloader::openTarBz2)
-        ModelDownloader.prune(SpeechModel.dir(ctx), SpeechModel.KEEP_FILES)
-        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx))
+        ModelDownloader.unpack(File(models, "asr.tar.bz2"), SpeechModel.dir(ctx, "en"), ModelDownloader::openTarBz2)
+        ModelDownloader.prune(SpeechModel.dir(ctx, "en"), SpeechModel.ENGLISH_KEEP_FILES)
+        ModelDownloader.unpack(File(models, "asr-ru.tar.bz2"), SpeechModel.dir(ctx, "ru"), ModelDownloader::openTarBz2)
+        Settings(ctx).speechLanguage = "en"
+        assertTrue(Kokoro.isInstalled(ctx) && WakeModel.isInstalled(ctx) && SpeechModel.isInstalled(ctx, "en") && SpeechModel.isInstalled(ctx, "ru"))
+    }
+
+    private fun readPcm16Wav(file: File): FloatArray {
+        val bytes = file.readBytes()
+        fun u16(p: Int) = (bytes[p].toInt() and 0xff) or ((bytes[p + 1].toInt() and 0xff) shl 8)
+        fun u32(p: Int) = u16(p) or (u16(p + 2) shl 16)
+        var channels = 0
+        var sampleRate = 0
+        var bitsPerSample = 0
+        var dataStart = -1
+        var dataSize = 0
+        var offset = 12
+        while (offset + 8 <= bytes.size) {
+            val chunk = String(bytes, offset, 4, Charsets.US_ASCII)
+            val size = u32(offset + 4)
+            when (chunk) {
+                "fmt " -> {
+                    channels = u16(offset + 10)
+                    sampleRate = u32(offset + 12)
+                    bitsPerSample = u16(offset + 22)
+                }
+                "data" -> { dataStart = offset + 8; dataSize = size }
+            }
+            offset += 8 + size + (size and 1)
+        }
+        require(channels == 1 && bitsPerSample == 16 && dataStart >= 0 && dataStart + dataSize <= bytes.size) {
+            "Expected mono PCM16 WAV: $file"
+        }
+        val count = dataSize / 2
+        val source = FloatArray(count) { i ->
+            val raw = u16(dataStart + i * 2)
+            ((if (raw >= 32768) raw - 65536 else raw) / 32768f)
+        }
+        if (sampleRate == 16000) return source
+        require(sampleRate > 0) { "Invalid WAV sample rate" }
+        val ratio = sampleRate / 16000.0
+        return FloatArray((source.size / ratio).toInt()) { i ->
+            val x = i * ratio
+            val left = x.toInt().coerceIn(0, source.lastIndex)
+            val right = minOf(left + 1, source.lastIndex)
+            val fraction = (x - left).toFloat()
+            source[left] * (1f - fraction) + source[right] * fraction
+        }
     }
 
     /** Kokoro speech resampled to the microphone's 16 kHz, for feeding the simulated mic. */
@@ -153,6 +197,32 @@ class RealEngineTest {
     }
 
     @Test
+    fun russianOfflineRecognizerTranscribesRussianSampleAudio() {
+        installAll()
+        val sample = File(models, "ru-test.wav")
+        assertTrue("Russian sample WAV is available", sample.isFile)
+
+        val voice = VoiceInput(ctx) {}
+        voice.speechLanguage = "ru"
+        var loaded = false
+        var loadError: String? = null
+        voice.load { loadError = it; loaded = true }
+        try {
+            assertTrue("Russian ASR model loads", waitFor(30_000) { loaded })
+            assertEquals(null, loadError)
+            assertTrue("Russian offline recognizer is active", voice.canTranscribe)
+
+            var result: String? = null
+            voice.listenForCommand(10_000) { result = it }
+            playIntoMic(readPcm16Wav(sample), silence(4.0))
+            assertTrue("Russian sample is transcribed", waitFor(20_000) { result != null })
+            assertTrue("transcript contains Cyrillic: $result", result!!.any { it in '\u0400'..'\u04FF' })
+        } finally {
+            voice.release()
+        }
+    }
+
+    @Test
     fun customPhraseStartsACommandWithoutBecomingPartOfIt() {
         installAll()
         Settings(ctx).apply { customWakePhrase = "Hello World"; switchedOn = true }
@@ -186,7 +256,7 @@ class RealEngineTest {
     fun saysSorryWhenNothingFollowsTheWakeWord() {
         installAll()
         playIntoMic(silence(1.0), say("Hey Jarvis."), silence(14.0))
-        assertTrue(runService(40_000) { JarvisService.status == "Didn't catch that" })
+        assertTrue(runService(40_000) { JarvisService.status == ctx.getString(R.string.not_heard) })
         assertTrue("no task started", JarvisService.lastTask == null)
     }
 
@@ -197,8 +267,8 @@ class RealEngineTest {
         installAll()
         playIntoMic(silence(1.0), say("Hey Travis, how are you?"), silence(1.0), say("The harvest is almost ready."),
             silence(1.0), say("Have you seen my car keys?"), silence(2.0))
-        runService(16_000) { JarvisService.status == "Listening…" }
-        assertTrue("never woke: $finalStatus", finalStatus.startsWith("Say") && !seenListening)
+        runService(16_000) { JarvisService.status == ctx.getString(R.string.phase_listening) }
+        assertTrue("never woke: $finalStatus", finalStatus == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) && !seenListening)
     }
 
     @Test
@@ -495,7 +565,7 @@ class RealEngineTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
-            assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
+            assertTrue(waitFor(30_000) { JarvisService.status == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) })
             speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask != null })
             // No phone control in tests, so the task ends straight away with a spoken explanation.
@@ -519,7 +589,7 @@ class RealEngineTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
-            assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
+            assertTrue(waitFor(30_000) { JarvisService.status == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) })
             speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
             // Jarvis is now saying the result; interrupt it straight away.

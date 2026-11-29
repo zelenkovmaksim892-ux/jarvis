@@ -52,12 +52,13 @@
                 android:textColor="@color/text"
                 tools:ignore="HardcodedText" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/speechLangChips"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/speechLangLabel"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true" />
+                android:text="@string/lang_ru"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/speechLangHint"

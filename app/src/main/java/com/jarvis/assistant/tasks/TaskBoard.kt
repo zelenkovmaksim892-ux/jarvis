@@ -25,9 +25,9 @@ class TrackedTask(val id: Int, val text: String, val type: TaskType, val started
 data class CancelOutcome(val task: TrackedTask, val wasRunning: Boolean) {
     /** What can honestly be said about the cancel. Nothing is claimed to be undone. */
     fun message(): String = when {
-        !wasRunning -> "That was already finished."
-        task.irreversibleDone -> "I stopped the rest, but part of it was already done and I can't undo that."
-        else -> "Cancelled."
+        !wasRunning -> "Эта задача уже завершилась."
+        task.irreversibleDone -> "Остановил оставшуюся часть, но часть действия уже выполнена, и отменить её нельзя."
+        else -> "Отменено."
     }
 }
 
@@ -104,10 +104,10 @@ class TaskBoard(private val now: () -> Long, private val keep: Int = 50) {
     @Synchronized
     fun describeRunning(): String {
         val r = tasks.filter { it.running }
-        if (r.isEmpty()) return "Nothing is running right now."
+        if (r.isEmpty()) return "Сейчас ничего не выполняется."
         return r.joinToString(" ") { t ->
-            val where = if (t.background) "in the background" else "now"
-            "I'm working on \"${t.text.take(60)}\" $where."
+            val where = if (t.background) "в фоновом режиме" else "сейчас"
+            "Выполняю «${t.text.take(60)}» $where."
         }
     }
 
@@ -120,7 +120,7 @@ object Interrupt {
 
     fun forNewTask(newType: TaskType, foreground: TrackedTask?): Decision = when {
         newType == TaskType.INSTANT || foreground == null -> Decision(null, null)
-        foreground.irreversibleDone -> Decision(foreground, "Part of the earlier task was already done, and I can't undo that.")
+        foreground.irreversibleDone -> Decision(foreground, "Часть предыдущей задачи уже выполнена, и отменить её нельзя.")
         else -> Decision(foreground, null)
     }
 }
@@ -133,10 +133,11 @@ sealed interface TaskControl {
 
     companion object {
         private val OPT = RegexOption.IGNORE_CASE
-        private val CANCEL = Regex("""^\W*(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)(?:\s+(?:that|it|this))?(?:\s+(?:task|request|command|action))?(?:\s+karo)?\W*$""", OPT)
-        private val CANCEL_THEN = Regex("""^\W*(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)(?:\s+(?:that|it|this))?(?:\s+(?:task|request|command|action))?[\s,.;:-]+(?:and\s+|then\s+|aur\s+)?(.+?)\W*$""", OPT)
-        private val BACKGROUND = Regex("""^\W*(?:please\s+)?(?:(?:put|run|do|keep|move|send|leave)(?:\s+(?:that|it|this))?(?:\s+task)?\s+(?:in|to|into|on)\s+(?:the\s+)?background|background\s+(?:it|that|this)|(?:isko|usko|ise|use)?\s*background\s+(?:me|mein)\s+(?:daal\s+do|chalao|chalne\s+do|rakho))(?:[\s,.;:-]+(?:and\s+|then\s+|aur\s+)?(.+?))?\W*$""", OPT)
-        private val STATUS = Regex("""^\W*(?:what(?:'s| is| are)?\s+(?:you\s+doing|running|happening)|what\s+are\s+you\s+working\s+on|any\s+tasks?\s+running|task\s+status|status\s+of\s+(?:the\s+)?task|kya\s+kar\s+rahe\s+ho)\W*$""", OPT)
+        private val CANCEL_REFERENT = """(?:that(?:\s+(?:task|request|command|action))?|this(?:\s+(?:task|request|command|action))?|it|the\s+(?:task|request|command|action)|task|request|command|action|это|эту\s+задачу|эту\s+команду|задачу|команду|действие)"""
+        private val CANCEL = Regex("""^[\p{P}\s]*(?:(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)|(?:пожалуйста\s+)?(?:отмени|отмена|останови|остановить|прекрати|стоп|отбой|хватит|не\s+надо))(?:\s+$CANCEL_REFERENT)?(?:\s+karo)?[\p{P}\s]*$""", OPT)
+        private val CANCEL_THEN = Regex("""^[\p{P}\s]*(?:(?:please\s+)?(?:cancel|stop|abort|drop|forget|never\s?mind|rehne\s+do|rehne\s+de|chhodo|chodo)|(?:пожалуйста\s+)?(?:отмени|отмена|останови|остановить|прекрати|стоп|отбой|хватит|не\s+надо))(?:\s+$CANCEL_REFERENT)?[\s,.;:-]+(?:(?:and|then|aur|и|затем)\s+)?(.+?)[\p{P}\s]*$""", OPT)
+        private val BACKGROUND = Regex("""^[\p{P}\s]*(?:(?:please\s+)?(?:(?:put|run|do|keep|move|send|leave)(?:\s+(?:that|it|this))?(?:\s+task)?\s+(?:in|to|into|on)\s+(?:the\s+)?background|background\s+(?:it|that|this)|(?:isko|usko|ise|use)?\s*background\s+(?:me|mein)\s+(?:daal\s+do|chalao|chalne\s+do|rakho))|(?:пожалуйста\s+)?(?:(?:перенеси|оставь|запусти|продолжай)\s+(?:(?:это|задачу|эту\s+задачу)\s+)?(?:в\s+фон|в\s+фоне|в\s+фоновый\s+режим|в\s+фоновом\s+режиме)|(?:в\s+фон|в\s+фоне|в\s+фоновый\s+режим|в\s+фоновом\s+режиме)))(?:[\s,.;:-]+(?:(?:and|then|aur|и|затем)\s+)?(.+?))?[\p{P}\s]*$""", OPT)
+        private val STATUS = Regex("""^[\p{P}\s]*(?:what(?:'s| is| are)?\s+(?:you\s+doing|running|happening)|what\s+are\s+you\s+working\s+on|any\s+tasks?\s+running|task\s+status|status\s+of\s+(?:the\s+)?task|kya\s+kar\s+rahe\s+ho|что\s+ты\s+делаешь|что\s+(?:сейчас\s+)?выполняешь|что\s+выполняется|какие\s+задачи\s+выполняются|статус\s+задачи|что\s+у\s+тебя\s+запущено|что\s+происходит)[\p{P}\s]*$""", OPT)
 
         fun parse(raw: String): TaskControl? {
             val text = raw.trim()

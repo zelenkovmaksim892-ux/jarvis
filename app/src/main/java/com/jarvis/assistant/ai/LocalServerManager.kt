@@ -45,7 +45,7 @@ class LocalServerManager(context: Context, private val settings: Settings) {
                     .setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
                     .putExtra("com.termux.RUN_COMMAND_PATH", settings.termuxScriptPath)
                     .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf<String>())
-                    .putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+                    .putExtra("com.termux.RUN_COMMAND_WORKDIR", java.io.File(app.packageManager.getApplicationInfo(TERMUX_PACKAGE, 0).dataDir, "files/home").absolutePath)
                     .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
                 if (app.startService(intent) != null) StartResult.SENT else StartResult.FAILED
             } catch (_: SecurityException) {

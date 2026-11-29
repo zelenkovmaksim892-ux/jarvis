@@ -98,11 +98,13 @@ object LocalServerManager {
 
     private fun triggerTermuxStartup(context: Context): Boolean {
         val pm = context.packageManager
-        val isTermuxInstalled = runCatching {
-            pm.getPackageInfo(TERMUX_PACKAGE, 0) != null
-        }.getOrDefault(false)
+        val termuxDataDir = runCatching { pm.getApplicationInfo(TERMUX_PACKAGE, 0).dataDir }
+            .getOrElse {
+                Log.w(TAG, "Termux is not installed")
+                return false
+            }
 
-        if (!isTermuxInstalled) {
+        if (termuxDataDir.isBlank()) {
             Log.w(TAG, "Termux is not installed")
             return false
         }
@@ -113,9 +115,9 @@ object LocalServerManager {
             val intent = Intent().apply {
                 setClassName(TERMUX_PACKAGE, TERMUX_RUN_COMMAND_SERVICE)
                 action = ACTION_RUN_COMMAND
-                putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
+                putExtra("com.termux.RUN_COMMAND_PATH", java.io.File(termuxDataDir, "files/usr/bin/bash").absolutePath)
                 putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", bashCommand))
-                putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+                putExtra("com.termux.RUN_COMMAND_WORKDIR", java.io.File(termuxDataDir, "files/home").absolutePath)
                 putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
                 putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
             }

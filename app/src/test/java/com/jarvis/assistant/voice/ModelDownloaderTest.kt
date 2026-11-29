@@ -31,6 +31,37 @@ class ModelDownloaderTest {
     }
 
     @Test
+    fun russianOfflineRecognizerIsTheDefaultAndUsesPinnedZipformerFiles() {
+        val model = SpeechModel.spec("ru")!!
+        assertEquals(SpeechModel.URL, model.url)
+        assertEquals(24_110_855L, model.archiveSize)
+        assertEquals(SpeechModel.ARCHIVE_SHA256, model.archiveSha256)
+        assertEquals("encoder.int8.onnx", model.encoder)
+        assertEquals("decoder.onnx", model.decoder)
+        assertEquals("joiner.int8.onnx", model.joiner)
+        assertEquals("zipformer2", model.modelType)
+        assertTrue(model.keepFiles.containsAll(setOf(model.encoder, model.decoder, model.joiner, "tokens.txt")))
+        assertEquals(model, SpeechModel.RUSSIAN)
+    }
+
+    @Test
+    fun englishOfflineRecognizerRemainsAvailableForRealEngineTests() {
+        val model = SpeechModel.spec("en")!!
+        assertEquals(SpeechModel.ENGLISH_URL, model.url)
+        assertEquals("encoder.onnx", model.encoder)
+        assertEquals("decoder.onnx", model.decoder)
+        assertEquals("joiner.onnx", model.joiner)
+        assertEquals("zipformer2", model.modelType)
+        assertEquals(model, SpeechModel.ENGLISH)
+    }
+
+    @Test
+    fun unsupportedLanguageDoesNotSelectTheWrongOfflineModel() {
+        assertEquals(null, SpeechModel.spec("hi"))
+        assertEquals(null, SpeechModel.spec("pl"))
+    }
+
+    @Test
     fun unpacksKokoroLayoutWithoutTopFolder() {
         val archive = tarBz2(
             "kokoro-int8-en-v0_19/" to null,
@@ -49,15 +80,12 @@ class ModelDownloaderTest {
 
 
     @Test
-    fun rejectsAbsoluteAndWindowsStylePaths() {
-        val absolute = tarBz2("/top/escape.txt" to "x")
-        val target = File(tmp.root, "models").apply { mkdirs(); resolve("keep.txt").writeText("keep") }
-        assertTrue(runCatching { ModelDownloader.unpack(absolute, target, ModelDownloader::openTarBz2) }.isFailure)
-        assertEquals("keep", target.resolve("keep.txt").readText())
-
-        val windows = tarBz2("top\\\\..\\\\escape.txt" to "x")
-        assertTrue(runCatching { ModelDownloader.unpack(windows, target, ModelDownloader::openTarBz2) }.isFailure)
-        assertEquals("keep", target.resolve("keep.txt").readText())
+    fun rejectsAbsoluteWindowsAndTraversalPathsBeforeExtraction() {
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("/top/escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("C:/top/escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top\\..\\escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top/../../escape.txt") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateArchivePath("top/./escape.txt") }.isFailure)
     }
 
 
@@ -83,5 +111,14 @@ class ModelDownloaderTest {
         assertTrue(failed)
         assertFalse(File(tmp.root.parentFile, "evil.txt").exists())
         assertTrue("existing install untouched", target.resolve("keep.txt").exists())
+    }
+
+    @Test
+    fun downloadUrlValidationRejectsUntrustedHostsAndNonHttps() {
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://github.com/owner/repo/releases/download/v1/model.tar.bz2") }.isSuccess)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://release-assets.githubusercontent.com/asset") }.isSuccess)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://evil.example/model.tar.bz2") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("http://github.com/model.tar.bz2") }.isFailure)
+        assertTrue(runCatching { ModelDownloader.validateDownloadUrl("https://github.com.evil.example/model.tar.bz2") }.isFailure)
     }
 }

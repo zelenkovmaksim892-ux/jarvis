@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.Application
 import android.app.ApplicationExitInfo
 import android.content.Context
+import androidx.core.content.edit
 import android.os.Build
 import java.io.File
 import java.io.PrintWriter
@@ -28,7 +29,7 @@ object CrashReporter {
         }
     }
 
-    /** The last unreported crash, including native crashes Android recorded (Android 11+), or null. */
+    /** The last unreported crash, including the native tombstone Android recorded (Android 11+), or null. */
     fun pending(context: Context): String? {
         file(context).takeIf { it.exists() }?.readText()?.let { return it }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
@@ -42,15 +43,21 @@ object CrashReporter {
             ApplicationExitInfo.REASON_ANR -> "App not responding"
             else -> "Crash"
         }
-        val trace = if (exit.reason == ApplicationExitInfo.REASON_ANR)
-            runCatching { exit.traceInputStream?.bufferedReader()?.readText()?.take(6000) }.getOrNull().orEmpty() else ""
+        // Android can attach a tombstone for native crashes and an ANR trace for ANRs.
+        // Reading it is essential: a reason/status code alone cannot identify the crashing JNI library.
+        val trace = if (exit.reason == ApplicationExitInfo.REASON_ANR ||
+            exit.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
+        ) runCatching {
+            exit.traceInputStream?.bufferedReader()?.use { it.readText().take(12_000) }
+        }.getOrNull().orEmpty() else ""
         return header(context) + "$kind at ${fmt(exit.timestamp)}\nProcess: ${exit.processName}\n" +
-            "Details: ${exit.description ?: "none"}\nStatus: ${exit.status}\n" + (if (trace.isNotEmpty()) "\n$trace" else "")
+            "Details: ${exit.description ?: "none"}\nStatus: ${exit.status}\n" +
+            (if (trace.isNotEmpty()) "\nNative/exit trace:\n$trace" else "\nNo trace was supplied by Android.")
     }
 
     fun dismiss(context: Context) {
         file(context).delete()
-        prefs(context).edit().putLong("seen", System.currentTimeMillis()).apply()
+        prefs(context).edit { putLong("seen", System.currentTimeMillis()) }
     }
 
     private fun header(context: Context): String {

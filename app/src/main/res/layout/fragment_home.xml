@@ -181,7 +181,7 @@
             android:paddingHorizontal="12dp"
             android:textColor="@color/text_dim"
             android:textSize="15sp"
-            tools:text="Say &quot;Hey Jarvis&quot;" />
+            tools:text="Say &quot;Jarvis&quot;" />
 
         <TextView
             android:id="@+id/lastResult"
@@ -193,6 +193,25 @@
             android:textColor="@color/text_dim"
             android:textSize="13sp"
             android:visibility="gone" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/chatCard"
+            style="@style/Jarvis.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:visibility="gone"
+            app:contentPadding="14dp">
+
+            <TextView
+                android:id="@+id/chatTranscript"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/text"
+                android:textSize="14sp"
+                tools:text="Вы:\nСколько сейчас времени?\n\nДжарвис:\nСейчас 14:30." />
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/powerButton"
@@ -282,7 +301,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            tools:text="Try “Hey Jarvis, text Mum I’m on my way”"
+            tools:text="Try “Jarvis, text Mum I’m on my way”"
             android:textColor="@color/text_dim"
             android:textSize="12sp"
             tools:ignore="HardcodedText" />

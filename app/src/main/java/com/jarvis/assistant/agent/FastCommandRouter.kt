@@ -9,6 +9,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.ContactsContract
@@ -366,7 +367,7 @@ object FastCommandRouter {
         // Check if digits
         val isDigits = target.all { it.isDigit() || it == '+' || it == ' ' || it == '-' }
         return if (isDigits) {
-            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${target.filter { it.isDigit() || it == '+' }}")).apply {
+            val intent = Intent(Intent.ACTION_DIAL, "tel:${target.filter { it.isDigit() || it == '+' }}".toUri()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -375,7 +376,7 @@ object FastCommandRouter {
             // Attempt to look up contact by name
             val number = lookupContactNumber(context, target)
             if (number != null) {
-                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")).apply {
+                val intent = Intent(Intent.ACTION_DIAL, "tel:$number".toUri()).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)

@@ -34,14 +34,14 @@ class SettingsFragment : Fragment() {
         settings = Settings(requireContext())
         val activity = requireActivity()
 
-        // Voice
-        ui.engineChips.addChoice(getString(R.string.engine_kokoro), "kokoro")
+        // Voice: Russian is mandatory; the bundled Kokoro model is English-only.
+        settings.speechLanguage = "ru"
         ui.engineChips.addChoice(getString(R.string.engine_system), "system")
         CLOUD_VOICES.forEach { ui.engineChips.addChoice(it.name, it.id) }
         ui.engineChips.select(settings.voiceEngine)
         ui.engineChips.setOnCheckedStateChangeListener { _, _ ->
             saveCloudFields()
-            settings.voiceEngine = ui.engineChips.selectedTag ?: "kokoro"
+            settings.voiceEngine = ui.engineChips.selectedTag ?: "system"
             showVoiceSection()
         }
         refreshers += Setup.bindRows(activity, ui.kokoroRow, listOf(Setup.Item.VOICE))
@@ -82,7 +82,7 @@ class SettingsFragment : Fragment() {
         // About you
         ui.notes.setText(settings.personalNotes)
         ui.appTips.setText(settings.appTips)
-        ui.maxSteps.setText(settings.maxSteps.toString())
+        ui.maxSteps.setText(java.text.NumberFormat.getIntegerInstance().format(settings.maxSteps))
         ui.islandSwitch.isChecked = settings.showIsland
         ui.islandSwitch.setOnCheckedChangeListener { _, v -> settings.showIsland = v }
         ui.screenshotSwitch.isChecked = settings.allowScreenshots
@@ -101,7 +101,7 @@ class SettingsFragment : Fragment() {
     private fun editWakePhrase() {
         val field = EditText(requireContext()).apply {
             setSingleLine()
-            hint = "Hey Computer"
+            hint = "Jarvis"
             setText(settings.customWakePhrase)
         }
         val dialog = AlertDialog.Builder(requireContext())
@@ -125,7 +125,7 @@ class SettingsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        Kokoro.warmUp(requireContext()) // so Preview responds quickly
+        if (settings.voiceEngine == "kokoro") Kokoro.warmUp(requireContext()) // warm only the selected engine
         Downloads.listen(onDownload)
         refreshers.forEach { it() }
     }
@@ -196,14 +196,10 @@ class SettingsFragment : Fragment() {
         if (settings.voiceEngine == "kokoro" && !Kokoro.isInstalled(requireContext())) {
             Toast.makeText(requireContext(), getString(R.string.kokoro_not_downloaded), Toast.LENGTH_SHORT).show()
         }
-        val voice = when {
-            cloud != null -> "${cloud.name}"
-            else -> KOKORO_VOICES.firstOrNull { it.sid == settings.kokoroSpeaker }?.name ?: "Jarvis"
-        }
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)
         val speaker = preview ?: Speaker(requireContext()).also { preview = it }
-        speaker.speak("Good evening. This is the $voice voice. All systems are online and ready when you are.") {
+        speaker.speak("Добрый вечер. Проверка голоса завершена. Все системы готовы к работе.") {
             _ui?.let {
                 it.previewButton.isEnabled = true
                 it.previewButton.setText(R.string.preview_voice)

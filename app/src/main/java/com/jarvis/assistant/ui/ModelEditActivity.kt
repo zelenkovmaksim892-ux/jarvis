@@ -19,7 +19,7 @@ class ModelEditActivity : AppCompatActivity() {
     private lateinit var ui: ActivityModelEditBinding
     private lateinit var settings: Settings
     private var existing: ModelProfile? = null
-    private var preset: ProviderPreset = PROVIDERS.first()
+    private var preset: ProviderPreset = PROVIDERS.firstOrNull { it.id == "openrouter-free" } ?: PROVIDERS.first()
     private val efforts = listOf("low", "medium", "high", "xhigh", "max")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +82,7 @@ class ModelEditActivity : AppCompatActivity() {
         ui.apiKeyLayout.visibility = if (p.needsKey || p.id == "custom") View.VISIBLE else View.GONE
         ui.apiKeyLayout.hint = getString(if (p.needsKey) R.string.api_key else R.string.api_key_optional)
         ui.effortSection.visibility = if (p.kind == ApiKind.ANTHROPIC) View.VISIBLE else View.GONE
+        ui.model.isEnabled = !p.freeOnly
         ui.providerHint.text = HINTS[p.id]?.let(::getString).orEmpty()
     }
 
@@ -91,14 +92,14 @@ class ModelEditActivity : AppCompatActivity() {
         val key = ui.apiKey.text.toString().trim()
         val model = ui.model.text.toString().trim()
         if (preset.needsKey && key.isBlank()) { ui.apiKeyLayout.error = getString(R.string.paste_api_key); return null }
-        if (model.isBlank()) { ui.model.error = getString(R.string.enter_model_id); return null }
+        if (!preset.freeOnly && model.isBlank()) { ui.model.error = getString(R.string.enter_model_id); return null }
         return ModelProfile(
             id = existing?.id ?: java.util.UUID.randomUUID().toString(),
             name = ui.name.text.toString().trim().ifBlank { preset.label.substringBefore(" (") },
             providerId = preset.id,
             baseUrl = ui.baseUrl.text.toString().trim().ifBlank { preset.defaultBaseUrl },
             apiKey = key,
-            model = model,
+            model = if (preset.freeOnly) preset.defaultModel else model,
             effort = ui.effortChips.selectedTag ?: "medium",
         )
     }
@@ -119,7 +120,7 @@ class ModelEditActivity : AppCompatActivity() {
                     ui.testResult.text = getString(R.string.test_ok, profile.name, it.take(60))
                 }.onFailure {
                     ui.testResult.setTextColor(color(R.color.danger))
-                    ui.testResult.text = "✗ ${it.message?.take(300) ?: it.javaClass.simpleName}"
+                    ui.testResult.text = getString(R.string.test_failed, it.message?.take(300) ?: it.javaClass.simpleName)
                 }
             }
         }.start()
@@ -157,7 +158,9 @@ class ModelEditActivity : AppCompatActivity() {
             "lmstudio" to R.string.help_lmstudio,
             "ollama" to R.string.help_ollama,
             "openrouter" to R.string.help_openrouter,
+            "openrouter-free" to R.string.help_openrouter_free,
             "gemini" to R.string.help_gemini,
+            "gemini-free" to R.string.help_gemini_free,
             "groq" to R.string.help_groq,
             "custom" to R.string.help_custom,
         )
