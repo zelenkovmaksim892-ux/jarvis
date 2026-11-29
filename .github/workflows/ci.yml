@@ -38,10 +38,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install pinned Android NDK, CMake and build-tools
-        run: |
-          sdkmanager --install "platforms;android-36" "ndk;27.2.12479018" "cmake;3.22.1" "build-tools;36.0.0"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Install Android platform and build-tools for checks
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Cache sherpa-onnx
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -55,6 +53,32 @@ jobs:
         with:
           path: app/src/main/jniLibs/*/libllama_server.so
           key: llama-server-three-abis-${{ env.LLAMA_CPP_REF }}-${{ hashFiles('scripts/build-llama-android.sh') }}
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python tests
+        run: PYTHONPATH=trading-engine python -m unittest discover -s trading-engine/tests -v
+
+      - name: Scan tracked files for leaked credentials
+        run: python3 scripts/scan_secrets.py
+
+      - name: Test the secret scanner
+        run: python3 -m unittest discover -s scripts/tests -v
+
+      - name: Validate agent catalog safety
+        run: python3 agents/validate_catalog.py
+
+      - name: Unit tests and lint
+        run: ./gradlew testDebugUnitTest lintDebug
+
+      # Build native runtimes and APK only after tests and lint pass.
+      - name: Install pinned Android NDK and CMake
+        run: |
+          sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Build on-device model runtimes
         id: llama-build
@@ -78,25 +102,6 @@ jobs:
           name: jarvis-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: "3.12"
-
-      - name: Run Python tests
-        run: PYTHONPATH=trading-engine python -m unittest discover -s trading-engine/tests -v
-
-      - name: Scan tracked files for leaked credentials
-        run: python3 scripts/scan_secrets.py
-
-      - name: Test the secret scanner
-        run: python3 -m unittest discover -s scripts/tests -v
-
-      - name: Validate agent catalog safety
-        run: python3 agents/validate_catalog.py
-
-      - name: Unit tests and lint
-        run: ./gradlew testDebugUnitTest lintDebug
 
       - name: Upload test and lint reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
