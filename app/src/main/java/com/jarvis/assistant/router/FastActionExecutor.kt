@@ -366,7 +366,7 @@ class FastActionExecutor(
         val installed = installedApps().any { it.packageName == YouTubeAction.packageName }
         if (!installed) {
             val url = "https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8")
-            val ok = startIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            val ok = startIntent(Intent(Intent.ACTION_VIEW, url.toUri()))
             return Result(true, ok, if (ok) "YouTube не установлен. Я нашёл «$query» в браузере, но не могу запустить там воспроизведение." else "Не удалось открыть YouTube.")
         }
         val search = Intent(Intent.ACTION_SEARCH).setPackage(YouTubeAction.packageName).putExtra(android.app.SearchManager.QUERY, query)
