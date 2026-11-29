@@ -45,7 +45,7 @@ class TaskIslandTest {
         island.listening({ heard }, { 0.6f })
         val pill = views(service).single()
         idle(600)
-        assertEquals("Listening…", text(pill, R.id.islandText))
+        assertEquals(ApplicationProvider.getApplicationContext<Context>().getString(R.string.island_listening), text(pill, R.id.islandText))
         snapshot(pill, "island_listening.png")
         heard = "Send my wife a message"
         pill.invalidate(); pill.draw(Canvas(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888))) // one frame
