@@ -1164,6 +1164,7 @@ class JarvisService : Service() {
             private set
         @androidx.annotation.VisibleForTesting
         fun resetForTest() {
+            running = false
             lastTask = null
             lastResult = null
             chatHistorySnapshot = emptyList()
