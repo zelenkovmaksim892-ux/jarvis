@@ -15,6 +15,9 @@ class SystemVoice(context: Context) : VoiceEngine {
     private val pending = ConcurrentHashMap<String, () -> Unit>()
     private var initDone = false
     private var ready = false
+    private var languageReady = true
+    @Volatile var lastError: String? = null
+        private set
     @Volatile private var languageTag = Locale.getDefault().toLanguageTag()
     private val queued = mutableListOf<Pair<String, () -> Unit>>()
 
@@ -48,9 +51,8 @@ class SystemVoice(context: Context) : VoiceEngine {
     private fun applyLanguage() {
         val locale = Locale.forLanguageTag(languageTag)
         val result = tts.setLanguage(locale)
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            tts.setLanguage(Locale.getDefault())
-        }
+        languageReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
+        lastError = if (languageReady) null else "На устройстве не установлен голос для языка ${locale.displayLanguage}. Установите его в настройках синтеза речи Android."
     }
 
     private fun finish(id: String?) {
@@ -61,7 +63,7 @@ class SystemVoice(context: Context) : VoiceEngine {
     override fun speak(text: String, onDone: () -> Unit) {
         main.post {
             if (!initDone) { queued += text to onDone; return@post }
-            if (!ready) { onDone(); return@post }
+            if (!ready || !languageReady) { onDone(); return@post }
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
