@@ -40,14 +40,45 @@ object WakeModel {
     fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
 }
 
-/** Offline English speech recognition for commands (Kroko streaming zipformer, ~70 MB). */
+/** Language-specific offline command recognizers. Russian is the default model. */
+data class SpeechModelSpec(
+    val url: String,
+    val archiveSize: Long,
+    val archiveSha256: String,
+    val encoder: String,
+    val decoder: String,
+    val joiner: String,
+    val modelType: String,
+    val keepFiles: Set<String>,
+)
+
 object SpeechModel {
-    const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2"
-    const val ARCHIVE_SIZE = 57_267_600L
-    const val ARCHIVE_SHA256 = "c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834"
-    val KEEP_FILES = setOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")
-    fun dir(context: Context) = File(context.filesDir, "asr")
-    fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
+    const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16.tar.bz2"
+    const val ARCHIVE_SIZE = 24_110_855L
+    const val ARCHIVE_SHA256 = "6ba68a01ff3c5445aaf2d61e9b97b026f1149dcc9049d11af3f44f55176341d8"
+    val KEEP_FILES = setOf("encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt")
+
+    const val ENGLISH_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2"
+    const val ENGLISH_ARCHIVE_SIZE = 57_267_600L
+    const val ENGLISH_ARCHIVE_SHA256 = "c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834"
+    val ENGLISH_KEEP_FILES = setOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")
+
+    val RUSSIAN = SpeechModelSpec(URL, ARCHIVE_SIZE, ARCHIVE_SHA256, "encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "zipformer2", KEEP_FILES)
+    val ENGLISH = SpeechModelSpec(ENGLISH_URL, ENGLISH_ARCHIVE_SIZE, ENGLISH_ARCHIVE_SHA256, "encoder.onnx", "decoder.onnx", "joiner.onnx", "zipformer2", ENGLISH_KEEP_FILES)
+
+    fun spec(language: String): SpeechModelSpec? = when (language.lowercase()) {
+        "ru" -> RUSSIAN
+        "en" -> ENGLISH
+        else -> null
+    }
+
+    fun dir(context: Context, language: String = "ru") =
+        File(context.filesDir, if (language.equals("en", true)) "asr" else "asr-ru")
+
+    fun isInstalled(context: Context, language: String = "ru"): Boolean {
+        val model = spec(language) ?: return false
+        return model.keepFiles.all { File(dir(context, language), it).isFile }
+    }
 }
 
 /**
@@ -87,6 +118,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     @Volatile var level = 0f
         private set
 
+    @Volatile var speechLanguage = "ru"
     @Volatile var customWakePhrase = ""
     private var capturedPhrase = ""
 
@@ -196,22 +228,24 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     )
                 } catch (e: Throwable) { // native errors included: report, never crash
                     Log.e(TAG, "wake word model failed to load", e)
-                    errors += "The wake word couldn't start. Try downloading it again in Settings."
+                    errors += "Не удалось запустить распознавание ключевого слова. Повторно скачайте модель в настройках."
                 }
             }
-            if (recognizer == null && SpeechModel.isInstalled(context)) {
+            val speechSpec = SpeechModel.spec(speechLanguage)
+            if (recognizer == null && speechSpec != null && SpeechModel.isInstalled(context, speechLanguage)) {
                 try {
-                    val dir = SpeechModel.dir(context)
+                    val dir = SpeechModel.dir(context, speechLanguage)
                     recognizer = OnlineRecognizer(
                         config = OnlineRecognizerConfig(
                             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
                             modelConfig = OnlineModelConfig(
                                 transducer = OnlineTransducerModelConfig(
-                                    encoder = File(dir, "encoder.onnx").absolutePath,
-                                    decoder = File(dir, "decoder.onnx").absolutePath,
-                                    joiner = File(dir, "joiner.onnx").absolutePath,
+                                    encoder = File(dir, speechSpec.encoder).absolutePath,
+                                    decoder = File(dir, speechSpec.decoder).absolutePath,
+                                    joiner = File(dir, speechSpec.joiner).absolutePath,
                                 ),
                                 tokens = File(dir, "tokens.txt").absolutePath,
+                                modelType = speechSpec.modelType,
                                 numThreads = 2,
                             ),
                             enableEndpoint = true,
@@ -224,7 +258,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     )
                 } catch (e: Throwable) {
                     Log.e(TAG, "speech model failed to load", e)
-                    errors += "Offline speech recognition couldn't start; using Google's instead."
+                    errors += "Офлайн-распознавание не запустилось; использую распознавание Google."
                 }
             }
             if (released) {
