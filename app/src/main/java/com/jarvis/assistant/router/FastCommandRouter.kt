@@ -299,8 +299,8 @@ object FastCommandRouter {
 
     private fun search(t: String): FastCommand? {
         SEARCH_PREFIX_SITE.matchEntire(t)?.let { m ->
-            val site = m.groupValues[1].ifEmpty { m.groupValues[2] }
-            val query = m.groupValues[2].ifEmpty { m.groupValues[3] }
+            val site = m.groupValues[1].ifEmpty { m.groupValues[3] }
+            val query = m.groupValues[2].ifEmpty { m.groupValues[4] }
             return searchOf(query, site)
         }
         val q = (SEARCH_A.matchEntire(t) ?: SEARCH_B.matchEntire(t))?.groupValues?.get(1)?.trim() ?: return null
