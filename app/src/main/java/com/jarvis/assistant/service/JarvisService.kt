@@ -936,6 +936,7 @@ class JarvisService : Service() {
     private fun remember(task: String, reply: String) {
         conversation.addLast(task to reply)
         while (conversation.size > 3) conversation.removeFirst()
+        chatHistorySnapshot = (chatHistorySnapshot + (task to reply)).takeLast(10)
         lastExchangeAt = System.currentTimeMillis()
     }
 
@@ -1147,8 +1148,17 @@ class JarvisService : Service() {
             private set
         @Volatile var lastResult: String? = null
             private set
+        /** Latest visible chat exchanges, mirrored to the Home screen on the main thread. */
+        @Volatile var chatHistorySnapshot: List<Pair<String, String>> = emptyList()
+            private set
         @androidx.annotation.VisibleForTesting
-        fun resetForTest() { lastTask = null; lastResult = null; status = "Off"; phase = Phase.OFF }
+        fun resetForTest() {
+            lastTask = null
+            lastResult = null
+            chatHistorySnapshot = emptyList()
+            status = "Off"
+            phase = Phase.OFF
+        }
 
         /** Set by the visible activity to mirror status changes. Called on the main thread. */
         var statusListener: ((String) -> Unit)? = null
