@@ -25,7 +25,7 @@ class SystemVoice(context: Context) : VoiceEngine {
         main.post {
             initDone = true
             ready = status == TextToSpeech.SUCCESS
-            if (ready) applyLanguage()
+            if (ready) applyLanguage() else lastError = "Android не смог запустить системный синтез речи."
             queued.forEach { (t, cb) -> if (ready) speak(t, cb) else cb() }
             queued.clear()
         }
@@ -34,10 +34,10 @@ class SystemVoice(context: Context) : VoiceEngine {
     init {
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
-            override fun onDone(utteranceId: String?) = finish(utteranceId)
+            override fun onDone(utteranceId: String?) { lastError = null; finish(utteranceId) }
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = finish(utteranceId)
-            override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId)
+            override fun onError(utteranceId: String?) { lastError = "Системный синтез речи завершился с ошибкой."; finish(utteranceId) }
+            override fun onError(utteranceId: String?, errorCode: Int) { lastError = "Системный синтез речи завершился с ошибкой ($errorCode)."; finish(utteranceId) }
         })
     }
 
@@ -66,7 +66,12 @@ class SystemVoice(context: Context) : VoiceEngine {
             if (!ready || !languageReady) { onDone(); return@post }
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+            val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+            if (result == TextToSpeech.ERROR) {
+                pending.remove(id)
+                lastError = "Android не смог произнести ответ системным голосом."
+                onDone()
+            }
         }
     }
 
