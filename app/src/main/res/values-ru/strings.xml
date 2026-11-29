@@ -262,4 +262,6 @@
     <string name="agent_firmware_detail">Анализирует прошивки Android, системы сборки, device tree и журналы ошибок. Разблокировка загрузчика, прошивка и запись разделов остаются ручными действиями.</string>
     <string name="agent_freqtrade_name">Рабочий Freqtrade</string>
     <string name="agent_freqtrade_detail">Отдельный изолированный исполнитель для исторических данных, тестирования стратегий и режима dry-run. Реальная торговля отключена.</string>
+    <string name="test_failed">Ошибка: %1$s</string>
+    <string name="model_detail">%1$s · %2$s</string>
 </resources>
