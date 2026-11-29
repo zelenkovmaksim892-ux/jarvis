@@ -3,6 +3,8 @@ package com.jarvis.assistant.ui
 import androidx.annotation.StringRes
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
@@ -83,9 +85,9 @@ class OnboardingActivity : AppCompatActivity() {
         val total = Step.entries.size - 1
         ui.stepProgress.setProgressCompat(step.ordinal * 100 / total, true)
         ui.stepCount.text = if (step == Step.WELCOME) "" else "${step.ordinal} / $total"
-        ui.reactor.visibility = if (step == Step.WELCOME || step == Step.DONE) View.VISIBLE else View.GONE
+        ui.reactor.isVisible = step == Step.WELCOME || step == Step.DONE
         ui.reactor.mode = if (step == Step.DONE) ArcReactorView.Mode.LISTENING else ArcReactorView.Mode.IDLE
-        ui.stepIcon.visibility = if (ui.reactor.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        ui.stepIcon.isVisible = !ui.reactor.isVisible
         ui.stepExtra.removeAllViews()
         refreshDownloads = null
         val done = isDone(step)
@@ -107,7 +109,7 @@ class OnboardingActivity : AppCompatActivity() {
                 if (!done && Build.VERSION.SDK_INT >= 33) {
                     addNote(getString(R.string.ob_control_note))
                     addButton(getString(R.string.open_app_info)) {
-                        startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                        startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
                     }
                 }
             }
