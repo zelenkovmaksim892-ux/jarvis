@@ -17,6 +17,7 @@
     <string name="voice">Голос</string>
     <string name="model">Модель</string>
     <string name="nav_home">Главная</string>
+    <string name="task_island_description">Панель задач Джарвиса</string>
     <string name="accessibility_description">Позволяет Джарвису читать содержимое экрана, нажимать кнопки, вводить текст и прокручивать страницы по вашей голосовой команде. Содержимое экрана передаётся выбранному вами поставщику ИИ.</string>
     <string name="notif_stop_task">Остановить задачу</string>
     <string name="crash_banner">В прошлый раз Джарвис неожиданно закрылся. Отправка отчёта поможет найти и исправить ошибку.</string>
