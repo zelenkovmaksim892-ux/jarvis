@@ -282,6 +282,8 @@ class JarvisService : Service() {
      */
     private fun say(text: String, interruptible: Boolean = false, then: () -> Unit = {}) {
         val id = ++speechId
+        speakingNow = true
+        statusListener?.invoke(status)
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
         afterSpeech = {
@@ -295,6 +297,8 @@ class JarvisService : Service() {
 
     private fun finishSpeech() {
         val then = afterSpeech ?: return
+        speakingNow = false
+        statusListener?.invoke(status)
         afterSpeech = null
         island { if (it.isShowing) it.speakingDone() }
         then()
@@ -309,6 +313,8 @@ class JarvisService : Service() {
 
     /** Stops talking now and forgets what was going to happen next (the user has taken over). */
     private fun interruptSpeech() {
+        speakingNow = false
+        statusListener?.invoke(status)
         streamerFor?.second?.cancel()
         speechId++
         afterSpeech = null
@@ -1142,6 +1148,9 @@ class JarvisService : Service() {
             private set
         @Volatile var phase = Phase.OFF
             private set
+        /** True while the speaker is actively voicing a Jarvis response. */
+        @Volatile var speakingNow = false
+            private set
         @Volatile var status = "Off"
             private set
         @Volatile var lastTask: String? = null
@@ -1158,6 +1167,7 @@ class JarvisService : Service() {
             chatHistorySnapshot = emptyList()
             status = "Off"
             phase = Phase.OFF
+            speakingNow = false
         }
 
         /** Set by the visible activity to mirror status changes. Called on the main thread. */
