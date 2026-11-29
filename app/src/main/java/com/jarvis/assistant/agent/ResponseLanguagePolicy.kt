@@ -7,7 +7,7 @@ package com.jarvis.assistant.agent
 object ResponseLanguagePolicy {
     private const val MARKER = "[JARVIS_RESPONSE_LANGUAGE_RU_V1]"
 
-    private const val RULES = """
+    private val RULES = """
 $MARKER
 LANGUAGE REQUIREMENTS:
 - Всегда отвечай пользователю на русском языке: обычные ответы, объяснения, уточнения, голосовые реплики и краткие итоги действий.
