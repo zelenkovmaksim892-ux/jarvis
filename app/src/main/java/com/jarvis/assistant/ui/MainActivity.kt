@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
             show(
                 when (item.itemId) {
                     R.id.nav_models -> ModelsFragment()
+                    R.id.nav_agents -> AgentsFragment()
                     R.id.nav_settings -> SettingsFragment()
                     else -> HomeFragment()
                 }
