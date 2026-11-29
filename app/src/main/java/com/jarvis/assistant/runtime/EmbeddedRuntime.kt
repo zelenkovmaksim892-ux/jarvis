@@ -1,6 +1,7 @@
 package com.jarvis.assistant.runtime
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.util.Log
 import com.jarvis.assistant.Settings
@@ -264,6 +265,7 @@ class EmbeddedRuntime private constructor(context: Context) {
         private const val START_WAIT_MS = 45_000L
         private const val CHECK_EVERY_MS = 15_000L
 
+        @SuppressLint("StaticFieldLeak") // The singleton stores only context.applicationContext, never an Activity.
         @Volatile private var instance: EmbeddedRuntime? = null
 
         fun get(context: Context): EmbeddedRuntime =
