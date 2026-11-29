@@ -115,7 +115,7 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
             settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals("Jarvis", true) }.orEmpty()
-            ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptPhrase)
+            ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptDisplay)
             if (JarvisService.running) {
                 requireContext().startService(Intent(requireContext(), JarvisService::class.java).setAction(JarvisService.ACTION_WAKE_SETTINGS))
             }
