@@ -244,7 +244,7 @@ class JarvisService : Service() {
         destroyed = true
         running = false
         phase = Phase.OFF
-        status = "Offline"
+        status = "Не в сети"
         statusListener?.invoke(status)
         cancelled = true
         taskId++
@@ -586,7 +586,7 @@ class JarvisService : Service() {
      */
     private fun cancelForeground(): String? {
         val outcome = board.foreground()?.let { board.cancel(it.id) }
-        outcome?.let { history.finish(it.task.id, "Cancelled") }
+        outcome?.let { history.finish(it.task.id, "Отменено") }
         cancelled = true
         taskId++ // anything still working for the old foreground id is now stale
         activeSession?.cancel()
@@ -724,7 +724,7 @@ class JarvisService : Service() {
         val decision = Interrupt.forNewTask(type, board.foreground())
         decision.cancel?.let { replaced ->
             board.cancel(replaced.id)
-            history.finish(replaced.id, "Cancelled")
+            history.finish(replaced.id, "Отменено")
             activeSession?.cancel()
             activeSession = null
             cancelAck()
