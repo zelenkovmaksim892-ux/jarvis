@@ -62,7 +62,7 @@ class RealEngineTest {
         val end = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < end) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            if (JarvisService.status == "Listening…") seenListening = true
+            if (JarvisService.status == ctx.getString(R.string.phase_listening)) seenListening = true
             if (cond()) return true
             Thread.sleep(20)
         }
@@ -186,7 +186,7 @@ class RealEngineTest {
     fun saysSorryWhenNothingFollowsTheWakeWord() {
         installAll()
         playIntoMic(silence(1.0), say("Hey Jarvis."), silence(14.0))
-        assertTrue(runService(40_000) { JarvisService.status == "Didn't catch that" })
+        assertTrue(runService(40_000) { JarvisService.status == ctx.getString(R.string.not_heard) })
         assertTrue("no task started", JarvisService.lastTask == null)
     }
 
@@ -197,8 +197,8 @@ class RealEngineTest {
         installAll()
         playIntoMic(silence(1.0), say("Hey Travis, how are you?"), silence(1.0), say("The harvest is almost ready."),
             silence(1.0), say("Have you seen my car keys?"), silence(2.0))
-        runService(16_000) { JarvisService.status == "Listening…" }
-        assertTrue("never woke: $finalStatus", finalStatus.startsWith("Say") && !seenListening)
+        runService(16_000) { JarvisService.status == ctx.getString(R.string.phase_listening) }
+        assertTrue("never woke: $finalStatus", finalStatus == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) && !seenListening)
     }
 
     @Test
@@ -495,7 +495,7 @@ class RealEngineTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
-            assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
+            assertTrue(waitFor(30_000) { JarvisService.status == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) })
             speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask != null })
             // No phone control in tests, so the task ends straight away with a spoken explanation.
@@ -519,7 +519,7 @@ class RealEngineTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
-            assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
+            assertTrue(waitFor(30_000) { JarvisService.status == ctx.getString(R.string.say_wake_phrase, Settings(ctx).wakePromptPhrase) })
             speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
             // Jarvis is now saying the result; interrupt it straight away.
