@@ -370,18 +370,18 @@ class FastActionExecutor(
         }
         val search = Intent(Intent.ACTION_SEARCH).setPackage(YouTubeAction.packageName).putExtra(android.app.SearchManager.QUERY, query)
         if (!svc.launch(search)) return Result(true, false, "Не удалось открыть поиск YouTube.")
-        recordStep("Requested a search in YouTube.")
+        recordStep("Отправлен запрос на поиск в YouTube.")
         if (!svc.waitForForeground(YouTubeAction.packageName, 6_000)) {
             return Result(true, false, "Попросил YouTube найти «$query», но не смог подтвердить, что поиск открылся.")
         }
-        recordStep("Opened YouTube.")
+        recordStep("Открыт YouTube.")
         val pick = waitForResult(svc, YouTubeAction, 8_000)
             ?: return Result(true, false, "YouTube показывает результаты по запросу «$query», но я не смог выбрать видео. Результаты уже на экране.")
-        recordStep("Found a video in the search results.")
+        recordStep("Видео найдено в результатах поиска.")
         val tapped = svc.tap(pick.first)
         if (!tapped.startsWith("Tapped")) return Result(true, false, "Я нашёл видео, но не смог нажать на него.")
         val am = app.getSystemService(AudioManager::class.java)
-        recordStep("Tapped the video.")
+        recordStep("Выполнено нажатие на видео.")
         val title = pick.second
         return if (waitUntil(9_000) { am.isMusicActive }) Result(true, true, "Воспроизвожу: $title.")
         else Result(true, false, "Открыл «$title», но не могу подтвердить воспроизведение. Возможно, видео загружается или показывает рекламу.")
