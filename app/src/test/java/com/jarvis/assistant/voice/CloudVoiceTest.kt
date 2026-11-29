@@ -186,6 +186,7 @@ class CloudVoiceTest {
         server.enqueue(MockResponse().setResponseCode(500))
         val settings = Settings(ctx)
         settings.voiceEngine = "custom"
+        settings.speechLanguage = "en"
         settings.saveCloudVoice(CloudVoiceConfig("custom", "", "tts-1", "alloy", url()))
         var done = false
         val speaker = Speaker(ctx)
