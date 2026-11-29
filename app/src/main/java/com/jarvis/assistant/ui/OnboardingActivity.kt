@@ -2,7 +2,6 @@ package com.jarvis.assistant.ui
 
 import androidx.annotation.StringRes
 import android.content.Intent
-import android.net.Uri
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import android.os.Build
