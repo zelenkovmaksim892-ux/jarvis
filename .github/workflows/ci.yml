@@ -89,6 +89,20 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000
           fi
 
+      - name: Bundle verified Russian offline speech models
+        run: |
+          mkdir -p app/src/main/assets/models
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16.tar.bz2' \
+            -o app/src/main/assets/models/ru-asr.tar.bz2
+          echo '6ba68a01ff3c5445aaf2d61e9b97b026f1149dcc9049d11af3f44f55176341d8  app/src/main/assets/models/ru-asr.tar.bz2' | sha256sum --check --strict
+          test "$(stat -c%s app/src/main/assets/models/ru-asr.tar.bz2)" = '24110855'
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-ruslan-medium.tar.bz2' \
+            -o app/src/main/assets/models/ru-tts.tar.bz2
+          echo '0690b1cad01f86e8db9ba988af24898bdc1af774e23cb2e46b9c730269b6fd83  app/src/main/assets/models/ru-tts.tar.bz2' | sha256sum --check --strict
+          test "$(stat -c%s app/src/main/assets/models/ru-tts.tar.bz2)" = '67210684'
+
       - name: Build debug APK
         run: |
           ./gradlew assembleDebug
