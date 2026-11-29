@@ -32,7 +32,7 @@ interface AgentHost {
 
 data class AgentResult(val success: Boolean, val summary: String)
 internal fun unconfirmedAgentResult(text: String): AgentResult =
-    AgentResult(false, text.ifBlank { "The model did not confirm that the requested phone task was completed." })
+    AgentResult(false, text.ifBlank { "Модель не подтвердила, что запрошенное действие на телефоне выполнено." })
 
 /** Extra confirmation for actions whose coordinates or submission semantics cannot be inferred safely. */
 internal fun requiresSecondConfirmation(action: String, args: JSONObject, details: String): Boolean {
@@ -80,7 +80,7 @@ class PhoneAgent(
                 conversation.joinToString("\n") { (asked, replied) -> "- The person asked: \"$asked\". You replied: \"$replied\"" } +
                 "\nUse this only to understand what the new request refers to. Don't redo earlier tasks.\n\n"
         val a11y = JarvisAccessibilityService.instance
-            ?: return AgentResult(false, "I can't control the phone yet. Please turn on phone control in the Jarvis app.")
+            ?: return AgentResult(false, "Пока я не могу управлять телефоном. Включите управление телефоном в настройках Jarvis.")
         val models = gate.plan(task, TaskKind.AGENT)
         if (models.isEmpty()) {
             return AgentResult(
@@ -113,7 +113,7 @@ class PhoneAgent(
                 }
             }
         }
-        return AgentResult(false, "I couldn't reach any of your AI models. $lastError")
+        return AgentResult(false, "Не удалось связаться ни с одной вашей ИИ-моделью. $lastError")
     }
 
     private sealed interface Outcome {
@@ -144,7 +144,7 @@ class PhoneAgent(
         var nudges = 0
 
         for (step in 1..settings.maxSteps) {
-            if (host.isCancelled) return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+            if (host.isCancelled) return Outcome.Done(AgentResult(false, "Хорошо, остановил."))
             host.status("Thinking with $name (step $step)…")
             val modelStartedAt = android.os.SystemClock.elapsedRealtime()
             val turn = try {
@@ -152,7 +152,7 @@ class PhoneAgent(
             } catch (e: Exception) {
                 Log.i(TAG, "step=$step model_failed_after=${android.os.SystemClock.elapsedRealtime() - modelStartedAt}ms")
                 if (host.isCancelled) {
-                    return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+                    return Outcome.Done(AgentResult(false, "Хорошо, остановил."))
                 }
                 Log.e(TAG, "model call failed", e)
                 return Outcome.ModelFailed("$name: ${e.message?.take(200)}")
@@ -172,9 +172,9 @@ class PhoneAgent(
             val results = mutableListOf<ToolOutput>()
             for (call in turn.toolCalls) {
                 if (call.name == "finish") {
-                    return Outcome.Done(AgentResult(call.arguments.optBoolean("success", true), call.arguments.optString("summary", "Done.")))
+                    return Outcome.Done(AgentResult(call.arguments.optBoolean("success", true), call.arguments.optString("summary", "Готово.")))
                 }
-                if (host.isCancelled) return Outcome.Done(AgentResult(false, "Okay, I stopped."))
+                if (host.isCancelled) return Outcome.Done(AgentResult(false, "Хорошо, остановил."))
                 if (call.name !in setOf("wait", "ask_user")) {
                     val expectedScreen = a11y.currentSnapshot()
                     val screenBeforeApproval = a11y.readScreen(if (compact) COMPACT_ELEMENTS else 300)
@@ -197,7 +197,7 @@ class PhoneAgent(
             }
             outputs = results
         }
-        return Outcome.Done(AgentResult(false, "I ran out of steps before finishing. The task may be partly done."))
+        return Outcome.Done(AgentResult(false, "Я исчерпал лимит шагов до завершения. Возможно, задача выполнена только частично."))
     }
 
     private fun approvalDescription(call: ToolCall, a11y: JarvisAccessibilityService): String {
