@@ -264,4 +264,24 @@
     <string name="agent_firmware_detail">Analyzes Android firmware, build systems, device trees and logs. Bootloader unlocking, flashing and partition writes remain manual actions.</string>
     <string name="agent_freqtrade_name">Freqtrade worker</string>
     <string name="agent_freqtrade_detail">Separate isolated worker for historical data, backtesting and dry-run. Live trading is not enabled.</string>
+    <string name="starting">Starting…</string>
+    <string name="say_wake_phrase">Say “%1$s”</string>
+    <string name="model_downloading_status">Downloading the on-device model… %1$s</string>
+    <string name="runtime_ready_say">On-device model ready. Say “%1$s”</string>
+    <string name="mic_blocked">Android is blocking the microphone. Open Jarvis once, then try again.</string>
+    <string name="mic_reconnecting">Microphone busy. Reconnecting…</string>
+    <string name="okay">Okay</string>
+    <string name="not_heard">Didn't catch that</string>
+    <string name="not_heard_spoken">Sorry, I didn't catch that.</string>
+    <string name="no_ai_model">No AI model is set up yet.</string>
+    <string name="thinking_with_model">Thinking with %1$s…</string>
+    <string name="task_finished">Finished: %1$s</string>
+    <string name="working_on">Working on: %1$s</string>
+    <string name="working_on_prefix">Working on:</string>
+    <string name="ready_tap_mic">Ready. Tap the mic to talk.</string>
+    <string name="ready_download_wake">Ready. Download the wake word in Settings to use “%1$s”.</string>
+    <string name="unlock_phone">Please unlock your phone and I'll get started.</string>
+    <string name="asking">Asking: %1$s</string>
+    <string name="nothing_to_cancel">Nothing to cancel</string>
+    <string name="nothing_running">There's nothing running.</string>
 </resources>
