@@ -49,6 +49,11 @@
     <string name="preview_voice_sample">Добрый вечер. Это голос %1$s. Все системы работают и готовы к работе.</string>
     <string name="section_listening">Прослушивание</string>
     <string name="listen_wake_word">Слушать ключевую фразу</string>
+    <string name="listening_limit">Лимит прослушивания команды</string>
+    <string name="listen_15_seconds">До 15 секунд</string>
+    <string name="listen_30_seconds">До 30 секунд</string>
+    <string name="listen_auto_vad">Автоматически (по голосу)</string>
+    <string name="listening_mode_hint">Джарвис завершает запись после окончания речи. Выбранное время — предельный лимит; в автоматическом режиме максимум 60 секунд.</string>
     <string name="change_wake_phrase">Изменить фразу активации</string>
     <string name="start_on_boot">Запускать при включении телефона</string>
     <string name="interrupt_by_talking">Прерывать голосом</string>
