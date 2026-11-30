@@ -92,7 +92,7 @@ class HomeFragment : Fragment() {
 
     private fun refresh() {
         val ctx = requireContext()
-        ui.wakeExample.text = getString(R.string.wake_example, settings.wakePromptPhrase)
+        ui.wakeExample.text = getString(R.string.wake_example, settings.wakePromptDisplay)
         val running = JarvisService.running
         val phase = if (running) JarvisService.phase else Phase.OFF
         ui.reactor.mode = when (phase) {
