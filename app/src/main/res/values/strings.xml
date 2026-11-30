@@ -43,6 +43,7 @@
     <string name="kokoro_voice_tip">Voice: George and Lewis sound most like the films</string>
     <string name="cloud_voice_note">Needs an internet connection. If the voice can\'t be reached, Jarvis uses Kokoro or the phone\'s voice instead.</string>
     <string name="preview_voice">Preview voice</string>
+    <string name="preview_voice_sample">Good evening. This is the %1$s voice. All systems are online and ready when you are.</string>
     <string name="section_listening">Listening</string>
     <string name="listen_wake_word">Listen for the wake word</string>
     <string name="change_wake_phrase">Change wake phrase</string>
