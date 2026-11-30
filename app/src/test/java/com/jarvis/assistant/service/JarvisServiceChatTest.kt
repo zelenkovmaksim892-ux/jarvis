@@ -1,6 +1,5 @@
 package com.jarvis.assistant.service
 
-import com.jarvis.assistant.service.JarvisService.ChatMessage
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -24,10 +23,10 @@ class JarvisServiceChatTest {
 
         assertEquals(
             listOf(
-                ChatMessage(fromUser = true, text = "Привет, Джарвис"),
-                ChatMessage(fromUser = false, text = "Здравствуйте. Слушаю вас."),
+                true to "Привет, Джарвис",
+                false to "Здравствуйте. Слушаю вас.",
             ),
-            JarvisService.chatSnapshot(),
+            JarvisService.chatSnapshot().map { it.fromUser to it.text },
         )
     }
 
