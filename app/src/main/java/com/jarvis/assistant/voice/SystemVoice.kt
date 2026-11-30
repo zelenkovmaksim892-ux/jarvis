@@ -18,6 +18,7 @@ class SystemVoice(context: Context) : VoiceEngine {
     private val pendingText = ConcurrentHashMap<String, String>()
     @Volatile private var lastSpeechLevel = 0f
     @Volatile private var lastSpeechLevelAt = 0L
+    @Volatile private var activeUtteranceId: String? = null
     @Volatile var lastError: String? = null
         private set
     private var initDone = false
@@ -37,10 +38,12 @@ class SystemVoice(context: Context) : VoiceEngine {
     init {
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
+                activeUtteranceId = utteranceId
                 lastSpeechLevel = 0.18f
                 lastSpeechLevelAt = SystemClock.elapsedRealtime()
             }
             override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                if (utteranceId != activeUtteranceId) return
                 val spoken = utteranceId?.let { pendingText[it] } ?: return
                 val from = start.coerceIn(0, spoken.length)
                 val to = end.coerceIn(from, spoken.length)
@@ -49,6 +52,16 @@ class SystemVoice(context: Context) : VoiceEngine {
                 val consonants = chunk.count { it.isLetter() } - vowels
                 lastSpeechLevel = (0.16f + vowels * 0.10f + consonants.coerceAtLeast(0) * 0.025f).coerceIn(0.18f, 0.82f)
                 lastSpeechLevelAt = SystemClock.elapsedRealtime()
+            }
+            override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                val key = utteranceId ?: return
+                pending.remove(key)
+                pendingText.remove(key)
+                if (activeUtteranceId == key) {
+                    activeUtteranceId = null
+                    lastSpeechLevel = 0f
+                    lastSpeechLevelAt = 0L
+                }
             }
             override fun onDone(utteranceId: String?) = finish(utteranceId)
             @Deprecated("Deprecated in Java")
@@ -66,8 +79,11 @@ class SystemVoice(context: Context) : VoiceEngine {
     private fun finish(id: String?) {
         val key = id ?: return
         pendingText.remove(key)
-        lastSpeechLevel = 0f
-        lastSpeechLevelAt = 0L
+        if (activeUtteranceId == key) {
+            activeUtteranceId = null
+            lastSpeechLevel = 0f
+            lastSpeechLevelAt = 0L
+        }
         val cb = pending.remove(key) ?: return
         main.post(cb)
     }
@@ -105,7 +121,6 @@ class SystemVoice(context: Context) : VoiceEngine {
         }
     }
 
-    /** Stops speaking. Callbacks for the interrupted speech are dropped. */
     /** Approximate speech envelope driven by Android TTS word/character range callbacks. */
     fun level(): Float? {
         val at = lastSpeechLevelAt
@@ -119,13 +134,14 @@ class SystemVoice(context: Context) : VoiceEngine {
         pending.clear()
         pendingText.clear()
         queued.clear()
+        activeUtteranceId = null
         lastSpeechLevel = 0f
         lastSpeechLevelAt = 0L
         tts.stop()
     }
 
     override fun shutdown() {
-        tts.stop()
+        stop()
         tts.shutdown()
     }
 }
