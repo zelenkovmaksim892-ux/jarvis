@@ -136,7 +136,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun renderChat() {
-        val messages = JarvisService.chatSnapshot().takeLast(12)
+        val messages = JarvisService.chatSnapshot().takeLast(30)
         ui.chatCard.visibility = if (messages.isEmpty()) View.GONE else View.VISIBLE
         ui.chatMessages.removeAllViews()
         val ctx = requireContext()
