@@ -261,11 +261,11 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
      * Transcribe what the user says next. [onResult] gets the text, or null if nothing was said
      * within [silenceTimeoutMs]. Requires the speech model ([canTranscribe]).
      */
-    fun listenForCommand(silenceTimeoutMs: Long = 7000, onResult: (String?) -> Unit) {
+    fun listenForCommand(silenceTimeoutMs: Long = 7000, maxDurationMs: Long = MAX_COMMAND_MS, onResult: (String?) -> Unit) {
         val asr = recognizer ?: run { onResult(null); return }
         synchronized(lock) {
             command?.stream?.release()
-            command = CommandSession(asr.createStream(""), silenceTimeoutMs, onResult, echoToStrip, capturedPhrase).apply {
+            command = CommandSession(asr.createStream(""), silenceTimeoutMs, maxDurationMs.coerceIn(1000L, MAX_VAD_SAFETY_MS), onResult, echoToStrip, capturedPhrase).apply {
                 pending.addAll(afterWake) // replay what was said right after the wake word
             }
             afterWake.clear()
@@ -280,7 +280,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         synchronized(lock) { command?.stream?.release(); command = null; capturing = false; afterWake.clear(); echoToStrip = null; capturedPhrase = "" }
     }
 
-    private class CommandSession(val stream: OnlineStream, val silenceTimeoutMs: Long, val onResult: (String?) -> Unit, val echo: Set<String>?, val wakePhrase: String) {
+    private class CommandSession(val stream: OnlineStream, val silenceTimeoutMs: Long, val maxDurationMs: Long, val onResult: (String?) -> Unit, val echo: Set<String>?, val wakePhrase: String) {
         val pending = ArrayList<FloatArray>()
         var text = ""
         var samples = 0L
@@ -553,7 +553,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             asr.isEndpoint(session.stream) -> true                                   // model heard the end
             quietFor >= END_OF_SPEECH_MS -> true                                     // words stopped changing
             earlyAccept?.invoke(text)?.let { quietFor >= it } == true -> true        // a short, complete command
-            ms(session.samples) >= MAX_COMMAND_MS -> true
+            ms(session.samples) >= session.maxDurationMs -> true
             else -> false
         }
         if (!done) return
@@ -623,6 +623,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
         private fun rms(x: FloatArray) = MicGain.rms(x)
         private const val MAX_COMMAND_MS = 20_000L
+        private const val MAX_VAD_SAFETY_MS = 60_000L
 
         private val LEADING_YES = Regex("^(?i)yes[,.!?]*\\s+")
 
