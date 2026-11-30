@@ -12,7 +12,16 @@ class ActionApprovalGateTest {
         }
     }
 
-    @Test fun approvalIsOneShotAndBoundToExactAction() {
+    @Test fun exactApprovedActionSucceedsOnlyOnce() {
+        val gate = ActionApprovalGate(clockMillis = { 100L }, random = FixedRandom())
+        val payload = "send:hello".toByteArray()
+        val request = gate.request("send_message", "contact:123", payload)
+        val token = gate.approveFromUi(request.id)!!
+        assertTrue(gate.consume(request.id, token, "send_message", "contact:123", payload))
+        assertFalse(gate.consume(request.id, token, "send_message", "contact:123", payload))
+    }
+
+    @Test fun wrongActionAttemptInvalidatesApproval() {
         val gate = ActionApprovalGate(clockMillis = { 100L }, random = FixedRandom())
         val payload = "send:hello".toByteArray()
         val request = gate.request("send_message", "contact:123", payload)
