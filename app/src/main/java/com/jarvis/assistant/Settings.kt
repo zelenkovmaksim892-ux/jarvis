@@ -3,6 +3,7 @@ package com.jarvis.assistant
 import android.content.Context
 import android.util.Log
 import com.jarvis.assistant.ai.AiMode
+import com.jarvis.assistant.core.ListeningMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -101,6 +102,13 @@ class Settings(context: Context) {
     var wakeWordEnabled: Boolean
         get() = prefs.getBoolean("wake_enabled", true)
         set(v) = prefs.edit().putBoolean("wake_enabled", v).apply()
+
+    /** Maximum command-capture duration. VAD remains active and can finish earlier. */
+    var listeningMode: ListeningMode
+        get() = prefs.getString("listening_mode", ListeningMode.VOICE_ACTIVITY.name)
+            ?.let { stored -> ListeningMode.values().firstOrNull { it.name == stored } }
+            ?: ListeningMode.VOICE_ACTIVITY
+        set(value) = prefs.edit().putString("listening_mode", value.name).apply()
 
     /** Whether the user has Jarvis switched on. Only the user changes this, so "Turn off" sticks. */
     var switchedOn: Boolean
