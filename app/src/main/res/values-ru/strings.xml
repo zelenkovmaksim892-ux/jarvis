@@ -43,7 +43,7 @@
     <string name="kokoro_voice_tip">Голоса George и Lewis больше всего напоминают голоса из фильмов</string>
     <string name="cloud_voice_note">Требуется интернет. Если облачный голос недоступен, Джарвис использует Kokoro или системный голос телефона.</string>
     <string name="preview_voice">Прослушать голос</string>
-    <string name="preview_voice_sample_ru">Добрый вечер. Это голос %1$s. Все системы работают и готовы к работе.</string>
+    <string name="preview_voice_sample">Добрый вечер. Это голос %1$s. Все системы работают и готовы к работе.</string>
     <string name="section_listening">Прослушивание</string>
     <string name="listen_wake_word">Слушать ключевую фразу</string>
     <string name="change_wake_phrase">Изменить фразу активации</string>
