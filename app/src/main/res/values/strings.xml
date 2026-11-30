@@ -27,6 +27,9 @@
     <string name="talk">Talk</string>
     <string name="run_command">Run command</string>
     <string name="task_history">Task history</string>
+    <string name="chat_title">Conversation</string>
+    <string name="chat_you">You</string>
+    <string name="chat_jarvis">Jarvis</string>
     <string name="wake_example">Try “%1$s, text Mum I’m on my way”</string>
     <string name="phase_off">Off</string>
     <string name="phase_ready">Ready</string>
