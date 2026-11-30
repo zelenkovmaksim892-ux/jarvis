@@ -112,7 +112,7 @@ class HomeFragment : Fragment() {
         }
         ui.statusText.text = if (running) JarvisService.status else getString(R.string.home_off_status)
         val last = JarvisService.lastResult
-        ui.lastResult.visibility = if (last != null && phase != Phase.WORKING) View.VISIBLE else View.GONE
+        ui.lastResult.visibility = if (last != null && phase != Phase.WORKING && JarvisService.chatSnapshot().isEmpty()) View.VISIBLE else View.GONE
         ui.lastResult.text = getString(R.string.last_task, last)
         ui.abortButton.visibility = if (phase == Phase.WORKING) View.VISIBLE else View.GONE
         renderChat()
