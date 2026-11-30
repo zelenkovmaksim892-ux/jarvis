@@ -264,6 +264,32 @@
                     android:textColor="@color/text"
                     tools:ignore="HardcodedText" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/listening_limit"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/listeningModeChips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/listening_mode_hint"
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp"
+                    tools:ignore="HardcodedText" />
+
                 <Button
                     android:id="@+id/customWake"
                     style="@style/Widget.Material3.Button.TextButton"
