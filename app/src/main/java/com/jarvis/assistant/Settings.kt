@@ -360,10 +360,10 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English; "hi" = Google Hindi/Hinglish; "ru" = Google Russian. */
+    /** "en" = offline English; "ru" = Google Russian. */
     var speechLanguage: String
         get() = prefs.getString("speech_lang", if (Locale.getDefault().language == "ru") "ru" else "en") ?: "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "hi" || v == "ru") v else "en").apply()
+        set(v) = prefs.edit().putString("speech_lang", if (v == "ru") v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean
