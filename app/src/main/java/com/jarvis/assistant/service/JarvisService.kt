@@ -406,6 +406,9 @@ class JarvisService : Service() {
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
+        val ignoredShortBargeIn = interrupted && text != null &&
+            VoiceInput.words(text).size <= 1 && !VoiceInput.isStopCommand(text)
+        if (!text.isNullOrBlank() && !ignoredShortBargeIn) recordChat(fromUser = true, text)
         when {
             // A one-word interruption is almost always "stop", "wait" or "no", often half drowned out
             // by Jarvis's voice. Don't act on it; just listen for what comes next.
@@ -707,6 +710,7 @@ class JarvisService : Service() {
                 val running = board.foreground() != null
                 state = if (running) State.WORKING else State.IDLE
                 interruptedWork = false
+                recordChat(fromUser = false, board.describeRunning())
                 say(board.describeRunning(), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
                 return
             }
@@ -890,7 +894,11 @@ class JarvisService : Service() {
             // Finished while the user moved on: say so when Jarvis is free, without taking over the conversation.
             tracked?.background == true -> { announceBackground(tracked.text, result0); return }
             // An instant command that ran next to a longer task: answer it briefly; the longer task is still in front.
-            tracked?.type == TaskType.INSTANT && board.foreground() != null -> { say(result0.summary, interruptible = true); return }
+            tracked?.type == TaskType.INSTANT && board.foreground() != null -> {
+                recordChat(fromUser = false, result0.summary)
+                say(result0.summary, interruptible = true)
+                return
+            }
             // The user is talking to Jarvis right now: do not talk over them. Spoken afterwards, or dropped if they say something new.
             state == State.LISTENING_COMMAND -> { heldDelivery = { deliverNow(task, id, result0, keepInHistory, via) }; return }
         }
@@ -899,6 +907,7 @@ class JarvisService : Service() {
 
     private fun announceBackground(text: String, result: AgentResult) {
         val line = "Finished: ${result.summary}"
+        recordChat(fromUser = false, line)
         if (state == State.IDLE) say(line, interruptible = true) else backgroundDone.addLast(line)
         Log.i(TAG, "background task finished: ${text.length} chars")
     }
@@ -914,6 +923,7 @@ class JarvisService : Service() {
         val note = if (streamed) null else pendingNote.also { pendingNote = null }
         val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" "))
         lastResult = result.summary
+        recordChat(fromUser = false, result.summary)
         if (keepInHistory) remember(task, result.summary)
         if (streamed && streamer != null) {
             // Each sentence is shown as it is spoken; the final text appears when the last one is done.
@@ -1053,11 +1063,13 @@ class JarvisService : Service() {
                     return@post
                 }
                 update(uiText("Уточняю: $question", "Asking: $question"))
+                recordChat(fromUser = false, question)
                 say(question) {
                     island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
                     val got: (String?) -> Unit = { text ->
                         if (!destroyed && !isStale(id)) {
                             answer = text
+                            if (!text.isNullOrBlank()) recordChat(fromUser = true, text)
                             island { it.working() }
                         }
                         latch.countDown()
@@ -1084,6 +1096,11 @@ class JarvisService : Service() {
             it.onStop = { start(this, ACTION_STOP_TASK) }
             runCatching { block(it) }
         }
+    }
+
+    private fun recordChat(fromUser: Boolean, text: String) {
+        addChatMessage(fromUser, text)
+        main.post { statusListener?.invoke(status) }
     }
 
     private fun uiText(ru: String, en: String): String =
@@ -1151,6 +1168,22 @@ class JarvisService : Service() {
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
+        data class ChatMessage(val fromUser: Boolean, val text: String)
+
+        private val chatLock = Any()
+        private val chatMessages = mutableListOf<ChatMessage>()
+
+        fun chatSnapshot(): List<ChatMessage> = synchronized(chatLock) { chatMessages.toList() }
+
+        fun addChatMessage(fromUser: Boolean, text: String) {
+            val clean = text.trim().take(3000)
+            if (clean.isEmpty()) return
+            synchronized(chatLock) {
+                chatMessages += ChatMessage(fromUser, clean)
+                while (chatMessages.size > 30) chatMessages.removeAt(0)
+            }
+        }
+
         enum class Phase { OFF, IDLE, LISTENING, WORKING }
 
         @Volatile var speaking = false
@@ -1169,7 +1202,13 @@ class JarvisService : Service() {
         @Volatile var lastResult: String? = null
             private set
         @androidx.annotation.VisibleForTesting
-        fun resetForTest() { lastTask = null; lastResult = null; status = "Off"; phase = Phase.OFF }
+        fun resetForTest() {
+            lastTask = null
+            lastResult = null
+            status = "Off"
+            phase = Phase.OFF
+            synchronized(chatLock) { chatMessages.clear() }
+        }
 
         /** Set by the visible activity to mirror status changes. Called on the main thread. */
         var statusListener: ((String) -> Unit)? = null
