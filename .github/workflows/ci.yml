@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master, jarvis-development, 'fix/**']
+    branches: [main, master, jarvis-development, 'fix/**', 'jarvis-v2-rebuild']
   pull_request:
   workflow_dispatch:
 
