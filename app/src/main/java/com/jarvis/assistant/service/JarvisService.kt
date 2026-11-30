@@ -408,7 +408,7 @@ class JarvisService : Service() {
         if (state != State.LISTENING_COMMAND) return
         val ignoredShortBargeIn = interrupted && text != null &&
             VoiceInput.words(text).size <= 1 && !VoiceInput.isStopCommand(text)
-        if (!text.isNullOrBlank() && !ignoredShortBargeIn) recordChat(fromUser = true, text)
+        if (!text.isNullOrBlank() && !ignoredShortBargeIn) recordChat(fromUser = true, text = text)
         when {
             // A one-word interruption is almost always "stop", "wait" or "no", often half drowned out
             // by Jarvis's voice. Don't act on it; just listen for what comes next.
@@ -710,7 +710,7 @@ class JarvisService : Service() {
                 val running = board.foreground() != null
                 state = if (running) State.WORKING else State.IDLE
                 interruptedWork = false
-                recordChat(fromUser = false, board.describeRunning())
+                recordChat(fromUser = false, text = board.describeRunning())
                 say(board.describeRunning(), interruptible = true) { if (!running) { island { it.hide() }; resumeListening() } }
                 return
             }
@@ -895,7 +895,7 @@ class JarvisService : Service() {
             tracked?.background == true -> { announceBackground(tracked.text, result0); return }
             // An instant command that ran next to a longer task: answer it briefly; the longer task is still in front.
             tracked?.type == TaskType.INSTANT && board.foreground() != null -> {
-                recordChat(fromUser = false, result0.summary)
+                recordChat(fromUser = false, text = result0.summary)
                 say(result0.summary, interruptible = true)
                 return
             }
@@ -907,7 +907,7 @@ class JarvisService : Service() {
 
     private fun announceBackground(text: String, result: AgentResult) {
         val line = "Finished: ${result.summary}"
-        recordChat(fromUser = false, line)
+        recordChat(fromUser = false, text = line)
         if (state == State.IDLE) say(line, interruptible = true) else backgroundDone.addLast(line)
         Log.i(TAG, "background task finished: ${text.length} chars")
     }
@@ -923,7 +923,7 @@ class JarvisService : Service() {
         val note = if (streamed) null else pendingNote.also { pendingNote = null }
         val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" "))
         lastResult = result.summary
-        recordChat(fromUser = false, result.summary)
+        recordChat(fromUser = false, text = result.summary)
         if (keepInHistory) remember(task, result.summary)
         if (streamed && streamer != null) {
             // Each sentence is shown as it is spoken; the final text appears when the last one is done.
@@ -1063,13 +1063,13 @@ class JarvisService : Service() {
                     return@post
                 }
                 update(uiText("Уточняю: $question", "Asking: $question"))
-                recordChat(fromUser = false, question)
+                recordChat(fromUser = false, text = question)
                 say(question) {
                     island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
                     val got: (String?) -> Unit = { text ->
                         if (!destroyed && !isStale(id)) {
                             answer = text
-                            if (!text.isNullOrBlank()) recordChat(fromUser = true, text)
+                            if (!text.isNullOrBlank()) recordChat(fromUser = true, text = text)
                             island { it.working() }
                         }
                         latch.countDown()
