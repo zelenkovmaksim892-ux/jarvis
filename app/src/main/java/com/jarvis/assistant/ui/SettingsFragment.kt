@@ -16,6 +16,7 @@ import com.jarvis.assistant.CLOUD_VOICES
 import com.jarvis.assistant.CloudVoiceConfig
 import com.jarvis.assistant.KOKORO_VOICES
 import com.jarvis.assistant.Settings
+import com.jarvis.assistant.core.ListeningMode
 import com.jarvis.assistant.databinding.FragmentSettingsBinding
 import com.jarvis.assistant.voice.Kokoro
 import com.jarvis.assistant.voice.Speaker
@@ -70,6 +71,16 @@ class SettingsFragment : Fragment() {
         ui.bootSwitch.isChecked = settings.startOnBoot
         ui.wakeSwitch.setOnCheckedChangeListener { _, v -> settings.wakeWordEnabled = v }
         ui.bootSwitch.setOnCheckedChangeListener { _, v -> settings.startOnBoot = v }
+
+        // Command capture limit: VAD still ends naturally when speech stops.
+        ui.listeningModeChips.addChoice(getString(R.string.listen_15_seconds), ListeningMode.FIXED_15_SECONDS.name)
+        ui.listeningModeChips.addChoice(getString(R.string.listen_30_seconds), ListeningMode.FIXED_30_SECONDS.name)
+        ui.listeningModeChips.addChoice(getString(R.string.listen_auto_vad), ListeningMode.VOICE_ACTIVITY.name)
+        ui.listeningModeChips.select(settings.listeningMode.name)
+        ui.listeningModeChips.setOnCheckedStateChangeListener { _, _ ->
+            settings.listeningMode = ListeningMode.values().firstOrNull { it.name == ui.listeningModeChips.selectedTag }
+                ?: ListeningMode.VOICE_ACTIVITY
+        }
         ui.bargeSwitch.isChecked = settings.interruptByTalking
         ui.bargeSwitch.setOnCheckedChangeListener { _, v -> settings.interruptByTalking = v }
         ui.followUpSwitch.isChecked = settings.followUp
