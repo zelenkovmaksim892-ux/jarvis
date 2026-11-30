@@ -12,7 +12,11 @@ sealed interface AssistantState {
     data class Failed(val userMessage: String, val recoverable: Boolean = true) : AssistantState
 }
 
-enum class ListeningMode { FIXED_15_SECONDS, FIXED_30_SECONDS, VOICE_ACTIVITY }
+enum class ListeningMode(val maxDurationMillis: Long) {
+    FIXED_15_SECONDS(15_000L),
+    FIXED_30_SECONDS(30_000L),
+    VOICE_ACTIVITY(60_000L),
+}
 
 enum class MessageRole { USER, ASSISTANT, SYSTEM }
 
