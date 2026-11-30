@@ -49,6 +49,11 @@
     <string name="preview_voice_sample">Good evening. This is the %1$s voice. All systems are online and ready when you are.</string>
     <string name="section_listening">Listening</string>
     <string name="listen_wake_word">Listen for the wake word</string>
+    <string name="listening_limit">Command listening limit</string>
+    <string name="listen_15_seconds">Up to 15 seconds</string>
+    <string name="listen_30_seconds">Up to 30 seconds</string>
+    <string name="listen_auto_vad">Auto (voice activity)</string>
+    <string name="listening_mode_hint">Jarvis stops when speech ends. The selected time is a safety limit; automatic mode has a 60-second maximum.</string>
     <string name="change_wake_phrase">Change wake phrase</string>
     <string name="start_on_boot">Start when the phone turns on</string>
     <string name="interrupt_by_talking">Interrupt by talking</string>
