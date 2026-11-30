@@ -4,10 +4,13 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.jarvis.assistant.CrashReporter
 import com.jarvis.assistant.R
@@ -66,7 +69,7 @@ class HomeFragment : Fragment() {
         ui.reactor.animate = true
         ui.root.removeCallbacks(animationTicker)
         ui.root.post(animationTicker)
-        JarvisService.statusListener = { if (_ui != null) refresh() }
+        JarvisService.statusListener = { if (_ui != null) ui.root.post { if (_ui != null) refresh() } }
         refresh()
     }
 
@@ -112,6 +115,7 @@ class HomeFragment : Fragment() {
         ui.lastResult.visibility = if (last != null && phase != Phase.WORKING) View.VISIBLE else View.GONE
         ui.lastResult.text = getString(R.string.last_task, last)
         ui.abortButton.visibility = if (phase == Phase.WORKING) View.VISIBLE else View.GONE
+        renderChat()
 
         ui.powerButton.text = getString(if (running) R.string.turn_off else R.string.turn_on)
         // Primary button when off; quiet outlined button when on.
@@ -131,11 +135,44 @@ class HomeFragment : Fragment() {
         ui.setupBannerText.text = getString(R.string.setup_banner, missing.joinToString(", "))
     }
 
+    private fun renderChat() {
+        val messages = JarvisService.chatSnapshot().takeLast(12)
+        ui.chatCard.visibility = if (messages.isEmpty()) View.GONE else View.VISIBLE
+        ui.chatMessages.removeAllViews()
+        val ctx = requireContext()
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        for (message in messages) {
+            val user = message.fromUser
+            val bubble = TextView(ctx).apply {
+                text = getString(if (user) R.string.chat_you else R.string.chat_jarvis) + "\n" + message.text
+                textSize = 14f
+                setTextColor(ctx.color(if (user) R.color.on_accent else R.color.text))
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                maxWidth = (resources.displayMetrics.widthPixels * 0.76f).toInt()
+                background = androidx.core.content.ContextCompat.getDrawable(
+                    ctx,
+                    if (user) R.drawable.bg_chat_user else R.drawable.bg_chat_assistant,
+                )
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                gravity = if (user) Gravity.END else Gravity.START
+                topMargin = dp(7)
+            }
+            ui.chatMessages.addView(bubble, params)
+        }
+    }
+
     private fun runTypedCommand() {
         val task = ui.commandInput.text.toString().trim()
         if (task.isEmpty()) return
         // Get out of the way so the agent can use the phone.
         if (startJarvis(JarvisService.ACTION_RUN, task)) {
+            JarvisService.addChatMessage(fromUser = true, text = task)
+            refresh()
             ui.commandInput.setText("")
             requireActivity().moveTaskToBack(true)
         }
