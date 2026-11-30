@@ -22,6 +22,8 @@ class Speaker(context: Context) {
     private val cloud by lazy { CloudVoice() }
     private var usedSystem = false
     private var usedCloud = false
+    @Volatile private var lastWasRussian = false
+    @Volatile private var lastUsedSystem = false
     @Volatile private var measurable = false
 
     val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady && settings.speechLanguage != "ru"
@@ -35,12 +37,15 @@ class Speaker(context: Context) {
 
     val lastError: String?
         get() = when {
-            usedSystem -> system.lastError
+            lastWasRussian -> system.lastError
             cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id } -> cloud.lastError
+            lastUsedSystem -> system.lastError
             else -> Kokoro.lastError
         }
 
     fun speak(text: String, onDone: () -> Unit = {}) {
+        lastWasRussian = isRussianText(text)
+        lastUsedSystem = false
         // Kokoro's bundled model is English-only. Russian must never be sent to it or to a
         // cloud provider just because the user selected one for English speech.
         if (isRussianText(text)) {
@@ -59,12 +64,14 @@ class Speaker(context: Context) {
 
     private fun speakSystem(text: String, onDone: () -> Unit) {
         usedSystem = true
+        lastUsedSystem = true
         measurable = false
         system.speak(text, onDone)
     }
 
     private fun speakLocally(text: String, onDone: () -> Unit) {
         if (kokoroReady && settings.voiceEngine != "system") {
+            lastUsedSystem = false
             measurable = true
             Kokoro.speak(app, text, settings.kokoroSpeaker, settings.voiceSpeed, onDone)
         } else {
