@@ -17,10 +17,7 @@ class CommandListener(private val context: Context) {
 
     fun listen(onResult: (String?) -> Unit) = listen(null, onResult)
 
-    /**
-     * [language] is a BCP-47 tag such as "hi-IN". Google's Hindi recognizer also understands Hinglish (English words
-     * inside Hindi sentences) and may answer in Devanagari or Roman letters; the command router accepts both.
-     */
+    /** [language] is an optional BCP-47 tag, for example "ru-RU" or "en-US". */
     fun listen(language: String?, onResult: (String?) -> Unit) {
         cancel()
         if (!SpeechRecognizer.isRecognitionAvailable(context)) { onResult(null); return }
