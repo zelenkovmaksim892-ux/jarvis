@@ -23,6 +23,7 @@ class Speaker(context: Context) {
     private var usedSystem = false
     private var usedCloud = false
     @Volatile private var lastWasRussian = false
+    @Volatile private var lastUsedCloud = false
     @Volatile private var lastUsedSystem = false
     @Volatile private var measurable = false
 
@@ -38,13 +39,14 @@ class Speaker(context: Context) {
     val lastError: String?
         get() = when {
             lastWasRussian -> system.lastError
-            cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id } -> cloud.lastError
+            lastUsedCloud -> cloud.lastError
             lastUsedSystem -> system.lastError
             else -> Kokoro.lastError
         }
 
     fun speak(text: String, onDone: () -> Unit = {}) {
         lastWasRussian = isRussianText(text)
+        lastUsedCloud = false
         lastUsedSystem = false
         // Kokoro's bundled model is English-only. Russian must never be sent to it or to a
         // cloud provider just because the user selected one for English speech.
@@ -55,6 +57,7 @@ class Speaker(context: Context) {
         val config = cloudConfig()
         if (config != null) {
             usedCloud = true
+            lastUsedCloud = true
             measurable = true
             cloud.speak(config, text, settings.voiceSpeed, onDone) { speakLocally(text, onDone) }
         } else {
