@@ -27,6 +27,9 @@
     <string name="talk">Говорить</string>
     <string name="run_command">Выполнить команду</string>
     <string name="task_history">История задач</string>
+    <string name="chat_title">Разговор</string>
+    <string name="chat_you">Вы</string>
+    <string name="chat_jarvis">ДЖАРВИС</string>
     <string name="wake_example">Попробуйте: «%1$s, напиши маме, что я уже в пути»</string>
     <string name="phase_off">Выключен</string>
     <string name="phase_ready">Готов</string>
