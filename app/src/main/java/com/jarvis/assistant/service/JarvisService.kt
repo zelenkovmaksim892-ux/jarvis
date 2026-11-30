@@ -376,10 +376,11 @@ class JarvisService : Service() {
         update(uiText("Слушаю…", "Listening…"))
         speaker.warmUp() // load the voice now, so the reply has no delay
         island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
+        val maxDurationMs = if (followUp) FOLLOW_UP_MS else settings.listeningMode.maxDurationMillis
         if (useOfflineAsr) {
             voice.start()
             // Keeps transcribing from the wake word on, so "Jarvis, call Mum" works in one breath.
-            voice.listenForCommand(if (followUp) FOLLOW_UP_MS else 7000) { text -> onHeard(text, followUp, interrupted) }
+            voice.listenForCommand(if (followUp) FOLLOW_UP_MS else 7000, maxDurationMs) { text -> onHeard(text, followUp, interrupted) }
             if (promptIfQuiet) main.postDelayed({
                 // Not muted: if the user starts talking over it, nothing is lost (a stray "yes" is stripped).
                 if (state == State.LISTENING_COMMAND && !voice.speechSinceWake && voice.partialText.isEmpty()) {
@@ -392,7 +393,8 @@ class JarvisService : Service() {
         } else {
             voice.stop() // Google's recognizer needs the microphone
             val heard: (String?) -> Unit = { text -> onHeard(text, followUp) }
-            if (followUp) google.listen(googleLanguage(), heard) else say(wakePrompt()) { google.listen(googleLanguage(), heard) }
+            if (followUp) google.listen(googleLanguage(), maxDurationMs, heard)
+            else say(wakePrompt()) { google.listen(googleLanguage(), maxDurationMs, heard) }
         }
     }
 
