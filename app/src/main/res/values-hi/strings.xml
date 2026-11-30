@@ -27,6 +27,7 @@
     <string name="talk">बोलें</string>
     <string name="run_command">आदेश चलाएं</string>
     <string name="task_history">कामों का इतिहास</string>
+    <string name="chat_title">बातचीत</string>
     <string name="wake_example">बोलकर देखें: “%1$s, text Mum I’m on my way”</string>
     <string name="phase_off">बंद</string>
     <string name="phase_ready">तैयार</string>
