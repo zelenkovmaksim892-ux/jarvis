@@ -203,7 +203,7 @@ class SettingsFragment : Fragment() {
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)
         val speaker = preview ?: Speaker(requireContext()).also { preview = it }
-        val sample = getString(if (settings.speechLanguage == "ru") R.string.preview_voice_sample_ru else R.string.preview_voice_sample, voice)
+        val sample = getString(R.string.preview_voice_sample, voice)
         speaker.speak(sample) {
             _ui?.let {
                 it.previewButton.isEnabled = true
