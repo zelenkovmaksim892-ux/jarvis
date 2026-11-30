@@ -362,7 +362,7 @@ class Settings(context: Context) {
 
     /** "en" = offline English; "ru" = Google Russian. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", if (Locale.getDefault().language == "ru") "ru" else "en") ?: "en"
+        get() = prefs.getString("speech_lang", null)?.let { if (it == "ru") "ru" else "en" } ?: if (Locale.getDefault().language == "ru") "ru" else "en"
         set(v) = prefs.edit().putString("speech_lang", if (v == "ru") v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
