@@ -34,7 +34,11 @@ class Speaker(context: Context) {
     }
 
     val lastError: String?
-        get() = if (cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id }) cloud.lastError else Kokoro.lastError
+        get() = when {
+            usedSystem -> system.lastError
+            cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id } -> cloud.lastError
+            else -> Kokoro.lastError
+        }
 
     fun speak(text: String, onDone: () -> Unit = {}) {
         // Kokoro's bundled model is English-only. Russian must never be sent to it or to a
@@ -82,7 +86,11 @@ class Speaker(context: Context) {
         if (usedSystem) system.stop()
     }
 
-    fun level(): Float? = if (measurable) AudioOut.level() else null
+    fun level(): Float? = when {
+        measurable -> AudioOut.level()
+        usedSystem -> system.level()
+        else -> null
+    }
 
     fun shutdown() {
         stop()
