@@ -88,7 +88,7 @@ object FastCommandRouter {
     private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo)$""")
     private val TAP_GENERIC = setOf("it", "this", "that", "screen", "anywhere", "here", "there", "something")
 
-    private val OPEN_A = Regex("""^(?:open|launch|start|run|go to|switch to|kholo|открой|откройте|запусти|запустите)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
+    private val OPEN_A = Regex("""^(?:(?:can|could|would) you )?(?:open|launch|start|run|go to|switch to|kholo|открой|откройте|запусти|запустите)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
     private val OPEN_B = Regex("""^(.+?)(?: app| application)? (?:kholo|khol do|khol de|kholna|khol dena|chalao|chala do|chalu karo|chalu kar do|open karo|open kar do|launch karo|start karo|dikhao|dikha do|открой|откройте|запусти|запустите)$""")
     private val OPEN_BLOCKED = setOf("it", "this", "that", "something", "anything", "a", "an", "one", "up")
 
