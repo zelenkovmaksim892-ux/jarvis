@@ -41,15 +41,10 @@ object AssistantSection {
 
         val langChips = view.findViewById<ChipGroup>(R.id.speechLangChips)
         val langHint = view.findViewById<TextView>(R.id.speechLangHint)
-        langChips.addChoice(context.getString(R.string.lang_en), "en")
+        // Единственный поддерживаемый язык приложения и голосового общения — русский.
         langChips.addChoice(context.getString(R.string.lang_ru), "ru")
-        langChips.select(settings.speechLanguage)
-        langHint.setText(langText(settings.speechLanguage))
-        langChips.setOnCheckedStateChangeListener { _, _ ->
-            val lang = langChips.selectedTag ?: "en"
-            settings.speechLanguage = lang
-            langHint.setText(langText(lang))
-        }
+        langChips.select("ru")
+        langHint.setText(R.string.lang_ru_hint)
 
         view.findViewById<MaterialSwitch>(R.id.confirmSwitch).apply {
             isChecked = true
