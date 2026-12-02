@@ -3,7 +3,7 @@ package com.jarvis.assistant.ui
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+import android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -13,6 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.jarvis.assistant.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -36,9 +37,9 @@ class BackgroundStepTest {
     }
 
     @Test
-    fun manifestDeclaresBatteryPermission() {
+    fun manifestAvoidsRestrictedBatteryExemptionPermission() {
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
-        assertTrue(info.requestedPermissions!!.contains(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS))
+        assertFalse(info.requestedPermissions.orEmpty().contains(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS))
     }
 
     @Test
@@ -55,7 +56,7 @@ class BackgroundStepTest {
                 assertEquals("Stay awake for you", title.text)
 
                 primary.performClick() // ALLOW
-                assertEquals(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, shadowOf(a).nextStartedActivity.action)
+                assertEquals(ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, shadowOf(a).nextStartedActivity.action)
 
                 // User comes back without allowing it: they must not be stuck.
                 scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)

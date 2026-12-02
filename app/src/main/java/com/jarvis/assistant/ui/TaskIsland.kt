@@ -233,6 +233,9 @@ class TaskIsland(private val service: AccessibilityService) {
         b.approvalPanel.visibility = if (approvalPending) View.VISIBLE else View.GONE
         b.expActions.visibility = View.VISIBLE
         if (approvalPending) {
+            // Reject touches obscured by another window; approval must be an explicit, trusted tap.
+            b.approvalAllow.filterTouchesWhenObscured = true
+            b.approvalDeny.filterTouchesWhenObscured = true
             b.approvalTitle.text = task ?: "Подтверждение действия"
             b.approvalDetails.text = status
             val approvalIcon = when {
