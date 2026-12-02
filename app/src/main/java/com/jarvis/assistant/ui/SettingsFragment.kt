@@ -82,7 +82,7 @@ class SettingsFragment : Fragment() {
         // About you
         ui.notes.setText(settings.personalNotes)
         ui.appTips.setText(settings.appTips)
-        ui.maxSteps.setText(settings.maxSteps.toString())
+        ui.maxSteps.setText(java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault()).format(settings.maxSteps))
         ui.islandSwitch.isChecked = settings.showIsland
         ui.islandSwitch.setOnCheckedChangeListener { _, v -> settings.showIsland = v }
         ui.screenshotSwitch.isChecked = settings.allowScreenshots

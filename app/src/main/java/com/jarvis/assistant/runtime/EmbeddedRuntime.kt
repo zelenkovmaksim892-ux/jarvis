@@ -2,6 +2,8 @@ package com.jarvis.assistant.runtime
 
 import android.content.Context
 import android.os.SystemClock
+import android.os.storage.StorageManager
+import java.lang.ref.WeakReference
 import android.util.Log
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.ai.Connectivity
@@ -95,7 +97,7 @@ class EmbeddedRuntime private constructor(context: Context) {
     private fun downloadNow() {
         var lastReason = "unknown"
         for (url in RuntimeConfig.MODEL_URLS) {
-            val d = GgufDownloader(url, modelFile())
+            val d = GgufDownloader(url, modelFile(), freeSpace = ::allocatableModelSpace)
             downloader = d
             var lastPct = -1
             val result = d.download(
@@ -259,14 +261,21 @@ class EmbeddedRuntime private constructor(context: Context) {
         }
     }
 
+    private fun allocatableModelSpace(): Long = runCatching {
+        val storage = app.getSystemService(StorageManager::class.java)
+        storage.getAllocatableBytes(storage.getUuidForPath(app.filesDir))
+    }.getOrDefault(0L)
+
     companion object {
         private const val TAG = "EmbeddedRuntime"
         private const val START_WAIT_MS = 45_000L
         private const val CHECK_EVERY_MS = 15_000L
 
-        @Volatile private var instance: EmbeddedRuntime? = null
+        @Volatile private var instance: WeakReference<EmbeddedRuntime>? = null
 
         fun get(context: Context): EmbeddedRuntime =
-            instance ?: synchronized(this) { instance ?: EmbeddedRuntime(context).also { instance = it } }
+            instance?.get() ?: synchronized(this) {
+                instance?.get() ?: EmbeddedRuntime(context).also { instance = WeakReference(it) }
+            }
     }
 }

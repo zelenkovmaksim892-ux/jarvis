@@ -60,6 +60,7 @@ import com.jarvis.assistant.ui.MainActivity
 import com.jarvis.assistant.voice.CommandListener
 import com.jarvis.assistant.voice.Speaker
 import com.jarvis.assistant.voice.VoiceInput
+import java.lang.ref.WeakReference
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -146,7 +147,7 @@ class JarvisService : Service() {
         listOf("vosk-model", "kws.old").forEach { java.io.File(filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
         settings = Settings(this)
         speaker = Speaker(this)
-        activeSpeaker = speaker
+        activeSpeaker = WeakReference(speaker)
         voice = VoiceInput(this) { onWakeWord() }
         voice.customWakePhrase = settings.wakePromptPhrase
         voice.earlyAccept = { text -> FastCommandRouter.earlyAcceptDelayMs(text) }
@@ -242,7 +243,7 @@ class JarvisService : Service() {
         runCatching { if (settings.embeddedRuntimeEnabled) runtime.stop("service destroyed") }
         destroyed = true
         speaking = false
-        if (activeSpeaker === speaker) activeSpeaker = null
+        if (activeSpeaker?.get() === speaker) activeSpeaker = null
         running = false
         phase = Phase.OFF
         status = "Offline"
@@ -1188,8 +1189,8 @@ class JarvisService : Service() {
 
         @Volatile var speaking = false
             private set
-        @Volatile private var activeSpeaker: Speaker? = null
-        val speechLevel: Float? get() = activeSpeaker?.level()
+        @Volatile private var activeSpeaker: WeakReference<Speaker>? = null
+        val speechLevel: Float? get() = activeSpeaker?.get()?.level()
 
         @Volatile var running = false
             private set

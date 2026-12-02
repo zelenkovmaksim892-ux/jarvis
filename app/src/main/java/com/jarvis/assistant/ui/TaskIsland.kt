@@ -235,16 +235,13 @@ class TaskIsland(private val service: AccessibilityService) {
         if (approvalPending) {
             b.approvalTitle.text = task ?: "Подтверждение действия"
             b.approvalDetails.text = status
-            b.approvalIcon.setImageResource(
-                when {
-                    approvalIconName.contains("send", true) || status.contains("сообщ", true) || status.contains("отправ", true) -> R.drawable.ic_send
-                    approvalIconName.contains("delete", true) || status.contains("удал", true) -> R.drawable.ic_delete
-                    approvalIconName.contains("open", true) || status.contains("откры", true) -> R.drawable.ic_home
-                    else -> R.drawable.ic_touch
-                }
-            )
-            protectApprovalButton(b.approvalAllow)
-            protectApprovalButton(b.approvalDeny)
+            val approvalIcon = when {
+                approvalIconName.contains("send", true) || status.contains("сообщ", true) || status.contains("отправ", true) -> R.drawable.ic_send
+                approvalIconName.contains("delete", true) || status.contains("удал", true) -> R.drawable.ic_delete
+                approvalIconName.contains("open", true) || status.contains("откры", true) -> R.drawable.ic_home
+                else -> R.drawable.ic_touch
+            }
+            b.approvalTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(approvalIcon, 0, 0, 0)
             b.approvalAllow.setOnClickListener { resolveApproval(true) }
             b.approvalDeny.setOnClickListener { resolveApproval(false) }
         }
@@ -267,14 +264,6 @@ class TaskIsland(private val service: AccessibilityService) {
         }
         b.expSecondary.setText(R.string.open_jarvis)
         b.expSecondary.setOnClickListener { openApp() }
-    }
-
-    /** Reject approval taps obscured by another window (tapjacking / overlay attacks). */
-    private fun protectApprovalButton(button: View) {
-        button.filterTouchesWhenObscured = true
-        button.setOnTouchListener { _, event ->
-            isObscuredTouch(event.flags, Build.VERSION.SDK_INT)
-        }
     }
 
     private fun openApp() {
@@ -354,9 +343,7 @@ class TaskIsland(private val service: AccessibilityService) {
         val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Jarvis)))
         b.compact.setOnClickListener { expand() }
         b.expHeader.setOnClickListener { collapse() }
-        b.root.setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) { collapse(); true } else false
-        }
+        b.root.onOutsideTouch = { collapse() }
         // Keep live content (what you're saying) fresh while listening.
         var lastHeard = ""
         b.island.onFrame = {
@@ -395,8 +382,11 @@ class TaskIsland(private val service: AccessibilityService) {
     }
 
     companion object {
+        private const val PARTIALLY_OBSCURED_FLAG = 0x00000002
+
         internal fun isObscuredTouch(flags: Int, sdk: Int): Boolean {
-            val partialFlag = if (sdk >= 29) MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED else 0
+            // API 29 added this flag; use its stable bit value behind the SDK guard.
+            val partialFlag = if (sdk >= 29) PARTIALLY_OBSCURED_FLAG else 0
             return flags and (MotionEvent.FLAG_WINDOW_IS_OBSCURED or partialFlag) != 0
         }
 
@@ -416,10 +406,8 @@ class TaskIsland(private val service: AccessibilityService) {
                     ).top
                 }
             }
-            if (top <= 0) {
-                val id = res.getIdentifier("status_bar_height", "dimen", "android")
-                top = if (id > 0) res.getDimensionPixelSize(id) else (24 * res.displayMetrics.density).toInt()
-            }
+            // Avoid reflecting into undocumented Android resources on API 26–29.
+            if (top <= 0) top = (24 * res.displayMetrics.density).toInt()
             return top + gap
         }
     }

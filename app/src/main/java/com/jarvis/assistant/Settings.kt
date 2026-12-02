@@ -382,9 +382,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("local_autostart", true)
         set(v) = prefs.edit().putBoolean("local_autostart", v).apply()
 
-    /** Script installed by termux/install-termux.sh. Must be an absolute path inside Termux. */
+    /** Script installed by termux/install-termux.sh, relative to Termux's home directory. */
     var termuxScriptPath: String
-        get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT) ?: DEFAULT_TERMUX_SCRIPT
+        get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT)?.let {
+            if (it.contains("com.termux") && it.endsWith("/files/home/.jarvis/start-llama.sh")) DEFAULT_TERMUX_SCRIPT else it
+        } ?: DEFAULT_TERMUX_SCRIPT
         set(v) = prefs.edit().putString("termux_script", v.ifBlank { DEFAULT_TERMUX_SCRIPT }).apply()
 
     /** Local date (yyyy-MM-dd) of the last daily greeting. Kept across restarts so Jarvis greets once per day. */
@@ -430,7 +432,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("model_download_mobile", v).apply()
 
     companion object {
-        const val DEFAULT_TERMUX_SCRIPT = "/data/data/com.termux/files/home/.jarvis/start-llama.sh"
+        const val DEFAULT_TERMUX_SCRIPT = ".jarvis/start-llama.sh"
     }
 }
 

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.util.Log
+import java.io.File
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
@@ -113,9 +114,11 @@ object LocalServerManager {
             val intent = Intent().apply {
                 setClassName(TERMUX_PACKAGE, TERMUX_RUN_COMMAND_SERVICE)
                 action = ACTION_RUN_COMMAND
-                putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
+                val termuxDataDir = File(pm.getApplicationInfo(TERMUX_PACKAGE, 0).dataDir)
+                val termuxFiles = File(termuxDataDir, "files")
+                putExtra("com.termux.RUN_COMMAND_PATH", File(termuxFiles, "usr/bin/bash").absolutePath)
                 putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", bashCommand))
-                putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+                putExtra("com.termux.RUN_COMMAND_WORKDIR", File(termuxFiles, "home").absolutePath)
                 putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
                 putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
             }

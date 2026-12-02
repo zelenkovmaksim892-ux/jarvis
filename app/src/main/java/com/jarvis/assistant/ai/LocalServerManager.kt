@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.util.Log
+import java.io.File
 import com.jarvis.assistant.Settings
 
 /**
@@ -33,6 +34,13 @@ class LocalServerManager(context: Context, private val settings: Settings) {
         false
     }
 
+    private fun termuxHome(): File {
+        val dataDir = app.packageManager.getApplicationInfo(TERMUX_PACKAGE, 0).dataDir
+        return File(File(dataDir, "files"), "home")
+    }
+
+    private fun termuxScriptPath(): String = File(termuxHome(), settings.termuxScriptPath).absolutePath
+
     /** Asks Termux to run the start script. The script itself refuses to start a second server. */
     fun requestStart(): StartResult {
         val result = when {
@@ -43,9 +51,9 @@ class LocalServerManager(context: Context, private val settings: Settings) {
             else -> try {
                 val intent = Intent(RUN_COMMAND_ACTION)
                     .setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
-                    .putExtra("com.termux.RUN_COMMAND_PATH", settings.termuxScriptPath)
+                    .putExtra("com.termux.RUN_COMMAND_PATH", termuxScriptPath())
                     .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf<String>())
-                    .putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+                    .putExtra("com.termux.RUN_COMMAND_WORKDIR", termuxHome().absolutePath)
                     .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
                 if (app.startService(intent) != null) StartResult.SENT else StartResult.FAILED
             } catch (_: SecurityException) {

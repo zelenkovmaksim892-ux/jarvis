@@ -145,7 +145,7 @@ class HomeFragment : Fragment() {
         for (message in messages) {
             val user = message.fromUser
             val bubble = TextView(ctx).apply {
-                text = getString(if (user) R.string.chat_you else R.string.chat_jarvis) + "\n" + message.text
+                text = getString(R.string.chat_message, getString(if (user) R.string.chat_you else R.string.chat_jarvis), message.text)
                 textSize = 14f
                 setTextColor(ctx.color(if (user) R.color.on_accent else R.color.text))
                 setPadding(dp(14), dp(10), dp(14), dp(10))
