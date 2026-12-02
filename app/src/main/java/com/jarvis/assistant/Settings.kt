@@ -6,6 +6,7 @@ import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.Locale
 import java.security.SecureRandom
 
 /** The kind of wire API a provider speaks. */
@@ -95,6 +96,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
+    val wakePromptDisplay get() = if (customWakePhrase.isEmpty() && speechLanguage == "ru") "Джарвис" else wakePromptPhrase
 
     var wakeWordEnabled: Boolean
         get() = prefs.getBoolean("wake_enabled", true)
@@ -358,10 +360,10 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
+    /** "en" = offline English; "ru" = Google Russian. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
+        get() = prefs.getString("speech_lang", null)?.let { if (it == "ru") "ru" else "en" } ?: if (Locale.getDefault().language == "ru") "ru" else "en"
+        set(v) = prefs.edit().putString("speech_lang", if (v == "ru") v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean

@@ -3,19 +3,23 @@ package com.jarvis.assistant.router
 import java.text.Normalizer
 
 /**
- * Turns what the speech recognizer heard (English, Hinglish in Roman letters, or Devanagari) into one plain,
- * lower-case Roman form the command parser can match. Pure logic, no Android classes.
+ * Turns what the speech recognizer heard (English, Russian, Hinglish in Roman letters, or Devanagari) into one plain,
+ * lower-case normalized text the command parser can match. Pure logic, no Android classes.
  */
 object Lexicon {
     private const val DEVANAGARI_DIGITS = "०१२३४५६७८९"
     private val AM_PM = Regex("""\b([ap])\.\s?m\b\.?""")
-    private val PUNCTUATION = Regex("""[^\p{L}\p{M}\p{N}:+\s]""")
+    private val PUNCTUATION = Regex("""(?U)[^\p{L}\p{M}\p{N}:+\s]""")
     private val LEADING_PHRASES = listOf("can you", "could you", "would you", "will you", "can u")
-    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe")
-    private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi")
+    private val LEADING = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "plz", "pls", "kindly", "zara", "jara", "mujhe", "пожалуйста", "плиз", "привет", "здравствуй")
+    private val TRAILING = setOf("please", "plz", "pls", "na", "yaar", "jaldi", "now", "abhi", "пожалуйста", "плиз")
 
     /** Devanagari spellings are matched without nukta, so keys and input go through [devKey]. */
-    private fun devKey(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", "")
+    private fun devKey(s: String): String =
+        Normalizer.normalize(
+            Normalizer.normalize(s, Normalizer.Form.NFD).replace("\u093C", ""),
+            Normalizer.Form.NFC
+        )
 
     private val WORDS: Map<String, String> = mapOf(
         // verbs and helpers
@@ -48,10 +52,13 @@ object Lexicon {
         "जीमेल" to "gmail", "टेलीग्राम" to "telegram", "स्पॉटिफाई" to "spotify", "कैलकुलेटर" to "calculator", "गैलरी" to "gallery",
         "फोटो" to "photos", "फोटोज" to "photos", "फोन" to "phone", "मैसेज" to "messages", "मैसेजेस" to "messages", "प्ले" to "play",
         "स्टोर" to "store", "नेटफ्लिक्स" to "netflix", "अमेज़न" to "amazon", "अमेजन" to "amazon", "पेटीएम" to "paytm", "फोनपे" to "phonepe",
+        "ютуб" to "youtube", "ютьюб" to "youtube", "ватсап" to "whatsapp", "вотсап" to "whatsapp", "ватсапп" to "whatsapp",
+        "телеграм" to "telegram", "инстаграм" to "instagram", "инста" to "instagram", "фейсбук" to "facebook",
+        "гугл" to "google", "хром" to "chrome", "джарвис" to "jarvis",
         "ट्विटर" to "twitter", "स्नैपचैट" to "snapchat", "घड़ी" to "clock", "घडी" to "clock",
     ).mapKeys { devKey(it.key) }
 
-    /** Lower-case, no punctuation, Devanagari words and digits turned into Roman, single spaces. */
+    /** Lower-case normalized text with Unicode letters and numbers preserved and punctuation removed. */
     fun normalize(raw: String): String {
         var t = devKey(raw.lowercase())
         t = buildString(t.length) {

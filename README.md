@@ -6,7 +6,7 @@
 
 **A voice assistant for Android that uses your phone for you.**
 
-Say *"Hey Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat, types the message, sends it and tells you when it's done. It works with Claude, OpenAI, or a model running on your own computer.
+Say *"Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat, types the message, sends it and tells you when it's done. It works with Claude, OpenAI, or a model running on your own computer.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
