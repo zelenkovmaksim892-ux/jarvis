@@ -64,6 +64,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     /** Set by [release]; a model load still in progress must not bring the microphone back. */
     @Volatile private var released = false
     private var thread: Thread? = null
+    @Volatile private var activeRecord: AudioRecord? = null
 
     /** Bumped by every start() and stop(), so a microphone thread that is still winding down can never run beside a new one. */
     @Volatile private var generation = 0
@@ -235,7 +236,10 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /** Opens the microphone and starts listening (for the wake word, and for commands when asked). */
     fun start() {
-        if (released || running || (spotter == null && recognizer == null)) return
+        // Never let a replacement microphone thread overlap one that is still unwinding native
+        // sherpa calls. This can happen when Android's AudioRecord.read() is slow to unblock.
+        if (released || running || thread?.isAlive == true || (spotter == null && recognizer == null)) return
+        thread = null
         running = true
         val gen = ++generation
         thread = Thread({ loop(gen) }, "jarvis-mic").apply { start() }
@@ -245,16 +249,44 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     fun stop() {
         running = false
         generation++
-        thread?.let { if (it !== Thread.currentThread()) it.join(1500) }
-        thread = null
+        // AudioRecord.read() may block. Explicitly stop the active recorder so the read returns
+        // promptly instead of merely waiting for the thread's generation check.
+        activeRecord?.let { recorder ->
+            runCatching {
+                if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) recorder.stop()
+            }.onFailure { Log.d(TAG, "AudioRecord stop while closing microphone", it) }
+        }
+        val micThread = thread
+        if (micThread != null && micThread !== Thread.currentThread()) {
+            micThread.join(MIC_STOP_TIMEOUT_MS)
+            if (!micThread.isAlive && thread === micThread) thread = null
+        } else if (micThread === Thread.currentThread()) {
+            thread = null
+        }
     }
 
     fun release() {
         released = true
         stop()
-        cancelCommand()
-        spotter?.release(); spotter = null
-        recognizer?.release(); recognizer = null
+        val micThread = thread
+        if (micThread?.isAlive == true && micThread !== Thread.currentThread()) {
+            // Native recognizer/keyword-spotter handles must outlive every in-flight JNI call.
+            Thread({
+                runCatching { micThread.join() }
+                cancelCommand()
+                releaseModels()
+            }, "jarvis-voice-release").apply { isDaemon = true; start() }
+        } else {
+            cancelCommand()
+            releaseModels()
+        }
+    }
+
+    private fun releaseModels() {
+        spotter?.release()
+        spotter = null
+        recognizer?.release()
+        recognizer = null
     }
 
     /**
@@ -366,6 +398,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                 source, SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, SAMPLE_RATE / 5 * 2),
             )
+            activeRecord = record
             if (withEcho) echoCanceller = runCatching {
                 if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(record.audioSessionId)?.apply { enabled = true } else null
             }.getOrNull()
@@ -465,6 +498,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         } finally {
             runCatching { record?.stop() }
             record?.release()
+            if (activeRecord === record) activeRecord = null
             echoCanceller?.release()
             wakeStream?.release()
             echoStream?.release(); echoStream = null; echoFor = null
@@ -565,6 +599,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     companion object {
         private const val TAG = "VoiceInput"
+        private const val MIC_STOP_TIMEOUT_MS = 3000L
         const val SAMPLE_RATE = 16000
         private const val END_OF_SPEECH_MS = 1300L
         private const val MAX_READ_ERRORS = 10
