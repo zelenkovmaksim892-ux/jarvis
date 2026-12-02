@@ -6,7 +6,6 @@ import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
-import java.util.Locale
 import java.security.SecureRandom
 
 /** The kind of wire API a provider speaks. */
@@ -360,10 +359,12 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English; "ru" = Google Russian. */
+    /** JARVIS is Russian-only: migrate old language preferences to Russian and reject other values. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", null)?.let { if (it == "ru") "ru" else "en" } ?: if (Locale.getDefault().language == "ru") "ru" else "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "ru") v else "en").apply()
+        get() = "ru"
+        set(@Suppress("UNUSED_PARAMETER") v) {
+            prefs.edit().putString("speech_lang", "ru").apply()
+        }
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean
