@@ -141,18 +141,18 @@ class ArcReactorView @JvmOverloads constructor(
             eye.reset()
             eye.apply {
                 moveTo(cx + sideScale * r * 0.08f, eyeY - r * 0.045f)
-                lineTo(cx + side * r * 0.39f, eyeY - r * 0.105f)
-                lineTo(cx + side * r * 0.32f, eyeY + r * 0.035f)
-                lineTo(cx + side * r * 0.12f, eyeY + r * 0.025f)
+                lineTo(cx + sideScale * r * 0.39f, eyeY - r * 0.105f)
+                lineTo(cx + sideScale * r * 0.32f, eyeY + r * 0.035f)
+                lineTo(cx + sideScale * r * 0.12f, eyeY + r * 0.025f)
                 close()
             }
             fill.color = Color.rgb(5, 20, 36)
             canvas.drawPath(eye, fill)
             fill.color = alpha(blue, (150 + 105 * pulse * power).toInt())
             canvas.drawOval(
-                cx + side * r * 0.34f - r * 0.105f,
+                cx + sideScale * r * 0.34f - r * 0.105f,
                 eyeY - r * 0.025f,
-                cx + side * r * 0.34f + r * 0.105f,
+                cx + sideScale * r * 0.34f + r * 0.105f,
                 eyeY + r * 0.025f,
                 fill,
             )
