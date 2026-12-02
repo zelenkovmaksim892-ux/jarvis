@@ -180,7 +180,7 @@ class FastCommandRouterTest {
         assertNull(p("listen in hindi"))
         assertNull(p("youtube kholo"))
         assertNull(p("turn on torch jalao"))
-        assertNull(p("\\u092f\\u0942\\u091f\\u094d\\u092f\\u0942\\u092c"))
+        assertNull(p("\u092f\u0942\u091f\u094d\u092f\u0942\u092c"))
     }
 
     @Test fun conversationIsNotACommand() {
