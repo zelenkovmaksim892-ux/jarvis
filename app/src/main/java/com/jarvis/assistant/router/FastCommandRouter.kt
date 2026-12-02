@@ -13,7 +13,7 @@ object FastCommandRouter {
         "chalao", "lagao", "dikhao", "batao", "dhundo", "dhoondo", "khojo", "jao",
         "wapas", "peeche", "upar", "neeche", "baje", "subah", "shaam", "raat",
         "gaana", "gaane", "agla", "pichla", "awaaz", "badhao", "ghatao", "roko",
-        "ruko", "mujhe", "yaar", "abhi", "kitna", "kitne", "kitni", "hai", "hain"
+        "ruko", "mujhe", "yaar", "abhi", "kitna", "kitne", "kitni", "hai", "hain", "ko", "par", "pe", "mein", "do", "de", "na", "chalo", "laga", "kijiye"
     )
 
     private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
