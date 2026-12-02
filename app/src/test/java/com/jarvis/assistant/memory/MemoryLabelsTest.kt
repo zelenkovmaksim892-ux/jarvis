@@ -14,8 +14,7 @@ import org.robolectric.annotation.Config
 class MemoryLabelsTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
-    @Test
-    @Config(qualifiers = "ru")
+    @Test @Config(qualifiers = "ru")
     fun storedEnglishLabelsAreShownInRussian() {
         val task = MemoryStore.Item(MemoryStore.Kind.TASK, 1, "open maps", "Completed · 23/11/2026 08:00")
         assertEquals("Завершено · 23/11/2026 08:00", MemoryLabels.detail(ctx, task))
