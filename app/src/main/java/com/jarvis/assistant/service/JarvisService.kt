@@ -194,7 +194,7 @@ class JarvisService : Service() {
             ACTION_WAKE_SETTINGS -> {
                 voice.customWakePhrase = settings.customWakePhrase
                 if (state == State.IDLE && voice.hasWakeWord && settings.wakeWordEnabled) {
-                    update(if (settings.speechLanguage == "ru") "Скажите «${settings.wakePromptDisplay}»" else "Say \"${settings.wakePromptPhrase}\"")
+                    update(if (settings.speechLanguage == "ru") "Скажите «${settings.wakePromptDisplay}»" else "Скажите «${settings.wakePromptDisplay}»")
                 }
             }
             ACTION_LISTEN -> if (state == State.IDLE) onWakeWord()
@@ -224,7 +224,7 @@ class JarvisService : Service() {
         when (s.phase) {
             EmbeddedRuntime.Phase.DOWNLOADING -> update(uiText("Скачиваю модель на устройство… ${if (s.percent >= 0) "${s.percent}%" else s.detail}", "Downloading the on-device model… ${if (s.percent >= 0) "${s.percent}%" else s.detail}"))
             EmbeddedRuntime.Phase.FAILED, EmbeddedRuntime.Phase.NO_MODEL -> if (s.detail.isNotBlank()) update(s.detail)
-            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update(if (settings.speechLanguage == "ru") "Локальная модель готова. Скажите «${settings.wakePromptDisplay}»" else "On-device model ready. Say \"${settings.wakePromptPhrase}\"")
+            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update(if (settings.speechLanguage == "ru") "Локальная модель готова. Скажите «${settings.wakePromptDisplay}»" else "Локальная модель готова. Скажите «${settings.wakePromptDisplay}»")
             else -> Unit
         }
     }
@@ -397,12 +397,12 @@ class JarvisService : Service() {
     }
 
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
-    private fun wakePrompt(): String = if (settings.speechLanguage == "ru") "Слушаю." else greeting.takeGreeting() ?: "Yes?"
+    private fun wakePrompt(): String = "Слушаю."
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
-    private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
+    private val useOfflineAsr get() = false
 
-    private fun googleLanguage(): String? = when (settings.speechLanguage) { "hi" -> "hi-IN"; "ru" -> "ru-RU"; else -> null }
+    private fun googleLanguage(): String? = "ru-RU"
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
@@ -1164,7 +1164,7 @@ class JarvisService : Service() {
         private const val TRIM_RUNNING_CRITICAL = 15 // ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 
         private const val CHAT_PROMPT = "You are Jarvis, a helpful Android phone assistant. " +
-            "Reply naturally and concisely in the user's language, including Russian, Hindi or Hinglish. " +
+            "Всегда отвечай пользователю только на русском языке. Названия моделей, брендов и технические идентификаторы не переводи. " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
