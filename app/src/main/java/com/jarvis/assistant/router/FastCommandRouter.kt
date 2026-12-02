@@ -8,6 +8,13 @@ import com.jarvis.assistant.ai.AiMode
  */
 object FastCommandRouter {
     private const val MAX_WORDS = 12
+    private val UNSUPPORTED_HINGLISH_WORDS = setOf(
+        "karo", "kar", "karna", "kholo", "khol", "chalu", "band", "bajao",
+        "chalao", "lagao", "dikhao", "batao", "dhundo", "dhoondo", "khojo", "jao",
+        "wapas", "peeche", "upar", "neeche", "baje", "subah", "shaam", "raat",
+        "gaana", "gaane", "agla", "pichla", "awaaz", "badhao", "ghatao", "roko",
+        "ruko", "mujhe", "yaar", "abhi", "kitna", "kitne", "kitni", "hai", "hain"
+    )
 
     private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
     private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho|говори|слушай|отвечай)(?: to me)?(?: in| me| mein| на)? )?(english|russian|русский|русском|английский|английском)(?: mode| режим)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
@@ -87,8 +94,11 @@ object FastCommandRouter {
 
     /** Returns the command if [raw] is a complete simple command, otherwise null. */
     fun parse(raw: String): FastCommand? {
+        // Hindi/Devanagari is intentionally unsupported: never route it as an executable command.
+        if (raw.any { it in '\u0900'..'\u097F' }) return null
         val t = Lexicon.clean(raw)
         if (t.isEmpty()) return null
+        if (t.split(' ').any { it in UNSUPPORTED_HINGLISH_WORDS }) return null
         val words = t.split(' ')
         if (words.size > MAX_WORDS) return null
         return mode(t) ?: language(t, words) ?: runtime(t)
