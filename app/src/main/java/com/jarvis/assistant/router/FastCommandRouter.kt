@@ -3,14 +3,14 @@ package com.jarvis.assistant.router
 import com.jarvis.assistant.ai.AiMode
 
 /**
- * The fast path: recognises simple phone commands in English, Russian, Hinglish and Devanagari Hindi so they run in
+ * The fast path: распознаёт простые команды телефона на русском языке so they run in
  * milliseconds without a language model. Anything it does not recognise returns null and goes to the model as before.
  */
 object FastCommandRouter {
     private const val MAX_WORDS = 12
 
     private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
-    private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho|говори|слушай|отвечай)(?: to me)?(?: in| me| mein| на)? )?(hindi|hinglish|english|russian|русский|русском|английский|английском|хинди)(?: mode| режим)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
+    private val LANG = Regex("""^(?:(?:говори|слушай|отвечай) )?(?:на )?(?:русском|русский)(?: языке)?$""")
 
     private val BACK = Regex("""^(?:go |press |navigate |take me )?back(?: button| karo| kar do| jao| chalo| ja)?$|^(?:peeche|piche|wapas|vapas)(?: jao| ja| chalo| karo| kar do)?$|^(?:назад|вернись назад|вернуться назад)$""")
     private val HOME = Regex("""^(?:go |press |take me |navigate |show )?(?:to )?(?:the )?home(?: screen| button| page)?(?: par| pe)?(?: jao| ja| chalo| karo| kar do| dikhao)?$|^(?:домой|на главный экран|главный экран)$""")
@@ -141,11 +141,7 @@ object FastCommandRouter {
     private fun language(t: String, words: List<String>): FastCommand? {
         val m = LANG.matchEntire(t) ?: return null
         if (words.size == 1) return null
-        return FastCommand.SetLanguage(when (m.groupValues[1]) {
-            "english", "английский", "английском" -> "en"
-            "russian", "русский", "русском" -> "ru"
-            else -> "hi"
-        })
+        return FastCommand.SetLanguage("ru")
     }
 
     private fun press(t: String): FastCommand? = when {
