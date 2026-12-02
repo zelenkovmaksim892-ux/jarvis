@@ -28,7 +28,7 @@ object Lexicon {
 
     fun normalize(raw: String): String {
         var text = raw.lowercase()
-        text = AM_PM.replace(text) { "\${it.groupValues[1]}m" }
+        text = AM_PM.replace(text) { "${it.groupValues[1]}m" }
         text = PUNCTUATION.replace(text, " ")
         return text.split(Regex("\\s+"))
             .filter(String::isNotEmpty)
