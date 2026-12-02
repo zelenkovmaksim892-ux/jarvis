@@ -67,7 +67,7 @@ import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.TimeUnit
 
 /**
- * Long-running foreground service: waits for "Hey Jarvis", listens for the command, runs the
+ * Long-running foreground service: waits for «ДЖАРВИС», listens for the command, runs the
  * phone agent on a worker thread, and speaks the result. Voice work happens on the main thread.
  */
 class JarvisService : Service() {
@@ -264,7 +264,7 @@ class JarvisService : Service() {
 
     // ---- Voice flow ----
     //
-    // A conversation: "Hey Jarvis" (or a follow-up straight after a reply) → listen → work → reply.
+    // A conversation: «ДЖАРВИС» (or a follow-up straight after a reply) → listen → work → reply.
     // The microphone stays open while Jarvis works and while it replies, so the user can interrupt
     // at any point: by saying "Hey Jarvis" or, during a reply, simply by talking over it.
 
@@ -968,7 +968,7 @@ class JarvisService : Service() {
         return conversation.toList()
     }
 
-    /** Goes back to waiting for "Hey Jarvis" (loading any models downloaded since). */
+    /** Goes back to waiting for «ДЖАРВИС» (loading any models downloaded since). */
     private fun resumeListening() {
         if (destroyed || !settings.switchedOn || state != State.IDLE) return
         voice.echoCancellation = settings.interruptByTalking
@@ -1164,7 +1164,7 @@ class JarvisService : Service() {
         private const val TRIM_RUNNING_CRITICAL = 15 // ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 
         private const val CHAT_PROMPT = "You are Jarvis, a helpful Android phone assistant. " +
-            "Reply naturally and concisely in the user's language, including Russian, Hindi or Hinglish. " +
+            "Always reply naturally and concisely in Russian. Keep proper names and technical or product terms unchanged when needed. " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
