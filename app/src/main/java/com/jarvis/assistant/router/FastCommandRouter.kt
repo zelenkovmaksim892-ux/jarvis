@@ -9,7 +9,7 @@ import com.jarvis.assistant.ai.AiMode
 object FastCommandRouter {
     private const val MAX_WORDS = 12
     private val UNSUPPORTED_HINGLISH_WORDS = setOf(
-        "karo", "kar", "karna", "kholo", "khol", "chalu", "band", "bajao",
+        "karo", "kar", "karna", "kholo", "khol", "chalu", "band", "bajao", "jalao", "jala", "bujhao", "bujha", "shuru",
         "chalao", "lagao", "dikhao", "batao", "dhundo", "dhoondo", "khojo", "jao",
         "wapas", "peeche", "upar", "neeche", "baje", "subah", "shaam", "raat",
         "gaana", "gaane", "agla", "pichla", "awaaz", "badhao", "ghatao", "roko",
