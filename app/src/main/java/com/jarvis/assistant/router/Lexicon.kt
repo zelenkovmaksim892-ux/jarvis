@@ -30,7 +30,7 @@ object Lexicon {
         var text = raw.lowercase()
         text = AM_PM.replace(text) { "\${it.groupValues[1]}m" }
         text = PUNCTUATION.replace(text, " ")
-        return text.split(Regex("\\\\s+"))
+        return text.split(Regex("\\s+"))
             .filter(String::isNotEmpty)
             .joinToString(" ") { RUSSIAN_APP_NAMES[it] ?: it }
     }
