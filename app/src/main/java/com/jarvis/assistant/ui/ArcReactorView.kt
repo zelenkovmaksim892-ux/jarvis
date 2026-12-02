@@ -44,6 +44,9 @@ class ArcReactorView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val head = Path()
     private val plate = Path()
+    private val leftEye = Path()
+    private val rightEye = Path()
+    private val jaw = Path()
     private val bounds = RectF()
     private val startTime = System.currentTimeMillis()
 
@@ -132,9 +135,12 @@ class ArcReactorView @JvmOverloads constructor(
 
         // Angular eye sockets and bright blue visor slits.
         val eyeY = cy - r * 0.12f
-        for (side in listOf(-1f, 1f)) {
-            val eye = Path().apply {
-                moveTo(cx + side * r * 0.08f, eyeY - r * 0.045f)
+        for (side in -1..1 step 2) {
+            val sideScale = side.toFloat()
+            val eye = if (side < 0) leftEye else rightEye
+            eye.reset()
+            eye.apply {
+                moveTo(cx + sideScale * r * 0.08f, eyeY - r * 0.045f)
                 lineTo(cx + side * r * 0.39f, eyeY - r * 0.105f)
                 lineTo(cx + side * r * 0.32f, eyeY + r * 0.035f)
                 lineTo(cx + side * r * 0.12f, eyeY + r * 0.025f)
@@ -156,7 +162,8 @@ class ArcReactorView @JvmOverloads constructor(
         stroke.strokeWidth = r * 0.024f
         stroke.color = alpha(steel, (170 * power).toInt())
         canvas.drawLine(cx, eyeY + r * 0.06f, cx, cy + r * 0.31f, stroke)
-        val jaw = Path().apply {
+        jaw.reset()
+        jaw.apply {
             moveTo(cx - r * 0.36f, cy + r * 0.34f)
             lineTo(cx - r * 0.22f, cy + r * 0.58f)
             lineTo(cx, cy + r * 0.66f)
