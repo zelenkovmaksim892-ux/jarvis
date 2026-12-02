@@ -24,7 +24,7 @@ import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import java.io.File
 
-/** The "Hey Jarvis" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
+/** The "Jarvis" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
 object WakeModel {
     const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2"
     const val ARCHIVE_SIZE = 17_626_723L
@@ -33,7 +33,7 @@ object WakeModel {
     const val JOINER = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
     val KEEP_FILES = setOf(ENCODER, DECODER, JOINER, "tokens.txt")
     /** BPE tokens from the model's bpe.model, with per-keyword boost (:) and threshold (#). Tuned: 18/18 hits, 0/60 false alarms. */
-    const val KEYWORDS = "▁HE Y ▁JA R VI S :2.0 #0.1 @HEY_JARVIS\n▁JA R VI S :2.0 #0.15 @JARVIS\n"
+    const val KEYWORDS = "▁JA R VI S :2.0 #0.15 @JARVIS\n"
     /** Listened for while Jarvis speaks: "stop" cuts it off even when the words are drowned by its own voice. */
     const val STOP_KEYWORD = "▁ST O P :2.0 #0.15 @STOP"
     fun dir(context: Context) = File(context.filesDir, "kws")
@@ -52,7 +52,7 @@ object SpeechModel {
 
 /**
  * Owns the microphone. Listens for the wake word, then transcribes the command from the same
- * audio stream, so nothing is lost between "Hey Jarvis" and what follows. Everything runs on
+ * audio stream, so nothing is lost between "Jarvis" and what follows. Everything runs on
  * the phone. Callbacks are delivered on the main thread.
  */
 class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
@@ -64,6 +64,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     /** Set by [release]; a model load still in progress must not bring the microphone back. */
     @Volatile private var released = false
     private var thread: Thread? = null
+    @Volatile private var activeRecord: AudioRecord? = null
 
     /** Bumped by every start() and stop(), so a microphone thread that is still winding down can never run beside a new one. */
     @Volatile private var generation = 0
@@ -235,7 +236,10 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /** Opens the microphone and starts listening (for the wake word, and for commands when asked). */
     fun start() {
-        if (released || running || (spotter == null && recognizer == null)) return
+        // Never let a replacement microphone thread overlap one that is still unwinding native
+        // sherpa calls. This can happen when Android's AudioRecord.read() is slow to unblock.
+        if (released || running || thread?.isAlive == true || (spotter == null && recognizer == null)) return
+        thread = null
         running = true
         val gen = ++generation
         thread = Thread({ loop(gen) }, "jarvis-mic").apply { start() }
@@ -245,16 +249,44 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     fun stop() {
         running = false
         generation++
-        thread?.let { if (it !== Thread.currentThread()) it.join(1500) }
-        thread = null
+        // AudioRecord.read() may block. Explicitly stop the active recorder so the read returns
+        // promptly instead of merely waiting for the thread's generation check.
+        activeRecord?.let { recorder ->
+            runCatching {
+                if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) recorder.stop()
+            }.onFailure { Log.d(TAG, "AudioRecord stop while closing microphone", it) }
+        }
+        val micThread = thread
+        if (micThread != null && micThread !== Thread.currentThread()) {
+            micThread.join(MIC_STOP_TIMEOUT_MS)
+            if (!micThread.isAlive && thread === micThread) thread = null
+        } else if (micThread === Thread.currentThread()) {
+            thread = null
+        }
     }
 
     fun release() {
         released = true
         stop()
-        cancelCommand()
-        spotter?.release(); spotter = null
-        recognizer?.release(); recognizer = null
+        val micThread = thread
+        if (micThread?.isAlive == true && micThread !== Thread.currentThread()) {
+            // Native recognizer/keyword-spotter handles must outlive every in-flight JNI call.
+            Thread({
+                runCatching { micThread.join() }
+                cancelCommand()
+                releaseModels()
+            }, "jarvis-voice-release").apply { isDaemon = true; start() }
+        } else {
+            cancelCommand()
+            releaseModels()
+        }
+    }
+
+    private fun releaseModels() {
+        spotter?.release()
+        spotter = null
+        recognizer?.release()
+        recognizer = null
     }
 
     /**
@@ -313,7 +345,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /**
      * Keeps the microphone open. If Android takes it away (another app, a call, a dead audio object) or silences it, the
-     * microphone is reopened with a growing pause, instead of leaving "Hey Jarvis" deaf until the service restarts.
+     * microphone is reopened with a growing pause, instead of leaving "Jarvis" deaf until the service restarts.
      */
     private fun loop(gen: Int) {
         var failures = 0
@@ -357,7 +389,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             // The "voice call" source switches on the phone's echo cancellation, so Jarvis's own voice
             // is largely removed from what the microphone hears and the user can talk over it.
             // Idle listening uses the plain recognition source: the "voice call" source runs the phone's call-quality noise
-            // suppression and gain control, which flattens quiet or distant speech and makes "Hey Jarvis" much harder to
+            // suppression and gain control, which flattens quiet or distant speech and makes "Jarvis" much harder to
             // catch. The call source (with echo cancellation) is used only while Jarvis is talking, so the user can interrupt.
             val withEcho = wantsEchoCancellation()
             openedWithEcho = withEcho
@@ -366,6 +398,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                 source, SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, SAMPLE_RATE / 5 * 2),
             )
+            activeRecord = record
             if (withEcho) echoCanceller = runCatching {
                 if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(record.audioSessionId)?.apply { enabled = true } else null
             }.getOrNull()
@@ -465,6 +498,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         } finally {
             runCatching { record?.stop() }
             record?.release()
+            if (activeRecord === record) activeRecord = null
             echoCanceller?.release()
             wakeStream?.release()
             echoStream?.release(); echoStream = null; echoFor = null
@@ -565,6 +599,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     companion object {
         private const val TAG = "VoiceInput"
+        private const val MIC_STOP_TIMEOUT_MS = 3000L
         const val SAMPLE_RATE = 16000
         private const val END_OF_SPEECH_MS = 1300L
         private const val MAX_READ_ERRORS = 10

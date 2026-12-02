@@ -6,6 +6,7 @@ import com.jarvis.assistant.ai.AiMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.Locale
 import java.security.SecureRandom
 
 /** The kind of wire API a provider speaks. */
@@ -87,7 +88,7 @@ class Settings(context: Context) {
 
     /** Whether the model may request screenshots (needs a vision-capable model and Android 11+). */
     var allowScreenshots: Boolean
-        get() = prefs.getBoolean("screenshots", true)
+        get() = prefs.getBoolean("screenshots", false)
         set(v) = prefs.edit().putBoolean("screenshots", v).apply()
 
     var customWakePhrase: String
@@ -95,6 +96,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
+    val wakePromptDisplay get() = if (customWakePhrase.isEmpty() && speechLanguage == "ru") "Джарвис" else wakePromptPhrase
 
     var wakeWordEnabled: Boolean
         get() = prefs.getBoolean("wake_enabled", true)
@@ -358,10 +360,10 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
+    /** "en" = offline English; "ru" = Google Russian. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
+        get() = prefs.getString("speech_lang", null)?.let { if (it == "ru") "ru" else "en" } ?: if (Locale.getDefault().language == "ru") "ru" else "en"
+        set(v) = prefs.edit().putString("speech_lang", if (v == "ru") v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean
@@ -380,9 +382,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("local_autostart", true)
         set(v) = prefs.edit().putBoolean("local_autostart", v).apply()
 
-    /** Script installed by termux/install-termux.sh. Must be an absolute path inside Termux. */
+    /** Script installed by termux/install-termux.sh, relative to Termux's home directory. */
     var termuxScriptPath: String
-        get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT) ?: DEFAULT_TERMUX_SCRIPT
+        get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT)?.let {
+            if (it.contains("com.termux") && it.endsWith("/files/home/.jarvis/start-llama.sh")) DEFAULT_TERMUX_SCRIPT else it
+        } ?: DEFAULT_TERMUX_SCRIPT
         set(v) = prefs.edit().putString("termux_script", v.ifBlank { DEFAULT_TERMUX_SCRIPT }).apply()
 
     /** Local date (yyyy-MM-dd) of the last daily greeting. Kept across restarts so Jarvis greets once per day. */
@@ -428,7 +432,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("model_download_mobile", v).apply()
 
     companion object {
-        const val DEFAULT_TERMUX_SCRIPT = "/data/data/com.termux/files/home/.jarvis/start-llama.sh"
+        const val DEFAULT_TERMUX_SCRIPT = ".jarvis/start-llama.sh"
     }
 }
 

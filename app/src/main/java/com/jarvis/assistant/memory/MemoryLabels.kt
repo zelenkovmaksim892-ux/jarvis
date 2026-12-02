@@ -5,7 +5,8 @@ import com.jarvis.assistant.R
 
 /**
  * Shows the labels [MemoryStore] saves (task states, kinds of memory) in the app's language. The database keeps them
- * in English, so changing the phone's language never changes what is stored.
+ * in English, so changing the phone's language never changes what is stored. User-facing
+ * translations live in the matching values-* resource folders, including values-ru.
  */
 object MemoryLabels {
     private val WORDS = mapOf(

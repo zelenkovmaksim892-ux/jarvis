@@ -11,9 +11,9 @@ interface VoiceEngine {
 }
 
 /**
- * The voice Jarvis talks with: a cloud voice or Kokoro when one is selected and available,
- * otherwise Android's built-in voice. If a cloud voice fails (no internet, bad key), that sentence
- * is spoken locally instead, so Jarvis never goes silent. Settings are read on every call.
+ * Routes Cyrillic replies to Android's Russian system TTS. The bundled Kokoro model is English-only,
+ * so sending Russian text to it produces the wrong language. Russian speech uses the phone's
+ * installed voice and does not require a paid API key.
  */
 class Speaker(context: Context) {
     private val app = context.applicationContext
@@ -22,26 +22,42 @@ class Speaker(context: Context) {
     private val cloud by lazy { CloudVoice() }
     private var usedSystem = false
     private var usedCloud = false
-    /** Whether the current speech can report its loudness (everything except Android's voice). */
+    @Volatile private var lastWasRussian = false
+    @Volatile private var lastUsedCloud = false
+    @Volatile private var lastUsedSystem = false
     @Volatile private var measurable = false
 
-    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady
-
+    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady && settings.speechLanguage != "ru"
     private val kokoroReady get() = Kokoro.isInstalled(app) && !Kokoro.failed
 
-    /** The cloud voice's settings, or null if a cloud voice isn't selected or has no key yet. */
+    private fun isRussianText(text: String): Boolean = text.any { it in '\u0400'..'\u04FF' }
+
     private fun cloudConfig() = CLOUD_VOICES.firstOrNull { it.id == settings.voiceEngine }?.let { preset ->
         settings.cloudVoice(preset.id).takeIf { !preset.needsKey || it.apiKey.isNotBlank() }
     }
 
-    /** The last problem with the chosen voice, for Settings. */
     val lastError: String?
-        get() = if (cloudConfig() != null || settings.voiceEngine in CLOUD_VOICES.map { it.id }) cloud.lastError else Kokoro.lastError
+        get() = when {
+            lastWasRussian -> system.lastError
+            lastUsedCloud -> cloud.lastError
+            lastUsedSystem -> system.lastError
+            else -> Kokoro.lastError
+        }
 
     fun speak(text: String, onDone: () -> Unit = {}) {
+        lastWasRussian = isRussianText(text)
+        lastUsedCloud = false
+        lastUsedSystem = false
+        // Kokoro's bundled model is English-only. Russian must never be sent to it or to a
+        // cloud provider just because the user selected one for English speech.
+        if (isRussianText(text)) {
+            speakSystem(text, onDone)
+            return
+        }
         val config = cloudConfig()
         if (config != null) {
             usedCloud = true
+            lastUsedCloud = true
             measurable = true
             cloud.speak(config, text, settings.voiceSpeed, onDone) { speakLocally(text, onDone) }
         } else {
@@ -49,39 +65,42 @@ class Speaker(context: Context) {
         }
     }
 
+    private fun speakSystem(text: String, onDone: () -> Unit) {
+        usedSystem = true
+        lastUsedSystem = true
+        measurable = false
+        system.speak(text, onDone)
+    }
+
     private fun speakLocally(text: String, onDone: () -> Unit) {
-        // Kokoro when chosen, or as the fallback for a cloud voice; otherwise Android's voice.
         if (kokoroReady && settings.voiceEngine != "system") {
+            lastUsedSystem = false
             measurable = true
             Kokoro.speak(app, text, settings.kokoroSpeaker, settings.voiceSpeed, onDone)
         } else {
-            usedSystem = true
-            measurable = false
-            system.speak(text, onDone)
+            speakSystem(text, onDone)
         }
     }
 
-    /**
-     * Says that [text] will be spoken straight after the current speech, so the voice can make it
-     * meanwhile. Only Kokoro uses this; the other voices start quickly enough without it.
-     */
     fun prepare(text: String) {
-        if (cloudConfig() == null && kokoroReady && settings.voiceEngine != "system") {
+        if (!isRussianText(text) && cloudConfig() == null && kokoroReady && settings.voiceEngine != "system") {
             Kokoro.prepare(app, text, settings.kokoroSpeaker, settings.voiceSpeed)
         }
     }
 
-    /** Load the voice now so the next reply starts without delay. */
     fun warmUp() { if (usingKokoro) Kokoro.warmUp(app) }
 
     fun stop() {
-        Kokoro.stop() // stops the shared speaker output, whichever voice is using it
+        Kokoro.stop()
         if (usedCloud) cloud.stop()
         if (usedSystem) system.stop()
     }
 
-    /** Loudness of the speech playing now (0..1), or null if this voice can't tell. */
-    fun level(): Float? = if (measurable) AudioOut.level() else null
+    fun level(): Float? = when {
+        measurable -> AudioOut.level()
+        usedSystem -> system.level()
+        else -> null
+    }
 
     fun shutdown() {
         stop()

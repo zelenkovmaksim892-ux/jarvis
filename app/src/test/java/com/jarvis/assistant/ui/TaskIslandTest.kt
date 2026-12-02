@@ -64,8 +64,12 @@ class TaskIslandTest {
 
         island.finish(true, "Sent your wife 'I love you' on WhatsApp")
         snapshot(pill, "island_done.png")
-        idle(5000)
-        assertTrue("hidden after showing the result", views(service).isEmpty())
+        idle(119_999)
+        assertTrue("result stays visible for two minutes", island.isShowing)
+        idle(1)
+        assertFalse("hidden after two minutes", island.isShowing)
+        idle(250) // allow the exit animation to remove the overlay view
+        assertTrue(views(service).isEmpty())
     }
 
     @Test

@@ -64,7 +64,7 @@ class SettingsFragment : Fragment() {
 
         // Wake word
         refreshers += Setup.bindRows(activity, ui.wakeRow, listOf(Setup.Item.WAKE_WORD, Setup.Item.SPEECH))
-        ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptPhrase)
+        ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptDisplay)
         ui.customWake.setOnClickListener { editWakePhrase() }
         ui.wakeSwitch.isChecked = settings.wakeWordEnabled
         ui.bootSwitch.isChecked = settings.startOnBoot
@@ -82,7 +82,7 @@ class SettingsFragment : Fragment() {
         // About you
         ui.notes.setText(settings.personalNotes)
         ui.appTips.setText(settings.appTips)
-        ui.maxSteps.setText(settings.maxSteps.toString())
+        ui.maxSteps.setText(java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault()).format(settings.maxSteps))
         ui.islandSwitch.isChecked = settings.showIsland
         ui.islandSwitch.setOnCheckedChangeListener { _, v -> settings.showIsland = v }
         ui.screenshotSwitch.isChecked = settings.allowScreenshots
@@ -115,7 +115,7 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
             settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals("Jarvis", true) }.orEmpty()
-            ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptPhrase)
+            ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptDisplay)
             if (JarvisService.running) {
                 requireContext().startService(Intent(requireContext(), JarvisService::class.java).setAction(JarvisService.ACTION_WAKE_SETTINGS))
             }
@@ -203,14 +203,15 @@ class SettingsFragment : Fragment() {
         ui.previewButton.isEnabled = false
         ui.previewButton.text = getString(R.string.speaking_ellipsis)
         val speaker = preview ?: Speaker(requireContext()).also { preview = it }
-        speaker.speak("Good evening. This is the $voice voice. All systems are online and ready when you are.") {
+        val sample = getString(R.string.preview_voice_sample, voice)
+        speaker.speak(sample) {
             _ui?.let {
                 it.previewButton.isEnabled = true
                 it.previewButton.setText(R.string.preview_voice)
                 // If the voice had a problem, say so here rather than failing silently.
                 val error = speaker.lastError
                 // A voice that can't keep up with its own speech has to pause; say why.
-                val factor = Kokoro.realTimeFactor?.takeIf { cloud == null && error == null && settings.voiceEngine == "kokoro" && it > 1.1f }
+                val factor = Kokoro.realTimeFactor?.takeIf { cloud == null && error == null && settings.voiceEngine == "kokoro" && settings.speechLanguage != "ru" && it > 1.1f }
                 it.voiceError.visibility = if (error != null || factor != null) View.VISIBLE else View.GONE
                 it.voiceError.text = when {
                     factor != null -> it.root.context.getString(R.string.kokoro_slow, factor)

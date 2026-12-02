@@ -3,50 +3,57 @@ package com.jarvis.assistant.router
 import com.jarvis.assistant.ai.AiMode
 
 /**
- * The fast path: recognises simple phone commands in English, Hinglish and Devanagari Hindi so they run in
+ * The fast path: recognises simple phone commands in English and Russian so they run in
  * milliseconds without a language model. Anything it does not recognise returns null and goes to the model as before.
  */
 object FastCommandRouter {
     private const val MAX_WORDS = 12
+    private val UNSUPPORTED_HINGLISH_WORDS = setOf(
+        "karo", "kar", "karna", "kholo", "khol", "chalu", "band", "bajao", "jalao", "jala", "bujhao", "bujha", "shuru",
+        "chalao", "lagao", "dikhao", "batao", "dhundo", "dhoondo", "khojo", "jao",
+        "wapas", "peeche", "upar", "neeche", "baje", "subah", "shaam", "raat",
+        "gaana", "gaane", "agla", "pichla", "awaaz", "badhao", "ghatao", "roko",
+        "ruko", "mujhe", "yaar", "abhi", "kitna", "kitne", "kitni", "hai", "hain", "ko", "par", "pe", "mein", "do", "de", "na", "chalo", "laga", "kijiye"
+    )
 
-    private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on )?(offline|online|auto|automatic)(?: mode)?(?: on| karo| kar do| kar de| chalu karo)?$""")
-    private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho)(?: to me)?(?: in| me| mein)? )?(hindi|hinglish|english)(?: mode)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
+    private val MODE = Regex("""^(?:go |switch to |switch |use |set |turn on |режим )?(offline|online|auto|automatic|офлайн|оффлайн|онлайн|авто|автоматически)(?: mode| режим)?(?: on| karo| kar do| kar de| chalu karo)?$""")
+    private val LANG = Regex("""^(?:please )?(?:(?:speak|listen|talk|understand|reply|bolo|suno|samjho|говори|слушай|отвечай)(?: to me)?(?: in| me| mein| на)? )?(english|russian|русский|русском|английский|английском)(?: mode| режим)?(?: me| mein| on| karo| kar do| suno| samjho| bolo)*$""")
 
-    private val BACK = Regex("""^(?:go |press |navigate |take me )?back(?: button| karo| kar do| jao| chalo| ja)?$|^(?:peeche|piche|wapas|vapas)(?: jao| ja| chalo| karo| kar do)?$""")
-    private val HOME = Regex("""^(?:go |press |take me |navigate |show )?(?:to )?(?:the )?home(?: screen| button| page)?(?: par| pe)?(?: jao| ja| chalo| karo| kar do| dikhao)?$""")
-    private val RECENTS = Regex("""^(?:open |show |go to )?(?:the )?(?:recent apps?|recents?|app switcher)(?: kholo| dikhao| karo)?$""")
-    private val NOTIFICATIONS = Regex("""^(?:open |show |pull down |check )?(?:the )?(?:my )?notifications?(?: panel| shade| bar| drawer)?(?: kholo| dikhao| dikha do| karo)?$""")
-    private val QUICK_SETTINGS = Regex("""^(?:open |show |pull down )?(?:the )?quick settings?(?: panel)?(?: kholo| dikhao)?$""")
-    private val SCREENSHOT = Regex("""^(?:take |capture |grab )?(?:a )?(?:screenshot|screen shot|screen capture)(?: lo| le| karo| kar do| lena)?$""")
-    private val LOCK = Regex("""^lock(?: the)?(?: phone| screen| device| mobile)?(?: karo| kar do)?$|^(?:phone|screen) lock(?: karo| kar do)?$""")
+    private val BACK = Regex("""^(?:go |press |navigate |take me )?back(?: button| karo| kar do| jao| chalo| ja)?$|^(?:peeche|piche|wapas|vapas)(?: jao| ja| chalo| karo| kar do)?$|^(?:назад|вернись назад|вернуться назад)$""")
+    private val HOME = Regex("""^(?:go |press |take me |navigate |show )?(?:to )?(?:the )?home(?: screen| button| page)?(?: par| pe)?(?: jao| ja| chalo| karo| kar do| dikhao)?$|^(?:домой|на главный экран|главный экран)$""")
+    private val RECENTS = Regex("""^(?:open |show |go to )?(?:the )?(?:recent apps?|recents?|app switcher)(?: kholo| dikhao| karo)?$|^(?:последние приложения|недавние приложения)$""")
+    private val NOTIFICATIONS = Regex("""^(?:open |show |pull down |check )?(?:the )?(?:my )?notifications?(?: panel| shade| bar| drawer)?(?: kholo| dikhao| dikha do| karo)?$|^(?:открой )?уведомления(?: панель)?$""")
+    private val QUICK_SETTINGS = Regex("""^(?:open |show |pull down )?(?:the )?quick settings?(?: panel)?(?: kholo| dikhao)?$|^быстрые настройки$""")
+    private val SCREENSHOT = Regex("""^(?:take |capture |grab )?(?:a )?(?:screenshot|screen shot|screen capture)(?: lo| le| karo| kar do| lena)?$|^(?:сделай )?(?:скриншот|снимок экрана)$""")
+    private val LOCK = Regex("""^lock(?: the)?(?: phone| screen| device| mobile)?(?: karo| kar do)?$|^(?:phone|screen) lock(?: karo| kar do)?$|^(?:заблокируй|заблокировать)(?: телефон| экран)?$""")
 
-    private val SCROLL_OK = setOf("scroll", "swipe", "down", "up", "left", "right", "neeche", "niche", "upar", "oopar", "karo", "kar", "do", "the", "page", "screen", "a", "little", "bit", "thoda", "aur", "more", "ko")
+    private val SCROLL_OK = setOf("scroll", "swipe", "down", "up", "left", "right", "neeche", "niche", "upar", "oopar", "karo", "kar", "do", "the", "page", "screen", "a", "little", "bit", "thoda", "aur", "more", "ko", "прокрути", "пролистай", "листай", "вниз", "вверх", "влево", "вправо", "немного", "экран")
 
-    private val VOLUME_WORDS = setOf("volume", "awaaz", "sound", "aawaz", "awaz")
-    private val UP_WORDS = setOf("up", "increase", "raise", "louder", "higher", "badhao", "badha", "zyada", "jyada", "full", "max", "maximum")
-    private val DOWN_WORDS = setOf("down", "decrease", "lower", "reduce", "quieter", "softer", "kam", "ghatao", "ghata", "low", "min", "minimum")
+    private val VOLUME_WORDS = setOf("volume", "awaaz", "sound", "aawaz", "awaz", "громкость", "звук")
+    private val UP_WORDS = setOf("up", "increase", "raise", "louder", "higher", "badhao", "badha", "zyada", "jyada", "full", "max", "maximum", "громче", "прибавь", "увеличь", "выше")
+    private val DOWN_WORDS = setOf("down", "decrease", "lower", "reduce", "quieter", "softer", "kam", "ghatao", "ghata", "low", "min", "minimum", "тише", "убавь", "уменьши", "понизь")
 
-    private val TORCH_WORDS = setOf("flashlight", "torch", "flash", "tourch", "tarch", "flashlite")
-    private val ON_WORDS = setOf("on", "enable", "jalao", "jala", "chalu", "start", "shuru", "laga", "lagao", "activate")
-    private val OFF_WORDS = setOf("off", "disable", "band", "bujhao", "bujha", "stop", "shut", "deactivate")
+    private val TORCH_WORDS = setOf("flashlight", "torch", "flash", "tourch", "tarch", "flashlite", "фонарик", "фонарь", "вспышка")
+    private val ON_WORDS = setOf("on", "enable", "jalao", "jala", "chalu", "start", "shuru", "laga", "lagao", "activate", "включи", "включить", "зажги", "активируй")
+    private val OFF_WORDS = setOf("off", "disable", "band", "bujhao", "bujha", "stop", "shut", "deactivate", "выключи", "выключить", "отключи", "погаси")
 
-    private val MUSIC_WORDS = setOf("music", "song", "songs", "gaana", "gana", "gaane", "audio", "track", "tune")
+    private val MUSIC_WORDS = setOf("music", "song", "songs", "gaana", "gana", "gaane", "audio", "track", "tune", "музыка", "музыку", "песня", "песню", "трек")
     private val MEDIA_FILLER = setOf("the", "some", "my", "karo", "kar", "do", "de", "ek", "ko")
-    private val PLAY_WORDS = setOf("play", "resume", "start", "bajao", "baja", "chalao", "chala", "laga", "lagao", "shuru")
-    private val PAUSE_WORDS = setOf("pause", "stop", "roko", "ruko", "band", "rok")
-    private val NEXT_WORDS = setOf("next", "skip", "agla", "agle", "aage")
-    private val PREV_WORDS = setOf("previous", "prev", "pichla", "pichle", "pichhla", "last")
+    private val PLAY_WORDS = setOf("play", "resume", "start", "bajao", "baja", "chalao", "chala", "laga", "lagao", "shuru", "воспроизведи", "играй", "продолжи", "включи")
+    private val PAUSE_WORDS = setOf("pause", "stop", "roko", "ruko", "band", "rok", "пауза", "останови", "стоп")
+    private val NEXT_WORDS = setOf("next", "skip", "agla", "agle", "aage", "следующий", "следующую", "дальше", "пропусти")
+    private val PREV_WORDS = setOf("previous", "prev", "pichla", "pichle", "pichhla", "last", "предыдущий", "предыдущую")
 
-    private val TIME = Regex("""^(?:what(?: s|s| is)? the time(?: now| right now)?|what time is it(?: now| right now)?|tell me the time|current time|time kya hai|time kya hua hai|time kitna hua hai|kitne baje hain?|time batao|time bata do)$""")
-    private val DATE = Regex("""^(?:what(?: s|s| is)? (?:the )?(?:date|day)(?: today| is it)?|what day is it(?: today)?|today s date|todays date|aaj (?:ki )?date(?: kya hai)?|aaj kya date hai|aaj kaun sa din hai|aaj konsa din hai|date kya hai|which day is it)$""")
-    private val BATTERY = Regex("""^(?:what(?: s|s| is)? (?:the )?battery(?: level| percentage| percent)?|how much battery(?: is left| do i have| left)?|battery (?:level|percentage|percent|status)|battery kitni (?:hai|hain|bachi hai)|battery kitna hai|battery kitne percent hai)$""")
+    private val TIME = Regex("""^(?:what(?: s|s| is)? the time(?: now| right now)?|what time is it(?: now| right now)?|tell me the time|current time|time kya hai|time kya hua hai|time kitna hua hai|kitne baje hain?|time batao|time bata do|который час|сколько времени|скажи время)$""")
+    private val DATE = Regex("""^(?:what(?: s|s| is)? (?:the )?(?:date|day)(?: today| is it)?|what day is it(?: today)?|today s date|todays date|aaj (?:ki )?date(?: kya hai)?|aaj kya date hai|aaj kaun sa din hai|aaj konsa din hai|date kya hai|which day is it|какое сегодня число|какой сегодня день|скажи дату)$""")
+    private val BATTERY = Regex("""^(?:what(?: s|s| is)? (?:the )?battery(?: level| percentage| percent)?|how much battery(?: is left| do i have| left)?|battery (?:level|percentage|percent|status)|battery kitni (?:hai|hain|bachi hai)|battery kitna hai|battery kitne percent hai|сколько зарядки|уровень батареи|сколько процентов батареи)$""")
 
-    private val DURATION = Regex("""(\d+)\s*(seconds?|secs?|minutes?|mins?|minat|hours?|hrs?|ghanta|ghante|ghantey)""")
+    private val DURATION = Regex("""(\d+)\s*(seconds?|secs?|minutes?|mins?|minat|hours?|hrs?|ghanta|ghante|ghantey|секунд[ауы]?|минут[ауы]?|час(?:а|ов)?)""")
     private val CLOCK = Regex("""\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bje)?(?=\s|$)""")
     private val DIAL_A = Regex("""^(?:call|dial|phone)\s+(\+?[\d\s]{6,18})(?: karo| kar do)?$""")
     private val DIAL_B = Regex("""^(\+?[\d\s]{6,18}) ko (?:call|phone|dial)(?: karo| kar do)?$""")
 
-    private val CALL_A = Regex("""^(?:make a call to|place a call to|give a call to|call|phone|ring|dial) (.+)$""")
+    private val CALL_A = Regex("""^(?:make a call to|place a call to|give a call to|call|phone|ring|dial|позвони|позвонить) (.+)$""")
     private val CALL_B = Regex("""^(.+?) ko (?:call|phone|dial)(?: karo| kar do| lagao| laga do| kijiye| kar de)?$|^(.+?) ko (?:phone|call) (?:lagao|laga do|karo|kar do)$""")
     private val NOT_A_NAME = setOf("me", "him", "her", "them", "us", "back", "again", "it", "someone", "somebody", "anyone", "a", "the", "number", "now", "later")
 
@@ -63,7 +70,7 @@ object FastCommandRouter {
     private val RUNTIME_DOWNLOAD = Regex("""^(?:download|install|get|set up|setup) (?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain)$""")
     private val RUNTIME_STATUS = Regex("""^(?:is )?(?:the )?(?:offline|local|on device|ondevice) (?:model|ai|brain) (?:status|running|ready|working)$|^(?:offline|local|on device|ondevice) (?:model|ai|brain) status$""")
 
-    private val CAMERA = Regex("""^(?:open |launch |start )?(?:the )?camera(?: app)?(?: kholo| open karo| chalao| chalu karo)?$""")
+    private val CAMERA = Regex("""^(?:open |launch |start |открой |запусти )?(?:the )?camera(?: app)?(?: kholo| open karo| chalao| chalu karo)?$|^(?:открой )?камеру$""")
 
     private val YT_A = Regex("""^(?:open |launch |start )?youtube(?: app)? (?:and |then |aur )?(?:play|watch|chalao|bajao) (.+)$""")
     private val YT_B = Regex("""^(?:play|watch) (.+?) (?:on|in|from) youtube$""")
@@ -71,24 +78,27 @@ object FastCommandRouter {
     private val YT_D = Regex("""^(.+?) youtube (?:par|pe|me|mein) (?:chalao|bajao|play karo|laga do|chala do|baja do|lagao)$|^(.+?) (?:chalao|bajao) youtube (?:par|pe|me|mein)$""")
 
     private val SEARCH_PREFIX_SITE = Regex("""^(youtube|google) (?:par|pe|me|mein|on|in) (?:search )?(.+?)(?: search karo| search kar do| dhundo| dhoondo)?$""")
-    private val SEARCH_A = Regex("""^(?:search|google|look up|dhundo|dhoondo|khojo)(?: for)? (.+)$""")
+    private val SEARCH_A = Regex("""^(?:search|google|look up|dhundo|dhoondo|khojo|найди|поищи|ищи|загугли)(?: for)? (.+)$""")
     private val SEARCH_B = Regex("""^(.+?) (?:search karo|search kar do|search kar|dhundo|dhoondo|khojo|google karo|google kar do)$""")
     private val SEARCH_SITE = Regex("""^(.+?) (?:on|in|par|pe|me|mein) (google|youtube)(?: search)?$""")
     private val IN_APP_WORDS = setOf("spotify", "amazon", "flipkart", "zomato", "swiggy", "instagram", "whatsapp", "telegram", "facebook", "twitter", "netflix", "hotstar", "gmail", "maps", "paytm", "phonepe", "uber", "ola")
 
     private val TYPE_RAW = Regex("""^\W*(?:(?:hey|ok|okay)\s+jarvis\W*)?(?:please\s+)?type\s+(.+?)[\s.]*$""", RegexOption.IGNORE_CASE)
-    private val TAP_A = Regex("""^(?:tap|click|press|touch|select|dabao|dabana)(?: on)?(?: the)? (.{1,30}?)(?: button| option| icon| tab)?$""")
+    private val TAP_A = Regex("""^(?:tap|click|press|touch|select|dabao|dabana|нажми|нажать|тапни|выбери)(?: on)?(?: the)? (.{1,30}?)(?: button| option| icon| tab)?$""")
     private val TAP_B = Regex("""^(.{1,30}?) (?:dabao|dabana|dabaiye|click karo|tap karo|press karo)$""")
     private val TAP_GENERIC = setOf("it", "this", "that", "screen", "anywhere", "here", "there", "something")
 
-    private val OPEN_A = Regex("""^(?:open|launch|start|run|go to|switch to|kholo)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
-    private val OPEN_B = Regex("""^(.+?)(?: app| application)? (?:kholo|khol do|khol de|kholna|khol dena|chalao|chala do|chalu karo|chalu kar do|open karo|open kar do|launch karo|start karo|dikhao|dikha do)$""")
+    private val OPEN_A = Regex("""^(?:(?:can|could|would) you )?(?:open|launch|start|run|go to|switch to|kholo|открой|откройте|запусти|запустите)(?: karo| up)?(?: the)? (.+?)(?: app| application| ko)?$""")
+    private val OPEN_B = Regex("""^(.+?)(?: app| application)? (?:kholo|khol do|khol de|kholna|khol dena|chalao|chala do|chalu karo|chalu kar do|open karo|open kar do|launch karo|start karo|dikhao|dikha do|открой|откройте|запусти|запустите)$""")
     private val OPEN_BLOCKED = setOf("it", "this", "that", "something", "anything", "a", "an", "one", "up")
 
     /** Returns the command if [raw] is a complete simple command, otherwise null. */
     fun parse(raw: String): FastCommand? {
+        // Hindi/Devanagari is intentionally unsupported: never route it as an executable command.
+        if (raw.any { it in '\u0900'..'\u097F' }) return null
         val t = Lexicon.clean(raw)
         if (t.isEmpty()) return null
+        if (t.split(' ').any { it in UNSUPPORTED_HINGLISH_WORDS }) return null
         val words = t.split(' ')
         if (words.size > MAX_WORDS) return null
         return mode(t) ?: language(t, words) ?: runtime(t)
@@ -119,10 +129,17 @@ object FastCommandRouter {
 
     private fun mode(t: String): FastCommand? {
         val m = MODE.matchEntire(t) ?: return null
-        val explicit = "mode" in t || t.startsWith("go ") || t.startsWith("switch") || t.startsWith("use ") ||
+        val explicit = "mode" in t || "режим" in t || t.startsWith("go ") || t.startsWith("switch") || t.startsWith("use ") ||
             t.startsWith("set ") || "karo" in t || "kar do" in t
         if (!explicit) return null
-        return FastCommand.SetMode(if (m.groupValues[1].startsWith("auto")) AiMode.AUTO else AiMode.parse(m.groupValues[1]))
+        val value = m.groupValues[1]
+        val mode = when (value) {
+            "офлайн", "оффлайн" -> AiMode.OFFLINE
+            "онлайн" -> AiMode.ONLINE
+            "авто", "автоматически" -> AiMode.AUTO
+            else -> if (value.startsWith("auto")) AiMode.AUTO else AiMode.parse(value)
+        }
+        return FastCommand.SetMode(mode)
     }
 
     private fun runtime(t: String): FastCommand? = when {
@@ -134,7 +151,11 @@ object FastCommandRouter {
     private fun language(t: String, words: List<String>): FastCommand? {
         val m = LANG.matchEntire(t) ?: return null
         if (words.size == 1) return null
-        return FastCommand.SetLanguage(if (m.groupValues[1] == "english") "en" else "hi")
+        return FastCommand.SetLanguage(when (m.groupValues[1]) {
+            "english", "английский", "английском" -> "en"
+            "russian", "русский", "русском" -> "ru"
+            else -> "ru"
+        })
     }
 
     private fun press(t: String): FastCommand? = when {
@@ -153,12 +174,12 @@ object FastCommandRouter {
     }
 
     private fun scroll(words: List<String>): FastCommand? {
-        if (words.size > 6 || ("scroll" !in words && "swipe" !in words)) return null
+        if (words.size > 6 || words.none { it in setOf("scroll", "swipe", "прокрути", "пролистай", "листай") }) return null
         if (words.any { it !in SCROLL_OK }) return null
         val dir = when {
-            "up" in words || "upar" in words || "oopar" in words -> "up"
-            "left" in words -> "left"
-            "right" in words -> "right"
+            "up" in words || "upar" in words || "oopar" in words || "вверх" in words -> "up"
+            "left" in words || "влево" in words -> "left"
+            "right" in words || "вправо" in words -> "right"
             else -> "down"
         }
         return FastCommand.Scroll(dir)
@@ -220,8 +241,8 @@ object FastCommandRouter {
             val n = m.groupValues[1].toLongOrNull() ?: continue
             val unit = m.groupValues[2]
             total += n * when {
-                unit.startsWith("sec") -> 1
-                unit.startsWith("min") -> 60
+                (unit.startsWith("sec") || unit.startsWith("сек")) -> 1
+                (unit.startsWith("min") || unit.startsWith("мин")) -> 60
                 else -> 3600
             }
         }

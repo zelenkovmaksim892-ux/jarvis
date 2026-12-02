@@ -7,6 +7,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.security.MessageDigest
+import java.nio.file.Files
 
 /**
  * Downloads one large model file (a GGUF) safely: checks free storage first, resumes an interrupted download from
@@ -21,7 +22,12 @@ class GgufDownloader(
     /** Overrides what the server reports. */
     private val expectedSha256: String? = null,
     private val expectedSize: Long? = null,
-    private val freeSpace: () -> Long = { (dest.absoluteFile.parentFile ?: File(".")).usableSpace },
+    // JVM-safe fallback for tests. Android production passes StorageManager#getAllocatableBytes.
+    private val freeSpace: () -> Long = {
+        runCatching {
+            Files.getFileStore((dest.absoluteFile.parentFile ?: File(".")).toPath()).usableSpace
+        }.getOrDefault(0L)
+    },
     private val connectTimeoutMs: Int = 15_000,
     private val readTimeoutMs: Int = 30_000,
     private val maxAttempts: Int = 5,

@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -33,6 +34,9 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private val wm = service.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
+    private val dismissLifetimeMs = 120_000L
+    private val autoCollapseLifetimeMs = 120_000L
+    private var dismissAt = 0L
     private val density = service.resources.displayMetrics.density
     private var ui: ViewIslandBinding? = null
     private var params: WindowManager.LayoutParams? = null
@@ -90,6 +94,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis heard "Hey Jarvis" (or asked a question) and is listening. */
     fun listening(partialText: (() -> String)? = null, level: (() -> Float)? = null) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         mode = Mode.LISTENING
         partial = partialText
         micLevel = level
@@ -99,6 +105,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis is working on [task] (null keeps the current task, e.g. after asking a question). */
     fun working(task: String? = null) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         if (task != null) this.task = task
         mode = Mode.WORKING
         partial = null
@@ -112,7 +120,7 @@ class TaskIsland(private val service: AccessibilityService) {
         render()
     }
 
-    /** The outcome. The island goes away a few seconds after Jarvis finishes saying it. */
+    /** Keep the result visible for two minutes after Jarvis finishes speaking. */
     fun finish(success: Boolean, text: String) {
         mode = if (success) Mode.DONE else Mode.FAILED
         status = text
@@ -124,6 +132,8 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Jarvis is saying [text]: the border moves with its voice. */
     fun speaking(text: String, level: () -> Float?) {
+        main.removeCallbacks(dismiss)
+        dismissAt = 0L
         speaking = true
         if (mode != Mode.LISTENING) status = text
         render()
@@ -154,6 +164,7 @@ class TaskIsland(private val service: AccessibilityService) {
         animator?.cancel()
         main.removeCallbacks(dismiss)
         main.removeCallbacks(autoCollapse)
+        dismissAt = 0L
         task = null
         status = ""
         speaking = false
@@ -164,7 +175,11 @@ class TaskIsland(private val service: AccessibilityService) {
 
     private fun scheduleDismiss() {
         main.removeCallbacks(dismiss)
-        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking && !expanded) main.postDelayed(dismiss, 4000)
+        if ((mode == Mode.DONE || mode == Mode.FAILED) && !speaking) {
+            if (dismissAt == 0L) dismissAt = SystemClock.uptimeMillis() + dismissLifetimeMs
+            val remaining = (dismissAt - SystemClock.uptimeMillis()).coerceAtLeast(0L)
+            main.postDelayed(dismiss, remaining)
+        }
     }
 
     // ---- Drawing the content ----
@@ -218,18 +233,18 @@ class TaskIsland(private val service: AccessibilityService) {
         b.approvalPanel.visibility = if (approvalPending) View.VISIBLE else View.GONE
         b.expActions.visibility = View.VISIBLE
         if (approvalPending) {
+            // Reject touches obscured by another window; approval must be an explicit, trusted tap.
+            b.approvalAllow.filterTouchesWhenObscured = true
+            b.approvalDeny.filterTouchesWhenObscured = true
             b.approvalTitle.text = task ?: "Подтверждение действия"
             b.approvalDetails.text = status
-            b.approvalIcon.setImageResource(
-                when {
-                    approvalIconName.contains("send", true) || status.contains("сообщ", true) || status.contains("отправ", true) -> R.drawable.ic_send
-                    approvalIconName.contains("delete", true) || status.contains("удал", true) -> R.drawable.ic_delete
-                    approvalIconName.contains("open", true) || status.contains("откры", true) -> R.drawable.ic_home
-                    else -> R.drawable.ic_touch
-                }
-            )
-            protectApprovalButton(b.approvalAllow)
-            protectApprovalButton(b.approvalDeny)
+            val approvalIcon = when {
+                approvalIconName.contains("send", true) || status.contains("сообщ", true) || status.contains("отправ", true) -> R.drawable.ic_send
+                approvalIconName.contains("delete", true) || status.contains("удал", true) -> R.drawable.ic_delete
+                approvalIconName.contains("open", true) || status.contains("откры", true) -> R.drawable.ic_home
+                else -> R.drawable.ic_touch
+            }
+            b.approvalTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(approvalIcon, 0, 0, 0)
             b.approvalAllow.setOnClickListener { resolveApproval(true) }
             b.approvalDeny.setOnClickListener { resolveApproval(false) }
         }
@@ -252,14 +267,6 @@ class TaskIsland(private val service: AccessibilityService) {
         }
         b.expSecondary.setText(R.string.open_jarvis)
         b.expSecondary.setOnClickListener { openApp() }
-    }
-
-    /** Reject approval taps obscured by another window (tapjacking / overlay attacks). */
-    private fun protectApprovalButton(button: View) {
-        button.filterTouchesWhenObscured = true
-        button.setOnTouchListener { _, event ->
-            isObscuredTouch(event.flags, Build.VERSION.SDK_INT)
-        }
     }
 
     private fun openApp() {
@@ -285,7 +292,7 @@ class TaskIsland(private val service: AccessibilityService) {
         runCatching { wm.updateViewLayout(b.root, p) }
         animateTo(1f, 520, SpringInterpolator(0.68f))
         main.removeCallbacks(autoCollapse)
-        main.postDelayed(autoCollapse, 12_000)
+        main.postDelayed(autoCollapse, autoCollapseLifetimeMs)
     }
 
     fun collapse() {
@@ -339,9 +346,7 @@ class TaskIsland(private val service: AccessibilityService) {
         val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Jarvis)))
         b.compact.setOnClickListener { expand() }
         b.expHeader.setOnClickListener { collapse() }
-        b.root.setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) { collapse(); true } else false
-        }
+        b.root.onOutsideTouch = { collapse() }
         // Keep live content (what you're saying) fresh while listening.
         var lastHeard = ""
         b.island.onFrame = {
@@ -380,8 +385,11 @@ class TaskIsland(private val service: AccessibilityService) {
     }
 
     companion object {
+        private const val PARTIALLY_OBSCURED_FLAG = 0x00000002
+
         internal fun isObscuredTouch(flags: Int, sdk: Int): Boolean {
-            val partialFlag = if (sdk >= 29) MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED else 0
+            // API 29 added this flag; use its stable bit value behind the SDK guard.
+            val partialFlag = if (sdk >= 29) PARTIALLY_OBSCURED_FLAG else 0
             return flags and (MotionEvent.FLAG_WINDOW_IS_OBSCURED or partialFlag) != 0
         }
 
@@ -401,10 +409,8 @@ class TaskIsland(private val service: AccessibilityService) {
                     ).top
                 }
             }
-            if (top <= 0) {
-                val id = res.getIdentifier("status_bar_height", "dimen", "android")
-                top = if (id > 0) res.getDimensionPixelSize(id) else (24 * res.displayMetrics.density).toInt()
-            }
+            // Avoid reflecting into undocumented Android resources on API 26–29.
+            if (top <= 0) top = (24 * res.displayMetrics.density).toInt()
             return top + gap
         }
     }

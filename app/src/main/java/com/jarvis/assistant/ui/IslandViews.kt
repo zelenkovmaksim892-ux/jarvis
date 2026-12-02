@@ -10,6 +10,8 @@ import android.graphics.RectF
 import android.graphics.SweepGradient
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.os.Build
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import kotlin.math.abs
@@ -37,6 +39,17 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     /** Called once per frame while the island is visible, to refresh live content. */
     var onFrame: (() -> Unit)? = null
+
+    /** Receives taps outside this overlay window without a touch listener on the view. */
+    var onOutsideTouch: (() -> Unit)? = null
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            onOutsideTouch?.invoke()
+            return true
+        }
+        return super.dispatchTouchEvent(event)
+    }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
     private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -126,6 +139,21 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
+}
+
+/**
+ * Approval buttons reject fully and partially obscured touches. The security-filter hook preserves
+ * normal click/accessibility dispatch while blocking tapjacking overlays.
+ */
+class SecureApprovalTextView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : androidx.appcompat.widget.AppCompatTextView(context, attrs) {
+    init { filterTouchesWhenObscured = true }
+
+    override fun onFilterTouchEventForSecurity(event: MotionEvent): Boolean =
+        !TaskIsland.isObscuredTouch(event.flags, Build.VERSION.SDK_INT) &&
+            super.onFilterTouchEventForSecurity(event)
 }
 
 /** Speech-like movement for voices that can't report their loudness (Android's built-in voice). */
