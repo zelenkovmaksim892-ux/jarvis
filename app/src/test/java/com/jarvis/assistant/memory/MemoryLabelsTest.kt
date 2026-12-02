@@ -23,7 +23,7 @@ class MemoryLabelsTest {
         assertEquals("«yt» открывает YouTube", MemoryLabels.title(ctx, alias))
         assertEquals("Название приложения", MemoryLabels.detail(ctx, alias))
         assertEquals("Отменено", MemoryLabels.word(ctx, "Cancelled"))
-        assertEquals("Шаг 2 из 3\\n\\nOpened Maps.", ctx.getString(R.string.step_of, 2, 3, "Opened Maps."))
+        assertEquals("Шаг 2 из 3\n\nOpened Maps.", ctx.getString(R.string.step_of, 2, 3, "Opened Maps."))
     }
 
     @Test
