@@ -151,7 +151,7 @@ object FastCommandRouter {
         if (words.size > 6 || words.none { it in setOf("scroll", "swipe", "прокрути", "пролистай", "листай") }) return null
         if (words.any { it !in SCROLL_OK }) return null
         val dir = when {
-            "up" in words || "upar" in words || "oopar" in words || "вверх" in words -> "up"
+            "up" in words || "вверх" in words -> "up"
             "left" in words || "влево" in words -> "left"
             "right" in words || "вправо" in words -> "right"
             else -> "down"
@@ -161,9 +161,9 @@ object FastCommandRouter {
 
     private fun volume(t: String, words: List<String>): FastCommand? {
         when (t) {
-            "mute", "mute karo", "mute kar do", "silent", "silent karo", "silent kar do", "mute phone", "mute the phone" ->
+            "mute", "silent", "mute phone", "mute the phone" ->
                 return FastCommand.Volume(VolumeChange.MUTE)
-            "unmute", "unmute karo", "unmute kar do" -> return FastCommand.Volume(VolumeChange.UNMUTE)
+            "unmute" -> return FastCommand.Volume(VolumeChange.UNMUTE)
             "louder" -> return FastCommand.Volume(VolumeChange.UP)
             "quieter" -> return FastCommand.Volume(VolumeChange.DOWN)
         }
@@ -275,7 +275,7 @@ object FastCommandRouter {
     private fun camera(t: String): FastCommand? = if (CAMERA.matches(t)) FastCommand.OpenCamera else null
 
     private fun playYouTube(t: String): FastCommand? {
-        val m = YT_A.matchEntire(t) ?: YT_B.matchEntire(t) ?: YT_C.matchEntire(t) ?: YT_D.matchEntire(t) ?: return null
+        val m = YT_A.matchEntire(t) ?: YT_B.matchEntire(t) ?: return null
         val q = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.trim().orEmpty()
         if (q.isEmpty() || q.split(' ').size > 8) return null
         return FastCommand.PlayYouTube(q)
@@ -313,7 +313,7 @@ object FastCommandRouter {
     }
 
     private fun tap(t: String): FastCommand? {
-        val label = (TAP_A.matchEntire(t) ?: TAP_B.matchEntire(t))?.groupValues?.get(1)?.trim() ?: return null
+        val label = TAP_A.matchEntire(t)?.groupValues?.get(1)?.trim() ?: return null
         if (label.isEmpty() || label in TAP_GENERIC) return null
         return FastCommand.TapText(label)
     }
