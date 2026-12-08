@@ -1,5 +1,7 @@
 package com.jarvis.assistant.ai
 
+import java.net.InetAddress
+
 import java.net.URI
 
 /** Where an AI endpoint lives: on this phone (loopback), on the local network, or in the cloud. */
@@ -13,9 +15,22 @@ object Endpoints {
     fun host(url: String): String? = parse(url)?.host?.lowercase()
 
     /** True for a server running on this phone, e.g. llama-server in Termux. */
+    private fun ipAddress(host: String): InetAddress? {
+        val value = host.removePrefix("[").removeSuffix("]")
+        if (value.contains(':')) {
+            if (!value.matches(Regex("[0-9a-fA-F:.]+"))) return null
+            return runCatching { InetAddress.getByName(value) }.getOrNull()
+        }
+        if (!value.matches(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))) return null
+        val octets = value.split('.').map { it.toIntOrNull() ?: return null }
+        if (octets.any { it !in 0..255 }) return null
+        return runCatching { InetAddress.getByAddress(octets.map { it.toByte() }.toByteArray()) }.getOrNull()
+    }
+
     fun isLoopback(url: String): Boolean {
         val h = host(url) ?: return false
-        return h == "localhost" || h == "::1" || h == "[::1]" || h.startsWith("127.")
+        if (h == "localhost") return true
+        return ipAddress(h)?.isLoopbackAddress == true
     }
 
     /**
@@ -41,9 +56,14 @@ object Endpoints {
         if (isLoopback(url)) return true
         val h = host(url) ?: return false
         if (h.endsWith(".local")) return true
-        val p = h.split('.').mapNotNull { it.toIntOrNull() }
-        if (p.size != 4) return false
-        return p[0] == 10 || (p[0] == 192 && p[1] == 168) || (p[0] == 172 && p[1] in 16..31)
+        val address = ipAddress(h) ?: return false
+        val bytes = address.address.map { it.toInt() and 0xff }
+        if (bytes.size == 4) {
+            val x = bytes[0]; val y = bytes[1]
+            return x == 10 || (x == 192 && y == 168) || (x == 172 && y in 16..31)
+        }
+        if (bytes.size == 16) return (bytes[0] and 0xfe) == 0xfc || address.isLinkLocalAddress
+        return false
     }
 
     /** `http://127.0.0.1:8080/v1` -> `http://127.0.0.1:8080`. */
