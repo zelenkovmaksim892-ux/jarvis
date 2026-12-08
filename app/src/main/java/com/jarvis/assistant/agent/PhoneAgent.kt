@@ -246,6 +246,7 @@ class PhoneAgent(
                 "wait" -> { settleMs = (a.optDouble("seconds", 2.0) * 1000).toLong().coerceIn(0, 15000); "Waited." }
                 "look_at_screen" -> {
                     if (!canScreenshot) "Screenshots are not available on this device or are turned off."
+                    else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) "Screenshots require Android 11 or later."
                     else {
                         settleMs = 0
                         val (jpeg, scale) = a11y.screenshot()
