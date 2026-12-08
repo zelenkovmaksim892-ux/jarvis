@@ -2,6 +2,7 @@ package com.jarvis.assistant.voice
 
 import android.content.Context
 import okhttp3.OkHttpClient
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.apache.commons.compress.archivers.ArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -128,7 +129,7 @@ object ModelDownloader {
         val parsed = runCatching { URI(value) }.getOrNull() ?: throw IOException("Invalid model download URL")
         if (!parsed.scheme.equals("https", true) || parsed.host.isNullOrBlank() || parsed.host.lowercase() !in ALLOWED_DOWNLOAD_HOSTS || parsed.userInfo != null || parsed.fragment != null)
             throw IOException("Model downloads must use an allowlisted HTTPS host without embedded credentials")
-        return runCatching { okhttp3.HttpUrl.get(value) }.getOrElse { throw IOException("Invalid model download URL") }
+        return runCatching { value.toHttpUrl() }.getOrElse { throw IOException("Invalid model download URL") }
     }
 
     /** Checks a downloaded model archive against a pinned size and, when available, a trusted SHA-256. */
