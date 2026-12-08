@@ -96,7 +96,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putString("custom_wake_phrase", v).apply()
 
     val wakePromptPhrase get() = customWakePhrase.ifEmpty { com.jarvis.assistant.voice.WakePhrase.DEFAULT }
-    val wakePromptDisplay get() = if (customWakePhrase.isEmpty() && speechLanguage == "ru") "Джарвис" else wakePromptPhrase
+    val wakePromptDisplay get() = if (customWakePhrase.isEmpty() && speechLanguage == "ru") "ДЖАРВИС" else wakePromptPhrase
 
     var wakeWordEnabled: Boolean
         get() = prefs.getBoolean("wake_enabled", true)
