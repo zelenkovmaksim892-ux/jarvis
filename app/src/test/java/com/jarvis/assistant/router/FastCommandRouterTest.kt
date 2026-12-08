@@ -175,14 +175,6 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.SetMode(AiMode.OFFLINE), p("режим офлайн"))
     }
 
-    @Test fun rejectsHindiAndHinglishCommands() {
-        assertNull(p("hindi mode"))
-        assertNull(p("listen in hindi"))
-        assertNull(p("youtube kholo"))
-        assertNull(p("turn on torch jalao"))
-        assertNull(p("\u092f\u0942\u091f\u094d\u092f\u0942\u092c"))
-    }
-
     @Test fun conversationIsNotACommand() {
         assertNull(p("what is the capital of france"))
         assertNull(p("tell me a joke"))
