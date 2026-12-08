@@ -253,7 +253,7 @@ object FastCommandRouter {
     }
 
     private fun callContact(t: String): FastCommand? {
-        val m = CALL_A.matchEntire(t) ?: CALL_B.matchEntire(t) ?: return null
+        val m = CALL_A.matchEntire(t) ?: return null
         val name = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.trim().orEmpty()
         val nw = name.split(' ')
         if (name.isEmpty() || nw.size > 3 || nw.first() in NOT_A_NAME || nw.first() == "me") return null
