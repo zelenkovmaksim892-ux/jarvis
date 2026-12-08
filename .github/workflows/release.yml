@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing semantic-version tag on master (for example v1.0.0)"
+        description: "Existing semantic-version tag reachable from jarvis-maxim-final (for example v1.0.0)"
         required: true
         type: string
       confirm_publish:
@@ -42,18 +42,18 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = "refs/heads/master" || {
-            echo "Run this release workflow from master, not from a feature branch."
+          test "$GITHUB_REF" = "refs/heads/jarvis-maxim-final" || {
+            echo "Run this release workflow from jarvis-maxim-final, not from a feature branch."
             exit 1
           }
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Tag must use vMAJOR.MINOR.PATCH format."
             exit 1
           }
-          git fetch origin master --no-tags
+          git fetch origin jarvis-maxim-final --no-tags
           TAG_COMMIT="$(git rev-parse "$RELEASE_TAG^{commit}")"
-          git merge-base --is-ancestor "$TAG_COMMIT" origin/master || {
-            echo "Refusing to publish code that is not reachable from master."
+          git merge-base --is-ancestor "$TAG_COMMIT" origin/jarvis-maxim-final || {
+            echo "Refusing to publish code that is not reachable from jarvis-maxim-final."
             exit 1
           }
           test "$TAG_COMMIT" = "$(git rev-parse HEAD)"
