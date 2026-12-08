@@ -250,7 +250,7 @@ class PhoneAgent(
                 "open_app" -> { settleMs = 2500; a11y.openApp(a.getString("name")) }
                 "wait" -> { settleMs = (a.optDouble("seconds", 2.0) * 1000).toLong().coerceIn(0, 15000); "Waited." }
                 "look_at_screen" -> {
-                    if (!canScreenshot) "Screenshots are not available on this device or are turned off."
+                    if (!settings.allowScreenshots || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) "Screenshots are not available on this device or are turned off."
                     else {
                         settleMs = 0
                         val (jpeg, scale) = screenshotOnSupportedApi(a11y)
