@@ -26,7 +26,9 @@ Say *"Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat,
 
 ---
 
-> The illustrations below are original Jarvis concept artwork, not screenshots of a released build.\n\n## Table of contents
+> The illustrations below are original Jarvis concept artwork, not screenshots of a released build.
+
+## Table of contents
 
 - [Why Jarvis?](#why-jarvis)
 - [Features](#features)
