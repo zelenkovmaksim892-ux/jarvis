@@ -2,6 +2,7 @@ package com.jarvis.assistant.agent
 
 import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.jarvis.assistant.ModelProfile
 import com.jarvis.assistant.ProviderConfig
 import com.jarvis.assistant.Settings
@@ -215,6 +216,10 @@ class PhoneAgent(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun screenshotOnSupportedApi(a11y: JarvisAccessibilityService): Pair<ByteArray, Float> =
+        a11y.screenshot()
+
     private fun execute(a11y: JarvisAccessibilityService, call: ToolCall): ToolOutput {
         val a = call.arguments
         host.status(describe(call))
@@ -248,7 +253,7 @@ class PhoneAgent(
                     if (!canScreenshot) "Screenshots are not available on this device or are turned off."
                     else {
                         settleMs = 0
-                        val (jpeg, scale) = a11y.screenshot()
+                        val (jpeg, scale) = screenshotOnSupportedApi(a11y)
                         image = jpeg
                         "Screenshot attached. It is scaled by $scale: to tap something you see in it, divide its " +
                             "pixel coordinates by $scale and call tap_point with the result."
