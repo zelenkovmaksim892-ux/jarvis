@@ -263,4 +263,5 @@
     <string name="agent_capabilities">Capabilities: %1$s</string>
     <string name="agent_default_deny">Default policy: disabled until explicitly authorized</string>
     <string name="brand_subtitle">PERSONAL AI ASSISTANT</string>
+    <string name="brand_name">JARVIS</string>
 </resources>
