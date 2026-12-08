@@ -458,7 +458,7 @@ object FastCommandRouter {
 
         val match = apps.firstOrNull { it.first.lowercase(Locale.ROOT) == q || it.second.lowercase(Locale.ROOT) == q }
             ?: apps.firstOrNull { it.first.lowercase(Locale.ROOT).startsWith(q) }
-            ?: apps.firstOrNull { it.first.lowercase(Locale.ROOT).contains(q) || q.contains(it.first.lowercase(Locale.ROOT)) }
+            ?: apps.firstOrNull { it.first.lowercase(Locale.ROOT).contains(q) }
 
         if (match != null) {
             val intent = pm.getLaunchIntentForPackage(match.second)

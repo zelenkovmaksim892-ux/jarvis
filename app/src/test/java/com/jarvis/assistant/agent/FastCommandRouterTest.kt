@@ -76,7 +76,7 @@ class FastCommandRouterTest {
         val yt = FastCommandRouter.execute(context, "open YouTube")
         assertTrue("open YouTube should be handled", yt.handled)
 
-        val unsupportedPhrase = FastCommandRouter.execute(context, "please do the needful")
+        val unsupportedPhrase = FastCommandRouter.execute(context, "YouTube please open")
         assertFalse("Non-English command phrase should not be handled", unsupportedPhrase.handled)
 
         val directYt = FastCommandRouter.execute(context, "YouTube")
