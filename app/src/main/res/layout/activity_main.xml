@@ -41,7 +41,7 @@
                 android:letterSpacing="0.08"
                 android:text="@string/brand_subtitle"
                 android:textColor="@color/text_dim"
-                android:textSize="9sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 
