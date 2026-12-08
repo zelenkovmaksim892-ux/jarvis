@@ -9,7 +9,7 @@ import com.jarvis.assistant.R
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.databinding.ActivityMainBinding
 
-/** Home / Models / Settings, switched with the bottom bar. */
+/** Jarvis workspace: assistant, models, specialist agents and settings. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var ui: ActivityMainBinding
@@ -30,7 +30,7 @@ class MainActivity : AppCompatActivity() {
         ui.nav.setOnItemSelectedListener { item ->
             show(
                 when (item.itemId) {
-                    R.id.nav_models -> ModelsFragment()
+                    R.id.nav_models -> ModelsFragment()\n                    R.id.nav_agents -> AgentsFragment()
                     R.id.nav_settings -> SettingsFragment()
                     else -> HomeFragment()
                 }
