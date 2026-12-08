@@ -69,8 +69,8 @@
     <string name="engine_system">Системный голос</string>
     <string name="wake_phrase_value">Фраза активации · %1$s</string>
     <string name="custom_wake_title">Своя фраза активации</string>
-    <string name="custom_wake_message">Добавьте дополнительную фразу на английском. Основная фраза активации — «ДЖАРВИС». Очистите поле, чтобы вернуть её.</string>
-    <string name="wake_phrase_invalid">Используйте английские буквы и пробелы, не более 40 символов.</string>
+    <string name="custom_wake_message">Можно добавить дополнительную фразу латиницей или кириллицей. Основная фраза активации — «ДЖАРВИС». Очистите поле, чтобы вернуть её.</string>
+    <string name="wake_phrase_invalid">Используйте латинские или русские буквы и пробелы, не более 40 символов.</string>
     <string name="voice_speed">Скорость %1$.2f×</string>
     <string name="add_key_first">Сначала добавьте свой ключ API для %1$s.</string>
     <string name="kokoro_not_downloaded">Сначала скачайте голос Kokoro. Пока будет использоваться системный голос.</string>
