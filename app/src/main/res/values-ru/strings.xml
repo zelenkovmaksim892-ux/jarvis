@@ -263,4 +263,5 @@
     <string name="agent_capabilities">Возможности: %1$s</string>
     <string name="agent_default_deny">Политика по умолчанию: выключен до отдельного разрешения</string>
     <string name="brand_subtitle">ЛИЧНЫЙ ИИ-АССИСТЕНТ</string>
+    <string name="brand_name">ДЖАРВИС</string>
 </resources>
