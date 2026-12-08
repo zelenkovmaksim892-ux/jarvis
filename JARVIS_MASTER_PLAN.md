@@ -65,7 +65,7 @@ Status key: **Implemented** = source/docs/tests show the feature exists; **Proto
 - [x] Wake phrase detection and offline speech components.
 - [x] On-device Kokoro TTS and cloud voice fallback.
 - [x] Multiple AI providers and local-model route documented.
-- [ ] Russian-first UI, commands, speech recognition, prompts and help content; verify full Russian coverage rather than assuming Hindi localization covers it.
+- [ ] Russian-first UI, commands, speech recognition, prompts and help content; verify full Russian coverage and keep Russian as the default.
 - [ ] Configurable Jarvis persona and natural conversation style, with user-editable settings.
 - [ ] Voice selection architecture that can use a legally licensed voice or a user-provided recording/model. Do not copy a protected actor/character voice without rights.
 - [ ] Reliable interruption, wake-word behavior, latency and battery benchmarks on the target phone.
