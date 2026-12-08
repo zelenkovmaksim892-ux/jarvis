@@ -13,4 +13,18 @@ class WakePhraseConfigTest {
         assertFalse(WakeModel.KEYWORDS.contains("@HEY_JARVIS"))
         assertFalse(WakeModel.KEYWORDS.contains("HEY"))
     }
+
+    @Test
+    fun russianDefaultIsAcceptedAndMappedToTheModelPronunciation() {
+        assertTrue(WakePhrase.isValid(WakePhrase.RUSSIAN_DEFAULT))
+        assertEquals("JARVIS", WakePhrase.toModelPhrase(WakePhrase.RUSSIAN_DEFAULT))
+    }
+
+    @Test
+    fun latinAndCyrillicCustomPhrasesAreAccepted() {
+        assertTrue(WakePhrase.isValid("Jarvis"))
+        assertTrue(WakePhrase.isValid("ДЖАРВИС"))
+        assertTrue(WakePhrase.isValid("Привет Джарвис"))
+        assertFalse(WakePhrase.isValid("ДЖАРВИС 123"))
+    }
 }
