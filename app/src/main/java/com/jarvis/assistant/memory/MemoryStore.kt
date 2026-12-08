@@ -184,11 +184,9 @@ class MemoryStore private constructor(context: Context) :
      * unless [shareWithCloud] is on.
      */
     fun promptContext(task: String, toLocal: Boolean, shareWithCloud: Boolean): String {
-        val style = styleFacts()
         val shareable = toLocal || shareWithCloud
-        val relevant = if (shareable) search(task) else emptyList()
-        val tasks = if (shareable) relatedTasks(task) else emptyList()
-        return MemoryPrompt.build(style, relevant, tasks)
+        if (!shareable) return ""
+        return MemoryPrompt.build(styleFacts(), search(task), relatedTasks(task))
     }
 
     // ---- Tasks that were done ----
