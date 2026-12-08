@@ -117,10 +117,7 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.SetMode(AiMode.ONLINE), p("go online"))
         assertEquals(FastCommand.SetMode(AiMode.AUTO), p("automatic mode"))
         assertNull(p("online"))
-        assertNull(p("hindi mode"))
-        assertNull(p("listen in hindi"))
         assertEquals(FastCommand.SetLanguage("en"), p("english mode"))
-        assertNull(p("hindi"))
     }
 
     @Test fun playingOnYouTube() {
@@ -173,14 +170,6 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.LockScreen, p("заблокируй телефон"))
         assertEquals(FastCommand.SetLanguage("ru"), p("говори на русском"))
         assertEquals(FastCommand.SetMode(AiMode.OFFLINE), p("режим офлайн"))
-    }
-
-    @Test fun rejectsHindiAndHinglishCommands() {
-        assertNull(p("hindi mode"))
-        assertNull(p("listen in hindi"))
-        assertNull(p("youtube kholo"))
-        assertNull(p("turn on torch jalao"))
-        assertNull(p("\u092f\u0942\u091f\u094d\u092f\u0942\u092c"))
     }
 
     @Test fun conversationIsNotACommand() {

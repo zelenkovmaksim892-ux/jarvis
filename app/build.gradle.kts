@@ -54,6 +54,9 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.maxHeapSize = "3g"
+            // Robolectric's default repo1.maven.org endpoint is intermittently unreachable
+            // in GitHub Actions. Use Maven Central's canonical endpoint for Android SDK jars.
+            it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
             if (project.hasProperty("real")) {
                 // ./gradlew testDebugUnitTest -Preal : run the app's voice code on the real sherpa-onnx
                 // engine (Linux build) with real models. See test-native/README.md.
