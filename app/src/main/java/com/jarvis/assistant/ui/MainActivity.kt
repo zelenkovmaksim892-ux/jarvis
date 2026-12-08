@@ -30,7 +30,8 @@ class MainActivity : AppCompatActivity() {
         ui.nav.setOnItemSelectedListener { item ->
             show(
                 when (item.itemId) {
-                    R.id.nav_models -> ModelsFragment()\n                    R.id.nav_agents -> AgentsFragment()
+                    R.id.nav_models -> ModelsFragment()
+                    R.id.nav_agents -> AgentsFragment()
                     R.id.nav_settings -> SettingsFragment()
                     else -> HomeFragment()
                 }
