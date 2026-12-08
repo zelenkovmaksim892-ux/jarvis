@@ -235,7 +235,7 @@ object FastCommandRouter {
         val minute = m.groupValues[2].toIntOrNull() ?: 0
         if (minute !in 0..59 || hour !in 0..23) return null
         val explicit = m.groupValues[3]
-        val afternoon = words.any { it in setOf("shaam", "evening", "dopahar", "afternoon", "sham") }
+        val afternoon = words.any { it in setOf("evening", "afternoon") }
         val night = "night" in words
         val pm = explicit == "pm" || (explicit != "am" && (afternoon || night))
         if (hour <= 12) {

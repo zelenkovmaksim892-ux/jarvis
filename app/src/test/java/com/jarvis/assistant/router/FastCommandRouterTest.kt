@@ -117,7 +117,10 @@ class FastCommandRouterTest {
         assertEquals(FastCommand.SetMode(AiMode.ONLINE), p("go online"))
         assertEquals(FastCommand.SetMode(AiMode.AUTO), p("automatic mode"))
         assertNull(p("online"))
+        assertNull(p("hindi mode"))
+        assertNull(p("listen in hindi"))
         assertEquals(FastCommand.SetLanguage("en"), p("english mode"))
+        assertNull(p("hindi"))
     }
 
     @Test fun playingOnYouTube() {

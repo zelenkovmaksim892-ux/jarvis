@@ -28,7 +28,7 @@ class FastCommandRouterTest {
         assertTrue("turn on flashlight should be handled", onResult.handled)
 
         val offResult = FastCommandRouter.execute(context, "turn off the flashlight")
-        assertTrue("turn off flashlight should be handled", offResult.handled)
+        assertTrue("torch off karo should be handled", offResult.handled)
     }
 
     @Test
@@ -46,7 +46,7 @@ class FastCommandRouterTest {
     @Test
     fun matchesMediaCommands() {
         val play = FastCommandRouter.execute(context, "play music")
-        assertTrue("play music should be handled", play.handled)
+        assertTrue("gana bajao should be handled", play.handled)
 
         val pause = FastCommandRouter.execute(context, "pause music")
         assertTrue("pause music should be handled", pause.handled)
