@@ -1,5 +1,6 @@
-import java.net.InetAddress
 package com.jarvis.assistant.ai
+
+import java.net.InetAddress
 
 import java.net.URI
 
