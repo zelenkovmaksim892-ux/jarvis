@@ -48,12 +48,13 @@ class SpecialistAgentRunner(context: Context, private val settings: Settings) {
                 lastError = "Модель «" + profile.name + "» пока недоступна."
                 continue
             }
-            if (profile.preset.needsKey && profile.apiKey.isBlank()) {
+            val config = profile.toConfig()
+            if (config.preset.needsKey && config.apiKey.isBlank()) {
                 lastError = "Для модели «${profile.name}» не указан ключ API."
                 continue
             }
             try {
-                val session = Llm.newSession(profile.toConfig(), role.systemPrompt, emptyList())
+                val session = Llm.newSession(config, role.systemPrompt, emptyList())
                 val memory = gate.memoryContext(task, profile)
                 val userText = if (memory.isBlank()) task else "Сохранённый контекст, разрешённый для этой модели:\n$memory\n\nЗадача пользователя:\n$task"
                 val turn = session.send(userText, emptyList())
