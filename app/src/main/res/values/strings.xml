@@ -288,7 +288,7 @@
 
     <string name="computer_connect">Connect computer</string>
 
-    <string name="agent_phone_execution_scope">On the phone, this agent can analyze your request and prepare an answer or implementation plan using the selected AI model. Building software, running Python, editing repositories, flashing devices and live trading require a separately connected and approved worker.</string>
+    <string name="agent_phone_execution_scope">On the phone, this agent can analyze your request and prepare an answer or implementation plan using the selected AI model. The PC connection currently pairs devices only; remote task execution is still being built. Software builds, Python execution, repository edits, firmware flashing and trading are not enabled yet.</string>
     <string name="agent_task_input_hint">Describe the task in detail…</string>
     <string name="agent_run_task">Run agent</string>
     <string name="agent_running">Working with the selected AI model…</string>
