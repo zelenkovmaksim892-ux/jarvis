@@ -266,7 +266,7 @@
     <string name="brand_name">ДЖАРВИС</string>
 
     <string name="computer_title">Джарвис на компьютере</string>
-    <string name="computer_intro">Подключи компьютер как дополнительного исполнителя. Если компьютер будет недоступен, Джарвис продолжит работать на телефоне.</string>
+    <string name="computer_intro">Сопряги компьютер сейчас, чтобы в дальнейшем использовать его как дополнительного исполнителя. Пока компьютер недоступен, Джарвис продолжает работать на телефоне.</string>
     <string name="computer_connection_status">СОСТОЯНИЕ СОЕДИНЕНИЯ</string>
     <string name="computer_status_checking">Проверяю соединение…</string>
     <string name="computer_status_disconnected">Не подключён</string>
