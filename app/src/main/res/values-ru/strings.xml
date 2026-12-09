@@ -264,4 +264,26 @@
     <string name="agent_default_deny">Политика по умолчанию: выключен до отдельного разрешения</string>
     <string name="brand_subtitle">ЛИЧНЫЙ ИИ-АССИСТЕНТ</string>
     <string name="brand_name">ДЖАРВИС</string>
+
+    <string name="computer_title">Джарвис на компьютере</string>
+    <string name="computer_intro">Подключи компьютер как дополнительного исполнителя. Если компьютер будет недоступен, Джарвис продолжит работать на телефоне.</string>
+    <string name="computer_connection_status">СОСТОЯНИЕ СОЕДИНЕНИЯ</string>
+    <string name="computer_status_checking">Проверяю соединение…</string>
+    <string name="computer_status_disconnected">Не подключён</string>
+    <string name="computer_status_connected">Компьютер «%1$s» подключён</string>
+    <string name="computer_status_unavailable">Компьютер сохранён, но сейчас недоступен</string>
+    <string name="computer_status_connecting">Подключаюсь…</string>
+    <string name="computer_status_waiting">Запрос отправлен. Подтверди подключение этого телефона в окне Jarvis PC на компьютере.</string>
+    <string name="computer_status_disconnecting">Отключаю…</string>
+    <string name="computer_pair_instructions">Установи Tailscale на телефон и компьютер и войди в одну закрытую сеть. Запусти Jarvis PC на компьютере, покажи QR-код и отсканируй его здесь. Затем подтверди запрос в окне на компьютере.</string>
+    <string name="computer_scan_qr">Сканировать QR-код</string>
+    <string name="computer_scanner_prompt">Наведи камеру на QR-код Jarvis PC</string>
+    <string name="computer_disconnect">Отключить компьютер</string>
+    <string name="computer_disconnect_title">Отключить компьютер?</string>
+    <string name="computer_disconnect_confirm">Джарвис на телефоне потеряет доступ к этому компьютеру. Продолжить?</string>
+    <string name="computer_disconnect_done">Компьютер отключён, доступ отозван</string>
+    <string name="computer_disconnect_local_only">Данные подключения удалены с телефона. Компьютер был недоступен, поэтому при следующем запуске Jarvis PC отзови доступ телефона в его окне.</string>
+    <string name="computer_pair_error">Не удалось подключиться: %1$s</string>
+    <string name="computer_security_note">Соединение защищено HTTPS внутри твоей закрытой сети Tailscale. Джарвис не открывает порты роутера и не публикует компьютер в открытом интернете. Удалённое выполнение задач пока отключено и будет включаться отдельно после проверки и твоего разрешения.</string>
+
 </resources>
