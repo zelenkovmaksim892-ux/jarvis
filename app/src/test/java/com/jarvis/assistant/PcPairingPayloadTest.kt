@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PcPairingPayloadTest {
     private fun payload(
-        endpoint: String = "https://jarvis-pc-pc.example.ts.net/jarvis-pc",
+        endpoint: String = "https://jarvis-pc.example.ts.net/jarvis-pc",
         expiresAt: Long = 1_000_180,
     ) = JSONObject()
         .put("protocol", "jarvis-pc-pairing-v1")
@@ -20,14 +20,14 @@ class PcPairingPayloadTest {
     @Test
     fun acceptsValidPrivateHttpsPairingPayload() {
         val parsed = PcPairingPayload.parse(payload(), nowSeconds = 1_000_000)
-        assertEquals("https://jarvis-pc-pc.example.ts.net/jarvis-pc", parsed.endpoint)
+        assertEquals("https://jarvis-pc.example.ts.net/jarvis-pc", parsed.endpoint)
         assertEquals("Workstation", parsed.computerName)
     }
 
     @Test
     fun rejectsPlainHttp() {
         assertThrows(IllegalArgumentException::class.java) {
-            PcPairingPayload.parse(payload(endpoint = "http://jarvis-pc-pc.example.ts.net/jarvis-pc"), nowSeconds = 1_000_000)
+            PcPairingPayload.parse(payload(endpoint = "http://jarvis-pc.example.ts.net/jarvis-pc"), nowSeconds = 1_000_000)
         }
     }
 
@@ -48,7 +48,7 @@ class PcPairingPayloadTest {
     @Test
     fun rejectsUnexpectedEndpointPath() {
         assertThrows(IllegalArgumentException::class.java) {
-            PcPairingPayload.parse(payload(endpoint = "https://jarvis-pc-pc.example.ts.net/"), nowSeconds = 1_000_000)
+            PcPairingPayload.parse(payload(endpoint = "https://jarvis-pc.example.ts.net/"), nowSeconds = 1_000_000)
         }
     }
 }
