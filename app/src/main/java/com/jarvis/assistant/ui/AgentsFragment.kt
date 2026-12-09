@@ -1,5 +1,6 @@
 package com.jarvis.assistant.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,9 @@ class AgentsFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val root = inflater.inflate(R.layout.fragment_agents, container, false)
+        root.findViewById<View>(R.id.computer_button).setOnClickListener {
+            startActivity(Intent(requireContext(), ComputerActivity::class.java))
+        }
         val list = root.findViewById<LinearLayout>(R.id.agents_list)
         val catalog = requireContext().resources.openRawResource(R.raw.agents_catalog)
             .bufferedReader().use { JSONObject(it.readText()) }
