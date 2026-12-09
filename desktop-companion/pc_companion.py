@@ -230,6 +230,14 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 return
             self._send(200, {"state": "paired"})
             return
+        if path == "/v1/device/disconnect":
+            if not self._authorized():
+                self._send(401, {"error": "unauthorized"})
+                return
+            scheme, _, token = self.headers.get("Authorization", "").partition(" ")
+            self.store.revoke(digest(token.strip()))
+            self._send(200, {"state": "revoked"})
+            return
         if path != "/v1/pair/claim":
             self._send(404, {"error": "not_found"})
             return
