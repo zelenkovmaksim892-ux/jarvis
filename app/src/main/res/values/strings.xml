@@ -245,4 +245,61 @@
     <string name="chat_message">%1$s\n%2$s</string>
     <string name="test_failed">✗ %1$s</string>
     <string name="model_detail">%1$s · %2$s</string>
+
+    <string name="nav_agents">Agents</string>
+    <string name="agents_title">Jarvis agents</string>
+    <string name="agents_intro">Specialist modules for development, firmware, research and analytics. The catalog is deny-by-default: listed agents are not automatically enabled.</string>
+    <string name="agent_status_planned">Planned</string>
+    <string name="agent_status_prototype">Prototype</string>
+    <string name="agent_status_active">Available</string>
+    <string name="agent_firmware_name">Firmware build engineer</string>
+    <string name="agent_software_name">Software engineer</string>
+    <string name="agent_data_name">Data analyst</string>
+    <string name="agent_market_name">Market analyst</string>
+    <string name="agent_strategy_name">Strategy developer</string>
+    <string name="agent_freqtrade_name">Freqtrade worker</string>
+    <string name="agent_research_name">Research agent</string>
+    <string name="agent_runtime">Runtime: %1$s</string>
+    <string name="agent_capabilities">Capabilities: %1$s</string>
+    <string name="agent_default_deny">Default policy: disabled until explicitly authorized</string>
+    <string name="brand_subtitle">PERSONAL AI ASSISTANT</string>
+    <string name="brand_name">JARVIS</string>
+
+    <string name="computer_title">Jarvis on your computer</string>
+    <string name="computer_intro">Pair your PC now so Jarvis can use it as an additional worker when the worker tools are ready. The phone keeps working when the PC is offline.</string>
+    <string name="computer_connection_status">CONNECTION STATUS</string>
+    <string name="computer_status_checking">Checking connection…</string>
+    <string name="computer_status_disconnected">Not connected</string>
+    <string name="computer_status_connected">%1$s is connected</string>
+    <string name="computer_status_unavailable">Computer is saved but currently unavailable</string>
+    <string name="computer_status_connecting">Connecting…</string>
+    <string name="computer_status_waiting">Request sent. Approve this phone in the Jarvis PC window.</string>
+    <string name="computer_status_disconnecting">Disconnecting…</string>
+    <string name="computer_pair_instructions">Install Tailscale on the phone and computer and sign in to the same private network. Start Jarvis PC on the computer, show its QR code, then scan it here. Confirm the request in the computer window.</string>
+    <string name="computer_scan_qr">Scan QR code</string>
+    <string name="computer_scanner_prompt">Point the camera at the Jarvis PC QR code</string>
+    <string name="computer_disconnect">Disconnect computer</string>
+    <string name="computer_disconnect_title">Disconnect computer?</string>
+    <string name="computer_disconnect_confirm">Jarvis on this phone will lose access to this computer. Continue?</string>
+    <string name="computer_disconnect_done">Computer disconnected and access revoked</string>
+    <string name="computer_disconnect_local_only">Credentials removed from this phone. The computer was offline, so revoke this phone in the Jarvis PC window when it is available.</string>
+    <string name="computer_pair_error">Could not connect: %1$s</string>
+    <string name="computer_security_note">The connection uses HTTPS inside your private Tailscale network. Jarvis does not open router ports or publish your computer to the public internet. Remote execution tools remain disabled until separately approved and implemented.</string>
+
+    <string name="computer_connect">Connect computer</string>
+
+    <string name="agent_phone_execution_scope">On the phone, this agent can analyze your request and prepare an answer or implementation plan using the selected AI model. The PC connection currently pairs devices only; remote task execution is still being built. Software builds, Python execution, repository edits, firmware flashing and trading are not enabled yet.</string>
+    <string name="agent_task_input_hint">Describe the task in detail…</string>
+    <string name="agent_run_task">Run agent</string>
+    <string name="agent_running">Working with the selected AI model…</string>
+    <string name="agent_model_not_selected">No model was selected</string>
+    <string name="agent_model_used">Model: %1$s</string>
+    <string name="agent_failed">The agent could not complete the task</string>
+    <string name="agent_unknown_error">Unknown error</string>
+    <string name="agent_copy_result">Copy result</string>
+    <string name="agent_result_copied">Result copied</string>
+    <string name="agent_task_required">Enter a task first</string>
+    <string name="agent_execution_limited">Phone analysis only — external execution is not enabled</string>
+
+    <string name="agent_preparing_model">Preparing a local AI model…</string>
 </resources>

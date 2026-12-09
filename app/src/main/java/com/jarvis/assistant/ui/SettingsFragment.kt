@@ -114,7 +114,7 @@ class SettingsFragment : Fragment() {
                 field.error = getString(R.string.wake_phrase_invalid)
                 return@setOnClickListener
             }
-            settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals("Jarvis", true) }.orEmpty()
+            settings.customWakePhrase = phrase.takeUnless { it.equals(WakePhrase.DEFAULT, true) || it.equals(WakePhrase.RUSSIAN_DEFAULT, true) }.orEmpty()
             ui.customWake.text = getString(R.string.wake_phrase_value, settings.wakePromptDisplay)
             if (JarvisService.running) {
                 requireContext().startService(Intent(requireContext(), JarvisService::class.java).setAction(JarvisService.ACTION_WAKE_SETTINGS))

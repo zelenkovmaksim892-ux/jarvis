@@ -69,8 +69,8 @@
     <string name="engine_system">Системный голос</string>
     <string name="wake_phrase_value">Фраза активации · %1$s</string>
     <string name="custom_wake_title">Своя фраза активации</string>
-    <string name="custom_wake_message">Добавьте дополнительную фразу на английском. Основная фраза активации — «Джарвис». Очистите поле, чтобы вернуть её.</string>
-    <string name="wake_phrase_invalid">Используйте английские буквы и пробелы, не более 40 символов.</string>
+    <string name="custom_wake_message">Можно добавить дополнительную фразу латиницей или кириллицей. Основная фраза активации — «ДЖАРВИС». Очистите поле, чтобы вернуть её.</string>
+    <string name="wake_phrase_invalid">Используйте латинские или русские буквы и пробелы, не более 40 символов.</string>
     <string name="voice_speed">Скорость %1$.2f×</string>
     <string name="add_key_first">Сначала добавьте свой ключ API для %1$s.</string>
     <string name="kokoro_not_downloaded">Сначала скачайте голос Kokoro. Пока будет использоваться системный голос.</string>
@@ -167,10 +167,10 @@
     <string name="skip_for_now">Пока пропустить</string>
     <string name="skip_activation">Перейти в приложение без активации</string>
     <string name="ob_welcome_title">Здравствуйте, я Джарвис</string>
-    <string name="ob_welcome_body">Я могу управлять вашим телефоном. Скажите «Джарвис» и объясните, что нужно сделать: отправить сообщение, открыть приложение или изменить настройку.\n\nДавайте настроим меня. Это займёт около двух минут.</string>
+    <string name="ob_welcome_body">Я могу управлять вашим телефоном. Скажите «ДЖАРВИС» и объясните, что нужно сделать: отправить сообщение, открыть приложение или изменить настройку.\n\nДавайте настроим меня. Это займёт около двух минут.</string>
     <string name="get_started">Начать</string>
     <string name="ob_mic_title">Дайте мне вас услышать</string>
-    <string name="ob_mic_body">Мне нужен микрофон, чтобы слышать фразу «Джарвис» и ваши команды. Поиск фразы активации выполняется непосредственно на телефоне.</string>
+    <string name="ob_mic_body">Мне нужен микрофон, чтобы слышать фразу «ДЖАРВИС» и ваши команды. Поиск фразы активации выполняется непосредственно на телефоне.</string>
     <string name="allow_microphone">Разрешить доступ к микрофону</string>
     <string name="ob_control_title">Разрешите мне управлять телефоном</string>
     <string name="ob_control_body">Чтобы нажимать кнопки, вводить текст и прокручивать страницы, Android просит включить Джарвиса в настройках специальных возможностей:\n\n1. Нажмите «Открыть настройки» ниже.\n2. Найдите «Установленные приложения» или «Скачанные приложения».\n3. Выберите «Управление телефоном Jarvis» и включите службу.</string>
@@ -181,13 +181,13 @@
     <string name="ob_bg_body">Разрешите Джарвису работать в фоне, чтобы он мог слышать фразу активации даже при выключенном экране.\n\nНа Samsung, Xiaomi и некоторых других телефонах также установите для Джарвиса режим батареи «Без ограничений».</string>
     <string name="continue_anyway">Всё равно продолжить</string>
     <string name="ob_dl_title">Слух и голос</string>
-    <string name="ob_dl_body">Три компонента, которые работают непосредственно на телефоне: распознавание фразы «Джарвис», распознавание ваших команд и голос Kokoro. По возможности используйте Wi-Fi. Во время скачивания можно продолжать настройку.</string>
+    <string name="ob_dl_body">Три компонента, которые работают непосредственно на телефоне: распознавание фразы «ДЖАРВИС», распознавание ваших команд и голос Kokoro. По возможности используйте Wi-Fi. Во время скачивания можно продолжать настройку.</string>
     <string name="download_all">Скачать всё (175 МБ)</string>
     <string name="ob_model_title">Подключить мой мозг</string>
     <string name="ob_model_body_none">Выберите ИИ для обработки запросов: Claude, OpenAI или модель на вашем компьютере через LM Studio либо Ollama. Позже можно добавить другие модели и выбрать основную.</string>
     <string name="ob_model_body">Для рассуждений будет использоваться %1$s. Позже можно добавить другие модели и изменить основную на вкладке «Модели».</string>
     <string name="ob_done_title">Все системы готовы</string>
-    <string name="ob_done_body">В любой момент скажите «Джарвис» или нажмите на микрофон в приложении. Например: «Джарвис, напиши моей жене в WhatsApp, что я её люблю».</string>
+    <string name="ob_done_body">В любой момент скажите «ДЖАРВИС» или нажмите на микрофон в приложении. Например: «Джарвис, напиши моей жене в WhatsApp, что я её люблю».</string>
     <string name="turn_on_jarvis">Включить Джарвиса</string>
     <string name="item_mic_title">Микрофон</string>
     <string name="item_mic_sub">Чтобы Джарвис мог вас слышать</string>
@@ -196,7 +196,7 @@
     <string name="item_bg_title">Работа в фоне</string>
     <string name="item_bg_sub">Позволяет Джарвису слушать при выключенном экране</string>
     <string name="item_wake_title">Фраза активации</string>
-    <string name="item_wake_sub">Офлайн-распознавание «Джарвис» · 17 МБ</string>
+    <string name="item_wake_sub">Офлайн-распознавание «ДЖАРВИС» · 17 МБ</string>
     <string name="item_speech_title">Распознавание речи</string>
     <string name="item_speech_sub">Понимает команды офлайн · 57 МБ</string>
     <string name="item_voice_title">Голос Kokoro</string>
@@ -245,4 +245,61 @@
     <string name="chat_message">%1$s\n%2$s</string>
     <string name="test_failed">✗ %1$s</string>
     <string name="model_detail">%1$s · %2$s</string>
+
+    <string name="nav_agents">Агенты</string>
+    <string name="agents_title">ИИ-агенты Джарвиса</string>
+    <string name="agents_intro">Специализированные модули для разработки, прошивки, исследований и аналитики. По умолчанию все агенты заблокированы и не запускаются без отдельного разрешения.</string>
+    <string name="agent_status_planned">Запланирован</string>
+    <string name="agent_status_prototype">Прототип</string>
+    <string name="agent_status_active">Доступен</string>
+    <string name="agent_firmware_name">Инженер прошивки и сборки</string>
+    <string name="agent_software_name">Инженер-программист</string>
+    <string name="agent_data_name">Аналитик данных</string>
+    <string name="agent_market_name">Рыночный аналитик</string>
+    <string name="agent_strategy_name">Разработчик стратегий</string>
+    <string name="agent_freqtrade_name">Модуль Freqtrade</string>
+    <string name="agent_research_name">Исследовательский агент</string>
+    <string name="agent_runtime">Среда выполнения: %1$s</string>
+    <string name="agent_capabilities">Возможности: %1$s</string>
+    <string name="agent_default_deny">Политика по умолчанию: выключен до отдельного разрешения</string>
+    <string name="brand_subtitle">ЛИЧНЫЙ ИИ-АССИСТЕНТ</string>
+    <string name="brand_name">ДЖАРВИС</string>
+
+    <string name="computer_title">Джарвис на компьютере</string>
+    <string name="computer_intro">Сопряги компьютер сейчас, чтобы в дальнейшем использовать его как дополнительного исполнителя. Пока компьютер недоступен, Джарвис продолжает работать на телефоне.</string>
+    <string name="computer_connection_status">СОСТОЯНИЕ СОЕДИНЕНИЯ</string>
+    <string name="computer_status_checking">Проверяю соединение…</string>
+    <string name="computer_status_disconnected">Не подключён</string>
+    <string name="computer_status_connected">Компьютер «%1$s» подключён</string>
+    <string name="computer_status_unavailable">Компьютер сохранён, но сейчас недоступен</string>
+    <string name="computer_status_connecting">Подключаюсь…</string>
+    <string name="computer_status_waiting">Запрос отправлен. Подтверди подключение этого телефона в окне Jarvis PC на компьютере.</string>
+    <string name="computer_status_disconnecting">Отключаю…</string>
+    <string name="computer_pair_instructions">Установи Tailscale на телефон и компьютер и войди в одну закрытую сеть. Запусти Jarvis PC на компьютере, покажи QR-код и отсканируй его здесь. Затем подтверди запрос в окне на компьютере.</string>
+    <string name="computer_scan_qr">Сканировать QR-код</string>
+    <string name="computer_scanner_prompt">Наведи камеру на QR-код Jarvis PC</string>
+    <string name="computer_disconnect">Отключить компьютер</string>
+    <string name="computer_disconnect_title">Отключить компьютер?</string>
+    <string name="computer_disconnect_confirm">Джарвис на телефоне потеряет доступ к этому компьютеру. Продолжить?</string>
+    <string name="computer_disconnect_done">Компьютер отключён, доступ отозван</string>
+    <string name="computer_disconnect_local_only">Данные подключения удалены с телефона. Компьютер был недоступен, поэтому при следующем запуске Jarvis PC отзови доступ телефона в его окне.</string>
+    <string name="computer_pair_error">Не удалось подключиться: %1$s</string>
+    <string name="computer_security_note">Соединение защищено HTTPS внутри твоей закрытой сети Tailscale. Джарвис не открывает порты роутера и не публикует компьютер в открытом интернете. Удалённое выполнение задач пока отключено и будет включаться отдельно после проверки и твоего разрешения.</string>
+
+    <string name="computer_connect">Подключить компьютер</string>
+
+    <string name="agent_phone_execution_scope">На телефоне агент анализирует задачу и готовит ответ, код или план с помощью выбранной модели ИИ. Подключение компьютера пока только связывает устройства: удалённое выполнение задач ещё разрабатывается. Сборка программ, запуск Python, изменение репозиториев, прошивка и торговые операции пока отключены.</string>
+    <string name="agent_task_input_hint">Подробно опиши задачу…</string>
+    <string name="agent_run_task">Запустить агента</string>
+    <string name="agent_running">Работаю с выбранной моделью ИИ…</string>
+    <string name="agent_model_not_selected">Модель не выбрана</string>
+    <string name="agent_model_used">Модель: %1$s</string>
+    <string name="agent_failed">Агент не смог выполнить задачу</string>
+    <string name="agent_unknown_error">Неизвестная ошибка</string>
+    <string name="agent_copy_result">Скопировать результат</string>
+    <string name="agent_result_copied">Результат скопирован</string>
+    <string name="agent_task_required">Сначала введи задачу</string>
+    <string name="agent_execution_limited">Только анализ на телефоне — внешнее выполнение пока отключено</string>
+
+    <string name="agent_preparing_model">Подготавливаю локальную модель ИИ…</string>
 </resources>

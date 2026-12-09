@@ -1,14 +1,14 @@
 <resources>
-    <color name="bg">#0F0F10</color>
-    <color name="surface">#18181A</color>
-    <color name="surface_high">#222225</color>
-    <color name="stroke">#2C2C30</color>
-    <color name="accent">#F2F2F2</color>
-    <color name="on_accent">#111112</color>
-    <color name="accent_faint">#1FF2F2F2</color>
-    <color name="text">#F2F2F2</color>
-    <color name="text_dim">#8E8E93</color>
-    <color name="ok">#5FBF7F</color>
-    <color name="warn">#D9A44A</color>
-    <color name="danger">#E5534B</color>
+    <color name="bg">#070B12</color>
+    <color name="surface">#0D1723</color>
+    <color name="surface_high">#142334</color>
+    <color name="stroke">#263F54</color>
+    <color name="accent">#35C9FF</color>
+    <color name="on_accent">#041018</color>
+    <color name="accent_faint">#2635C9FF</color>
+    <color name="text">#EAF6FF</color>
+    <color name="text_dim">#8FA8BB</color>
+    <color name="ok">#55C98A</color>
+    <color name="warn">#D8A34D</color>
+    <color name="danger">#E45A67</color>
 </resources>

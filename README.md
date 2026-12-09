@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/icon.png" alt="Jarvis" width="96" />
+<img src="docs/images/icon.svg" alt="Original Jarvis armored assistant emblem" width="96" />
 
 # Jarvis
 
@@ -17,14 +17,16 @@ Say *"Jarvis, text Mum I'm on my way"* and Jarvis opens the app, finds the chat,
 
 <br />
 
-<img src="docs/images/home.png" alt="Home screen" width="200" />&nbsp;
-<img src="docs/images/models.png" alt="Models" width="200" />&nbsp;
-<img src="docs/images/settings.png" alt="Settings" width="200" />&nbsp;
-<img src="docs/images/downloads.png" alt="Setup" width="200" />
+<img src="docs/images/home.svg" alt="Original Jarvis home dashboard concept" width="200" />&nbsp;
+<img src="docs/images/models.svg" alt="Original Jarvis model stack concept" width="200" />&nbsp;
+<img src="docs/images/settings.svg" alt="Original Jarvis settings console concept" width="200" />&nbsp;
+<img src="docs/images/downloads.svg" alt="Original Jarvis setup flow concept" width="200" />
 
 </div>
 
 ---
+
+> The illustrations below are original Jarvis concept artwork, not screenshots of a released build.
 
 ## Table of contents
 
@@ -84,10 +86,10 @@ Phone assistants can answer questions, but most of them can't use your apps for 
 - **Crash reports.** If the app crashes, the next launch offers a report you can share.
 
 <div align="center">
-<img src="docs/images/island-listening.png" alt="Island while listening" width="260" />&nbsp;&nbsp;
-<img src="docs/images/island-speaking.png" alt="Island while speaking" width="260" />
+<img src="docs/images/island-listening.svg" alt="Original Jarvis listening island concept" width="260" />&nbsp;&nbsp;
+<img src="docs/images/island-speaking.svg" alt="Original Jarvis speaking island concept" width="260" />
 <br /><br />
-<img src="docs/images/island-expanded.png" alt="Island expanded" width="420" />
+<img src="docs/images/island-expanded.svg" alt="Original Jarvis expanded task island concept" width="420" />
 </div>
 
 ## Install
@@ -118,8 +120,8 @@ The walkthrough guides you through each step and ticks it off when it's done. Yo
 | **A model** | Choose a provider, paste a key, and tap *Test connection*. |
 
 <div align="center">
-<img src="docs/images/onboarding.png" alt="Welcome" width="200" />&nbsp;
-<img src="docs/images/model-edit.png" alt="Adding a model" width="200" />
+<img src="docs/images/onboarding.svg" alt="Original Jarvis onboarding concept" width="200" />&nbsp;
+<img src="docs/images/model-edit.svg" alt="Original Jarvis model editor concept" width="200" />
 </div>
 
 ## AI providers
