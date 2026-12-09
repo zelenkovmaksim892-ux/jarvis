@@ -3,7 +3,6 @@ package com.jarvis.assistant.ui
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -12,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
-import com.jarvis.assistant.PcConnectionStore
 import com.jarvis.assistant.PcWorkerClient
 import com.jarvis.assistant.R
 import com.journeyapps.barcodescanner.ScanContract
