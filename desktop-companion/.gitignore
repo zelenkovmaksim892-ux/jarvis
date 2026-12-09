@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+paired_devices.json
+paired_devices.tmp
