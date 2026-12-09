@@ -22,7 +22,7 @@ from typing import Any
 APP_NAME = "Jarvis PC"
 VERSION = "0.1.0"
 HOST = "127.0.0.1"
-PORT = 8765
+PORT = 0
 SERVE_PATH = "/jarvis-pc"
 PAIRING_TTL_SECONDS = 180
 MAX_BODY_BYTES = 8192
@@ -262,6 +262,7 @@ class CompanionServer:
         handler = type("BoundJarvisHandler", (JarvisHandler,), {"store": store})
         self.server = ThreadingHTTPServer((HOST, PORT), handler)
         self.server.daemon_threads = True
+        self.port = int(self.server.server_address[1])
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
     def start(self) -> None:
@@ -295,10 +296,10 @@ def tailscale_dns_name(binary: str) -> str | None:
         return None
 
 
-def start_private_serve(binary: str) -> str:
+def start_private_serve(binary: str, port: int) -> str:
     """Expose only the loopback service to this tailnet, never to the public internet."""
     result = subprocess.run(
-        [binary, "serve", "--bg", "--set-path=" + SERVE_PATH, str(PORT)],
+        [binary, "serve", "--bg", "--set-path=" + SERVE_PATH, str(port)],
         capture_output=True, text=True, timeout=20, check=False,
     )
     output = (result.stdout or "") + "\n" + (result.stderr or "")
@@ -353,7 +354,7 @@ def main() -> None:
             messagebox.showinfo("Нужен Tailscale", "Установи Tailscale на компьютер и телефон, войди в одну сеть, затем нажми «Показать QR».")
             return
         try:
-            endpoint = start_private_serve(binary)
+            endpoint = start_private_serve(binary, server.port)
             serve_started = True
             store.renew_challenge()
             payload = {
