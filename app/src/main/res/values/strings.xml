@@ -287,4 +287,18 @@
     <string name="computer_security_note">The connection uses HTTPS inside your private Tailscale network. Jarvis does not open router ports or publish your computer to the public internet. Remote execution tools remain disabled until separately approved and implemented.</string>
 
     <string name="computer_connect">Connect computer</string>
+
+    <string name="agent_phone_execution_scope">On the phone, this agent can analyze your request and prepare an answer or implementation plan using the selected AI model. Building software, running Python, editing repositories, flashing devices and live trading require a separately connected and approved worker.</string>
+    <string name="agent_task_input_hint">Describe the task in detail…</string>
+    <string name="agent_run_task">Run agent</string>
+    <string name="agent_running">Working with the selected AI model…</string>
+    <string name="agent_model_not_selected">No model was selected</string>
+    <string name="agent_model_used">Model: %1$s</string>
+    <string name="agent_failed">The agent could not complete the task</string>
+    <string name="agent_unknown_error">Unknown error</string>
+    <string name="agent_copy_result">Copy result</string>
+    <string name="agent_result_copied">Result copied</string>
+    <string name="agent_task_required">Enter a task first</string>
+    <string name="agent_execution_limited">Phone analysis only — external execution is not enabled</string>
+
 </resources>
