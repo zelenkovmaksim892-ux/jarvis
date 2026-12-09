@@ -69,12 +69,14 @@ class SpecialistAgentRunner(context: Context, private val settings: Settings) {
                 }
                 val answer = turn.text.trim()
                 if (answer.isBlank()) {
+                    gate.report(profile, false)
                     lastError = "Модель «${profile.name}» вернула пустой ответ."
                     continue
                 }
                 gate.report(profile, true)
                 return SpecialistAgentResult(true, agentId, profile.name, answer)
             } catch (error: Exception) {
+                gate.report(profile, false)
                 lastError = "${profile.name}: ${error.message?.take(240).orEmpty()}"
             }
         }
