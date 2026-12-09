@@ -301,4 +301,5 @@
     <string name="agent_task_required">Enter a task first</string>
     <string name="agent_execution_limited">Phone analysis only — external execution is not enabled</string>
 
+    <string name="agent_preparing_model">Preparing a local AI model…</string>
 </resources>
