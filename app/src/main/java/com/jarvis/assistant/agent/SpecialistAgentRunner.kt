@@ -1,9 +1,13 @@
 package com.jarvis.assistant.agent
 
+import android.content.Context
 import com.jarvis.assistant.ModelProfile
 import com.jarvis.assistant.Settings
-import com.jarvis.assistant.ai.AiMode
-import com.jarvis.assistant.ai.Endpoints
+import com.jarvis.assistant.ai.AiRouter
+import com.jarvis.assistant.ai.LocalServerManager
+import com.jarvis.assistant.ai.TaskKind
+import com.jarvis.assistant.memory.MemoryStore
+import com.jarvis.assistant.runtime.EmbeddedRuntime
 
 data class SpecialistAgentResult(
     val success: Boolean,
@@ -12,13 +16,23 @@ data class SpecialistAgentResult(
     val answer: String,
 )
 
-class SpecialistAgentRunner(private val settings: Settings) {
+class SpecialistAgentRunner(context: Context, private val settings: Settings) {
+    private val app = context.applicationContext
+    private val gate by lazy {
+        AiRouter(
+            app,
+            settings,
+            LocalServerManager(app, settings),
+            { runCatching { MemoryStore.get(app) }.getOrNull() },
+            EmbeddedRuntime.get(app),
+        )
+    }
 
-    fun run(agentId: String, task: String): SpecialistAgentResult {
+    fun run(agentId: String, task: String, onStatus: (String) -> Unit = {}): SpecialistAgentResult {
         require(task.isNotBlank()) { "Опиши задачу для агента." }
         require(task.length <= MAX_TASK_CHARS) { "Задача слишком большая. Максимум $MAX_TASK_CHARS символов." }
         val role = ROLES[agentId] ?: throw IllegalArgumentException("Неизвестный агент: $agentId")
-        val ordered = eligibleModels()
+        val ordered = gate.plan(task, TaskKind.AGENT)
         if (ordered.isEmpty()) {
             val reason = if (settings.aiMode == AiMode.OFFLINE) {
                 "В автономном режиме не найдена доступная локальная модель. Добавь Ollama, LM Studio или встроенную модель."
@@ -29,14 +43,20 @@ class SpecialistAgentRunner(private val settings: Settings) {
         }
 
         var lastError = ""
-        for (profile in ordered) {
+        for ((index, profile) in ordered.withIndex()) {
+            if (!gate.ready(profile, hasAlternative = index < ordered.lastIndex, status = onStatus)) {
+                lastError = "Модель «" + profile.name + "» пока недоступна."
+                continue
+            }
             if (profile.preset.needsKey && profile.apiKey.isBlank()) {
                 lastError = "Для модели «${profile.name}» не указан ключ API."
                 continue
             }
             try {
                 val session = Llm.newSession(profile.toConfig(), role.systemPrompt, emptyList())
-                val turn = session.send(task, emptyList())
+                val memory = gate.memoryContext(task, profile)
+                val userText = if (memory.isBlank()) task else "Сохранённый контекст, разрешённый для этой модели:\n$memory\n\nЗадача пользователя:\n$task"
+                val turn = session.send(userText, emptyList())
                 if (turn.stopNote != null) {
                     lastError = turn.stopNote
                     continue
@@ -50,6 +70,7 @@ class SpecialistAgentRunner(private val settings: Settings) {
                     lastError = "Модель «${profile.name}» вернула пустой ответ."
                     continue
                 }
+                gate.report(profile, true)
                 return SpecialistAgentResult(true, agentId, profile.name, answer)
             } catch (error: Exception) {
                 lastError = "${profile.name}: ${error.message?.take(240).orEmpty()}"
@@ -61,16 +82,6 @@ class SpecialistAgentRunner(private val settings: Settings) {
             "",
             "Не удалось выполнить задачу ни одной доступной моделью. $lastError",
         )
-    }
-
-    private fun eligibleModels(): List<ModelProfile> {
-        val saved = settings.modelsInOrder()
-        val routed = when (settings.aiMode) {
-            AiMode.OFFLINE -> saved.filter { Endpoints.isLocal(it.baseUrl) }
-            AiMode.ONLINE -> saved.sortedBy { Endpoints.isLocal(it.baseUrl) }
-            AiMode.AUTO -> saved
-        }
-        return if (settings.fallbackEnabled) routed else routed.take(1)
     }
 
     private data class Role(val systemPrompt: String)
