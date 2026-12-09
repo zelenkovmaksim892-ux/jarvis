@@ -78,13 +78,14 @@ class AgentsFragment : Fragment() {
             setPadding(0, dp(5), 0, dp(5))
         }
         val runtime = TextView(context).apply {
-            text = getString(R.string.agent_runtime, agent.optString("runtime"))
+            text = getString(R.string.agent_runtime, localizedRuntime(agent.optString("runtime")))
             textSize = 12f
             setTextColor(ContextCompat.getColor(context, R.color.text_dim))
         }
         val capabilities = agent.optJSONArray("capabilities")
         val capabilityText = (0 until (capabilities?.length() ?: 0))
             .mapNotNull { capabilities?.optString(it) }
+            .map(::localizedCapability)
             .joinToString(" · ")
         val detail = TextView(context).apply {
             text = getString(R.string.agent_capabilities, capabilityText)
@@ -106,6 +107,47 @@ class AgentsFragment : Fragment() {
             )
         }
         return card
+    }
+
+    private fun localizedRuntime(value: String): String = when (value) {
+        "linux-worker" -> "Linux-компьютер"
+        "local-or-linux-worker" -> "Телефон или Linux-компьютер"
+        "python-worker" -> "Python-среда на компьютере"
+        "isolated-linux-or-docker" -> "Изолированная Linux/Docker-среда"
+        "android-library" -> "Модуль Android"
+        else -> value
+    }
+
+    private fun localizedCapability(value: String): String = when (value) {
+        "source-analysis" -> "анализ исходников"
+        "android-build" -> "сборка Android"
+        "kernel-build" -> "сборка ядра"
+        "device-tree-analysis" -> "анализ device tree"
+        "log-analysis" -> "анализ логов"
+        "repository-read" -> "чтение репозитория"
+        "code-generation" -> "генерация кода"
+        "tests" -> "тестирование"
+        "lint" -> "статический анализ"
+        "build" -> "сборка"
+        "csv" -> "CSV"
+        "xlsx" -> "Excel"
+        "sql" -> "SQL"
+        "statistics" -> "статистика"
+        "charts" -> "графики"
+        "public-market-data" -> "публичные рыночные данные"
+        "indicators" -> "индикаторы"
+        "risk-report" -> "отчёт о рисках"
+        "strategy-templates" -> "шаблоны стратегий"
+        "backtesting" -> "тестирование на истории"
+        "historical-data" -> "исторические данные"
+        "dry-run" -> "симуляция без реальных сделок"
+        "strategy-optimization" -> "оптимизация стратегий"
+        "user-configured-search" -> "поиск по настроенным источникам"
+        "https-source-fetch" -> "загрузка HTTPS-источников"
+        "host-allowlist" -> "список разрешённых сайтов"
+        "evidence-provenance" -> "происхождение данных"
+        "freshness-and-conflict-checks" -> "проверка актуальности и противоречий"
+        else -> value
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
