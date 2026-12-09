@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -300,6 +301,12 @@ def start_private_serve(binary: str) -> str:
         [binary, "serve", "--bg", "--set-path=" + SERVE_PATH, str(PORT)],
         capture_output=True, text=True, timeout=20, check=False,
     )
+    output = (result.stdout or "") + "\\n" + (result.stderr or "")
+    consent = re.search(r"https://login\\.tailscale\\.com/[^\\s]+", output)
+    if consent:
+        import webbrowser
+        webbrowser.open(consent.group(0).rstrip(".,)"))
+        raise RuntimeError("Tailscale просит разрешить HTTPS-сертификаты. Заверши подтверждение в браузере и снова нажми «Показать QR».")
     if result.returncode != 0:
         raise RuntimeError((result.stderr or result.stdout or "Не удалось запустить Tailscale Serve").strip())
     name = tailscale_dns_name(binary)
