@@ -287,4 +287,18 @@
     <string name="computer_security_note">Соединение защищено HTTPS внутри твоей закрытой сети Tailscale. Джарвис не открывает порты роутера и не публикует компьютер в открытом интернете. Удалённое выполнение задач пока отключено и будет включаться отдельно после проверки и твоего разрешения.</string>
 
     <string name="computer_connect">Подключить компьютер</string>
+
+    <string name="agent_phone_execution_scope">На телефоне агент анализирует задачу и готовит ответ, код или план с помощью выбранной модели ИИ. Сборка программ, запуск Python, изменение репозиториев, прошивка и реальные сделки требуют отдельно подключённого и подтверждённого рабочего компьютера.</string>
+    <string name="agent_task_input_hint">Подробно опиши задачу…</string>
+    <string name="agent_run_task">Запустить агента</string>
+    <string name="agent_running">Работаю с выбранной моделью ИИ…</string>
+    <string name="agent_model_not_selected">Модель не выбрана</string>
+    <string name="agent_model_used">Модель: %1$s</string>
+    <string name="agent_failed">Агент не смог выполнить задачу</string>
+    <string name="agent_unknown_error">Неизвестная ошибка</string>
+    <string name="agent_copy_result">Скопировать результат</string>
+    <string name="agent_result_copied">Результат скопирован</string>
+    <string name="agent_task_required">Сначала введи задачу</string>
+    <string name="agent_execution_limited">Только анализ на телефоне — внешнее выполнение пока отключено</string>
+
 </resources>
