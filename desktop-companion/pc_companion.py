@@ -301,8 +301,8 @@ def start_private_serve(binary: str) -> str:
         [binary, "serve", "--bg", "--set-path=" + SERVE_PATH, str(PORT)],
         capture_output=True, text=True, timeout=20, check=False,
     )
-    output = (result.stdout or "") + "\\n" + (result.stderr or "")
-    consent = re.search(r"https://login\\.tailscale\\.com/[^\\s]+", output)
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
+    consent = re.search(r"https://login\.tailscale\.com/[^\s]+", output)
     if consent:
         import webbrowser
         webbrowser.open(consent.group(0).rstrip(".,)"))
