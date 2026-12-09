@@ -143,16 +143,18 @@ class SpecialistAgentActivity : AppCompatActivity() {
         modelLabel.text = getString(R.string.agent_running)
         worker.execute {
             val outcome = runCatching {
-                SpecialistAgentRunner(Settings(this)).run(agentId, task)
+                SpecialistAgentRunner(this, Settings(this)).run(agentId, task) { message ->
+                    runOnUiThread { modelLabel.text = message }
+                }
             }
             runOnUiThread {
                 progress.visibility = android.view.View.GONE
                 runButton.isEnabled = true
                 outcome.onSuccess { value ->
-                    modelLabel.text = if (value.modelName.isBlank()) {
-                        getString(R.string.agent_model_not_selected)
-                    } else {
-                        getString(R.string.agent_model_used, value.modelName)
+                    modelLabel.text = when {
+                        !value.success -> getString(R.string.agent_execution_limited)
+                        value.modelName.isBlank() -> getString(R.string.agent_model_not_selected)
+                        else -> getString(R.string.agent_model_used, value.modelName)
                     }
                     result.text = value.answer
                 }.onFailure { error ->
