@@ -20,7 +20,7 @@ The companion never configures Tailscale Funnel and never listens on 0.0.0.0.
 3. Sign in to the same private Tailscale network on both devices.
 4. Enable HTTPS certificates for the tailnet if Tailscale asks.
 
-Tailscale is used because the computer may be far away from the phone. It avoids router port-forwarding and does not publish the worker to the public internet. The Android Jarvis app will need to be paired with the same tailnet in a later integration step.
+Tailscale is used because the computer may be far away from the phone. It avoids router port-forwarding and does not publish the worker to the public internet. The Android Tailscale app must also be signed in to that same tailnet. The Jarvis app includes the QR-pairing screen under Agents → Connect computer.
 
 ## Start
 
@@ -38,7 +38,7 @@ macOS / Linux:
     python -m pip install -r requirements.txt
     python pc_companion.py
 
-Press **Показать QR и включить связь**. The first run may ask Tailscale to enable HTTPS for the tailnet. Scan the QR from the Jarvis Android app when its PC-pairing screen is implemented. A request appears in the desktop window; approve it there.
+Press **Показать QR и включить связь**. The first run may ask Tailscale to enable HTTPS for the tailnet. On Android, open Jarvis → Agents → Connect computer → Scan QR code. A request appears in the desktop window; approve it there.
 
 ## Security boundary
 
@@ -51,4 +51,4 @@ Press **Показать QR и включить связь**. The first run may 
 
 ## Current status
 
-Desktop pairing prototype only. Android QR scanning, secure token storage, connection status UI, task dispatch, per-tool approval, audit log, and sandboxed execution are subsequent implementation stages. Do not treat this prototype as a completed autonomous worker.
+The desktop QR pairing prototype and Android QR scanning, encrypted token storage, connection status screen, and disconnect flow are implemented on the development branch. Task dispatch, per-tool approval, audit log, and sandboxed execution are still subsequent stages. The desktop worker currently advertises no executable capabilities. Do not treat this prototype as a completed autonomous worker.
