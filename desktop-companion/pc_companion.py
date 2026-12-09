@@ -48,6 +48,7 @@ class PairingStore:
         self.lock = threading.RLock()
         self.challenge = secrets.token_urlsafe(32)
         self.challenge_expires = time.time() + PAIRING_TTL_SECONDS
+        self.challenge_used = False
         self.pending: dict[str, dict[str, Any]] = {}
         self.devices: dict[str, dict[str, str]] = {}
         self._load_devices()
@@ -75,12 +76,13 @@ class PairingStore:
 
     def claim(self, supplied_secret: str, device_id: str, device_name: str) -> str | None:
         with self.lock:
-            if time.time() > self.challenge_expires or not secrets.compare_digest(
+            if self.challenge_used or time.time() > self.challenge_expires or not secrets.compare_digest(
                 digest(supplied_secret), digest(self.challenge)
             ):
                 return None
             if not device_id or len(device_id) > 128 or not device_name or len(device_name) > 80:
                 return None
+            self.challenge_used = True
             request_id = secrets.token_urlsafe(24)
             self.pending[request_id] = {
                 "device_id": device_id,
@@ -109,7 +111,10 @@ class PairingStore:
                 token = secrets.token_urlsafe(48)
                 item["token"] = token
                 item["state"] = "approved"
-                self.devices[digest(token)] = {"name": str(item["device_name"])}
+                self.devices[digest(token)] = {
+                    "name": str(item["device_name"]),
+                    "device_id": str(item["device_id"]),
+                }
                 self._save_devices()
             else:
                 item["state"] = "denied"
@@ -121,9 +126,19 @@ class PairingStore:
             if not item or time.time() - float(item["created"]) > PAIRING_TTL_SECONDS:
                 return {"state": "expired"}
             if item["state"] == "approved" and not item.get("delivered"):
-                item["delivered"] = True
                 return {"state": "approved", "device_token": item["token"]}
             return {"state": item["state"]}
+
+    def complete_pairing(self, request_id: str, token: str) -> bool:
+        with self.lock:
+            item = self.pending.get(request_id)
+            if not item or item.get("state") != "approved" or item.get("delivered"):
+                return False
+            if not secrets.compare_digest(digest(token), digest(str(item.get("token", "")))):
+                return False
+            item["delivered"] = True
+            item.pop("token", None)
+            return True
 
     def is_authorized(self, token: str) -> bool:
         if not token:
@@ -139,9 +154,9 @@ class PairingStore:
             self._save_devices()
             return True
 
-    def device_names(self) -> list[str]:
+    def device_entries(self) -> list[tuple[str, str]]:
         with self.lock:
-            return [value["name"] for value in self.devices.values()]
+            return [(key, value["name"]) for key, value in self.devices.items()]
 
 
 class JarvisHandler(BaseHTTPRequestHandler):
@@ -195,10 +210,18 @@ class JarvisHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        data = self._body()
+        if path == "/v1/pair/complete":
+            if not data or not self.store.complete_pairing(
+                str(data.get("request_id", "")), str(data.get("device_token", ""))
+            ):
+                self._send(403, {"error": "pairing_completion_rejected"})
+                return
+            self._send(200, {"state": "paired"})
+            return
         if path != "/v1/pair/claim":
             self._send(404, {"error": "not_found"})
             return
-        data = self._body()
         if not data:
             self._send(400, {"error": "invalid_request"})
             return
@@ -304,6 +327,7 @@ def main() -> None:
             return
         try:
             endpoint = start_private_serve(binary)
+            serve_started = True
             payload = {
                 "protocol": "jarvis-pc-pairing-v1",
                 "endpoint": endpoint,
@@ -320,7 +344,6 @@ def main() -> None:
             qr_label.configure(image=image, text="")
             qr_label.image = image
             status.set("Защищённое соединение активно. Открой Jarvis на телефоне и отсканируй QR-код.")
-            serve_started = True
         except Exception as exc:
             status.set("Не удалось запустить защищённое соединение.")
             messagebox.showerror("Ошибка подключения", str(exc))
