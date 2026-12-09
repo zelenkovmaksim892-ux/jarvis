@@ -39,6 +39,13 @@
             android:textColor="@color/text"
             android:textSize="13sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/computer_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/computer_connect" />
+
         <LinearLayout
             android:id="@+id/agents_list"
             android:layout_width="match_parent"
