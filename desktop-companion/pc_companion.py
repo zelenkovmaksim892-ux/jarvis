@@ -22,7 +22,7 @@ APP_NAME = "Jarvis PC"
 VERSION = "0.1.0"
 HOST = "127.0.0.1"
 PORT = 8765
-SERVE_PATH = "/jarvis"
+SERVE_PATH = "/jarvis-pc"
 PAIRING_TTL_SECONDS = 180
 MAX_BODY_BYTES = 8192
 TAILSCALE_DOWNLOAD = "https://tailscale.com/download"
@@ -304,6 +304,7 @@ def start_private_serve(binary: str) -> str:
         raise RuntimeError((result.stderr or result.stdout or "Не удалось запустить Tailscale Serve").strip())
     name = tailscale_dns_name(binary)
     if not name:
+        stop_private_serve(binary)
         raise RuntimeError("Tailscale не подключён. Открой его, войди в свою сеть и повтори.")
     return "https://" + name + SERVE_PATH
 
