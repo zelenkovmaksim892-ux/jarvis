@@ -97,6 +97,14 @@ class AgentsFragment : Fragment() {
         content.addView(runtime)
         content.addView(detail)
         card.addView(content)
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener {
+            startActivity(
+                Intent(context, SpecialistAgentActivity::class.java)
+                    .putExtra(SpecialistAgentActivity.EXTRA_AGENT_ID, id)
+            )
+        }
         return card
     }
 
