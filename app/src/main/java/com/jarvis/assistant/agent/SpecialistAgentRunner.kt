@@ -1,8 +1,8 @@
 package com.jarvis.assistant.agent
 
 import android.content.Context
-import com.jarvis.assistant.ModelProfile
 import com.jarvis.assistant.Settings
+import com.jarvis.assistant.ai.AiMode
 import com.jarvis.assistant.ai.AiRouter
 import com.jarvis.assistant.ai.LocalServerManager
 import com.jarvis.assistant.ai.TaskKind
@@ -58,10 +58,12 @@ class SpecialistAgentRunner(context: Context, private val settings: Settings) {
                 val userText = if (memory.isBlank()) task else "Сохранённый контекст, разрешённый для этой модели:\n$memory\n\nЗадача пользователя:\n$task"
                 val turn = session.send(userText, emptyList())
                 if (turn.stopNote != null) {
+                    gate.report(profile, false)
                     lastError = turn.stopNote
                     continue
                 }
                 if (turn.toolCalls.isNotEmpty()) {
+                    gate.report(profile, false)
                     lastError = "Модель запросила инструмент, который этому агенту пока не предоставлен."
                     continue
                 }
