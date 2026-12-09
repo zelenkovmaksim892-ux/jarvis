@@ -85,7 +85,7 @@ class PcWorkerClient(context: Context) {
         .callTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    fun pair(qrText: String): String {
+    fun pair(qrText: String, onWaitingForApproval: () -> Unit = {}): String {
         val payload = PcPairingPayload.parse(qrText)
         val claim = request(
             payload.endpoint + "/v1/pair/claim",
@@ -97,6 +97,7 @@ class PcWorkerClient(context: Context) {
         val requestId = claim.optString("request_id").takeIf { it.isNotBlank() }
             ?: throw IOException("Компьютер не создал запрос на сопряжение.")
 
+        onWaitingForApproval()
         val deadline = SystemClock.elapsedRealtime() + 180_000
         while (SystemClock.elapsedRealtime() < deadline) {
             val state = request(payload.endpoint + "/v1/pair/status/" + requestId)
