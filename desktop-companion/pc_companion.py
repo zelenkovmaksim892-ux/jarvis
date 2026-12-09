@@ -365,7 +365,7 @@ def main() -> None:
         request_id = request_ids[selection[0]]
         if store.decide(request_id, allow):
             status.set("Устройство подключено." if allow else "Запрос отклонён.")
-        refresh_requests()
+
 
     def open_download() -> None:
         import webbrowser
@@ -379,13 +379,31 @@ def main() -> None:
     ttk.Button(buttons, text="Скачать Tailscale", command=open_download).pack(fill="x", pady=4)
 
     ttk.Label(root, text="Подключённые устройства", font=("Segoe UI", 11, "bold")).pack(pady=(16, 4))
-    devices = tk.StringVar(value="Пока нет подключённых устройств.")
-    ttk.Label(root, textvariable=devices, wraplength=460).pack(padx=18)
+    device_box = tk.Listbox(root, height=4)
+    device_box.pack(fill="x", padx=18, pady=4)
+    device_hashes: list[str] = []
 
     def update_devices() -> None:
-        names = store.device_names()
-        devices.set("\\n".join(names) if names else "Пока нет подключённых устройств.")
+        nonlocal device_hashes
+        entries = store.device_entries()
+        device_hashes = [key for key, _ in entries]
+        device_box.delete(0, tk.END)
+        for _, name in entries:
+            device_box.insert(tk.END, name)
+        if not entries:
+            device_box.insert(tk.END, "Пока нет подключённых устройств.")
         root.after(3000, update_devices)
+
+    def revoke_selected() -> None:
+        selection = device_box.curselection()
+        if not selection or selection[0] >= len(device_hashes):
+            return
+        token_hash = device_hashes[selection[0]]
+        if messagebox.askyesno("Отключить устройство", "Это устройство потеряет доступ к компьютеру. Продолжить?"):
+            if store.revoke(token_hash):
+                update_devices()
+
+    ttk.Button(root, text="Отключить выбранное устройство", command=revoke_selected).pack(fill="x", padx=18, pady=4)
 
     def close() -> None:
         if serve_started and binary:
