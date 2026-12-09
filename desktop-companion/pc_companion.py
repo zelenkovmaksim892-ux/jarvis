@@ -64,6 +64,13 @@ class PairingStore:
         except (OSError, ValueError):
             self.devices = {}
 
+    def renew_challenge(self) -> None:
+        with self.lock:
+            self.challenge = secrets.token_urlsafe(32)
+            self.challenge_expires = time.time() + PAIRING_TTL_SECONDS
+            self.challenge_used = False
+            self.pending.clear()
+
     def _save_devices(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(".tmp")
@@ -192,6 +199,8 @@ class JarvisHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        if path.startswith(SERVE_PATH + "/"):
+            path = path[len(SERVE_PATH):]
         if path == "/v1/health":
             self._send(200, {"service": APP_NAME, "version": VERSION, "status": "ready"})
             return
@@ -210,6 +219,8 @@ class JarvisHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        if path.startswith(SERVE_PATH + "/"):
+            path = path[len(SERVE_PATH):]
         data = self._body()
         if path == "/v1/pair/complete":
             if not data or not self.store.complete_pairing(
@@ -328,6 +339,7 @@ def main() -> None:
         try:
             endpoint = start_private_serve(binary)
             serve_started = True
+            store.renew_challenge()
             payload = {
                 "protocol": "jarvis-pc-pairing-v1",
                 "endpoint": endpoint,
