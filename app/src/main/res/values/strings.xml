@@ -286,4 +286,5 @@
     <string name="computer_pair_error">Could not connect: %1$s</string>
     <string name="computer_security_note">The connection uses HTTPS inside your private Tailscale network. Jarvis does not open router ports or publish your computer to the public internet. Remote execution tools remain disabled until separately approved and implemented.</string>
 
+    <string name="computer_connect">Connect computer</string>
 </resources>
