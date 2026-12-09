@@ -31,7 +31,7 @@ class SpecialistAgentRunner(private val settings: Settings) {
         var lastError = ""
         for (profile in ordered) {
             if (profile.preset.needsKey && profile.apiKey.isBlank()) {
-                lastError = "Для модели «\${profile.name}» не указан ключ API."
+                lastError = "Для модели «${profile.name}» не указан ключ API."
                 continue
             }
             try {
@@ -47,12 +47,12 @@ class SpecialistAgentRunner(private val settings: Settings) {
                 }
                 val answer = turn.text.trim()
                 if (answer.isBlank()) {
-                    lastError = "Модель «\${profile.name}» вернула пустой ответ."
+                    lastError = "Модель «${profile.name}» вернула пустой ответ."
                     continue
                 }
                 return SpecialistAgentResult(true, agentId, profile.name, answer)
             } catch (error: Exception) {
-                lastError = "\${profile.name}: \${error.message?.take(240).orEmpty()}"
+                lastError = "${profile.name}: ${error.message?.take(240).orEmpty()}"
             }
         }
         return SpecialistAgentResult(
