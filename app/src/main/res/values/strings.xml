@@ -266,7 +266,7 @@
     <string name="brand_name">JARVIS</string>
 
     <string name="computer_title">Jarvis on your computer</string>
-    <string name="computer_intro">Connect your PC as an additional worker. Jarvis will continue working on the phone if the computer is offline.</string>
+    <string name="computer_intro">Pair your PC now so Jarvis can use it as an additional worker when the worker tools are ready. The phone keeps working when the PC is offline.</string>
     <string name="computer_connection_status">CONNECTION STATUS</string>
     <string name="computer_status_checking">Checking connection…</string>
     <string name="computer_status_disconnected">Not connected</string>
