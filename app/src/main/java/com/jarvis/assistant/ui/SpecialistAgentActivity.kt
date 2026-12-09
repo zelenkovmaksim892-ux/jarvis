@@ -143,7 +143,7 @@ class SpecialistAgentActivity : AppCompatActivity() {
         modelLabel.text = getString(R.string.agent_running)
         worker.execute {
             val outcome = runCatching {
-                SpecialistAgentRunner(this, Settings(this)).run(agentId, task) { message ->
+                SpecialistAgentRunner(this, Settings(this)).run(agentId, task) { _ ->
                     runOnUiThread { modelLabel.text = getString(R.string.agent_preparing_model) }
                 }
             }
