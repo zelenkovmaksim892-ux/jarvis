@@ -28,7 +28,7 @@ data class PcPairingPayload(
             require(uri.scheme.equals("https", ignoreCase = true)) { "Подключение разрешено только по HTTPS." }
             require(uri.userInfo == null && uri.query == null && uri.fragment == null) { "Некорректный адрес компьютера." }
             require(uri.host?.lowercase()?.endsWith(".ts.net") == true) { "Адрес не относится к закрытой сети Tailscale." }
-            require(uri.path == "/jarvis" && uri.port in listOf(-1, 443)) { "Неподдерживаемый адрес Jarvis PC." }
+            require(uri.path == "/jarvis-pc" && uri.port in listOf(-1, 443)) { "Неподдерживаемый адрес Jarvis PC." }
             val secret = json.optString("pairing_secret")
             require(secret.length in 32..160) { "В QR-коде отсутствует ключ сопряжения." }
             val expires = json.optLong("expires_at", 0)
